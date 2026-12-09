@@ -13,6 +13,9 @@ import { DatabaseService } from '../src/database/database.service.js';
 import { readPostgresConfig } from '../src/database/database.config.js';
 import { loadBackendEnv } from '../src/environment.js';
 
+import { providerFixture } from './provider-fixture.js';
+import { AuthSecrets, digest } from '../src/auth/credentials.js';
+
 interface Tokens {
   accessToken: string;
   refreshToken: string;
@@ -33,17 +36,22 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
     let pool: Pool;
     let app: INestApplication<App>;
     let server: App;
+    let provider: ReturnType<typeof providerFixture>;
     beforeAll(async () => {
       loadBackendEnv();
       const pg = readPostgresConfig(process.env);
       admin = new Pool(pg);
       await admin.query('CREATE SCHEMA ' + schema);
       pool = new Pool({ ...pg, options: '-c search_path=' + schema });
-      const sql = await readFile(
-        new URL('../migrations/001_first_party_auth.sql', import.meta.url),
-        'utf8',
-      );
-      await pool.query(sql);
+      for (const migration of ['001_first_party_auth', '009_provider_auth']) {
+        await pool.query(
+          await readFile(
+            new URL('../migrations/' + migration + '.sql', import.meta.url),
+            'utf8',
+          ),
+        );
+      }
+      provider = providerFixture();
       vi.stubEnv('AUTH_ENCRYPTION_KEY', randomBytes(32).toString('hex'));
       const fixture = await Test.createTestingModule({ imports: [AppModule] })
         .overrideProvider(DatabaseService)
@@ -65,6 +73,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
     });
 
     afterAll(async () => {
+      vi.unstubAllGlobals();
       vi.unstubAllEnvs();
       if (app) await app.close();
       else if (pool) await pool.end();
@@ -78,7 +87,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
     });
     beforeEach(async () => {
       await pool.query(
-        'TRUNCATE auth_challenges, auth_sessions, auth_users, auth_rate_limits',
+        'TRUNCATE auth_challenges, auth_sessions, auth_users, auth_rate_limits, auth_provider_identities, auth_provider_token_uses',
       );
       outbox.clear();
     });
@@ -102,9 +111,168 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       const confirmed = await post(path)
         .set('x-challenge-id', pendingId.toUpperCase())
         .expect(201);
+      expect(confirmed.body.newAccount).toBe(true);
       await post(path).set('x-challenge-id', pendingId).expect(401);
       return confirmed.body as Tokens;
     }
+
+    const google = (identityToken: string) =>
+      post('auth/providers/google').send({ identityToken });
+
+    it('creates a provider-only account once, rejects replay and password recovery, and preserves its second factor', async () => {
+      await get('auth/providers').expect(200, { google: true, apple: true });
+      const token = await provider.token('google');
+      const pair = await Promise.all([google(token), google(token)]);
+      expect(pair.map((reply) => reply.status).sort((a, b) => a - b)).toEqual([
+        200, 401,
+      ]);
+      const success = pair.find((reply) => reply.status === 200)!;
+      expect(success.body.newAccount).toBe(true);
+      const repeat = await google(await provider.token('google')).expect(200);
+      expect(repeat.body).not.toHaveProperty('newAccount');
+      const access = (success.body as Tokens).accessToken;
+      const profile = (await session(access).expect(200)).body.user;
+      expect(profile.canChangePassword).toBe(false);
+      expect(profile.email).toBe('user@gmail.com');
+      const recovery = await post('auth/forgot-password')
+        .send({ email: profile.email })
+        .expect(201);
+      expect(outbox.has(profile.email as string)).toBe(false);
+      expect(
+        (
+          await pool.query('SELECT user_id FROM auth_challenges WHERE id=$1', [
+            recovery.body.id,
+          ])
+        ).rows[0].user_id,
+      ).toBeNull();
+      await signIn(profile.email as string, password).expect(401);
+      await request(server)
+        .put(prefix + 'account/profile/password')
+        .auth(access, { type: 'bearer' })
+        .send({ currentPassword: password, newPassword: replacement })
+        .expect(400);
+      const acct = (path: string) =>
+        post('account/' + path).auth(access, { type: 'bearer' });
+      const setup = await acct('2fa/enable').expect(201);
+      const totp = new TOTP({ secret: setup.body.secret as string });
+      await acct('2fa/verify/' + totp.generate()).expect(201);
+      const next = await google(
+        await provider.token('google', { email: 'different@example.test' }),
+      ).expect(200);
+      expect(next.body).toEqual({
+        requiresTwoFactor: true,
+        challengeId: expect.any(String),
+      });
+      const completed = await post(
+        'auth/2fa/sign-in/' + totp.generate({ timestamp: Date.now() + 30000 }),
+      )
+        .set('x-challenge-id', next.body.challengeId as string)
+        .expect(200);
+      const returning = (await session((completed.body as Tokens).accessToken))
+        .body.user;
+      expect(completed.body).not.toHaveProperty('newAccount');
+      expect(returning.id).toBe(profile.id);
+      expect(returning.email).toBe(profile.email);
+    });
+
+    it('refuses same-mailbox account linking, unverified registration and client-supplied profile assertions', async () => {
+      const existing = await register(first);
+      expect(
+        (await session(existing.accessToken)).body.user.canChangePassword,
+      ).toBe(true);
+      await google(
+        await provider.token('google', { email: first, hd: 'example.test' }),
+      ).expect(409);
+      await google(await provider.token('google', { email: second })).expect(
+        401,
+      );
+      await google(
+        await provider.token('google', { email_verified: false }),
+      ).expect(401);
+      await post('auth/providers/google')
+        .send({ identityToken: 'token', email: first })
+        .expect(400);
+      await post('auth/providers/apple')
+        .send({
+          identityToken: 'token',
+          nonce: 'short',
+          authorizationCode: 'code',
+        })
+        .expect(400);
+      expect(
+        (await pool.query('SELECT 1 FROM auth_provider_identities')).rowCount,
+      ).toBe(0);
+      expect(
+        (await pool.query('SELECT 1 FROM auth_provider_token_uses')).rowCount,
+      ).toBe(0);
+    });
+
+    it('limits repeated provider credential attempts per source and provider', async () => {
+      for (let attempt = 0; attempt < 10; attempt++)
+        await google('invalid-token').expect(401);
+      await google('invalid-token').expect(429);
+      await post('auth/providers/apple')
+        .send({
+          identityToken: 'invalid-token',
+          authorizationCode: 'unused',
+          nonce: 'valid-native-nonce',
+        })
+        .expect(401);
+    });
+
+    it('rolls back a failed Apple exchange, stores only its sealed grant and accepts returning subjects without email', async () => {
+      const nonce = 'random-native-nonce';
+      const token = await provider.token('apple', { nonce: digest(nonce) });
+      const apple = (identityToken: string, name?: string) =>
+        post('auth/providers/apple').send({
+          identityToken,
+          authorizationCode: 'authorization-code',
+          nonce,
+          name,
+        });
+      provider.tokenResponse.mockReturnValue(
+        Response.json({ error: 'invalid_grant' }, { status: 400 }),
+      );
+      await apple(token).expect(401);
+      expect((await pool.query('SELECT 1 FROM auth_users')).rowCount).toBe(0);
+      const response = (idToken: string, refresh: string) =>
+        Response.json({ id_token: idToken, refresh_token: refresh });
+      provider.tokenResponse.mockReturnValue(response(token, 'refresh-one'));
+      const signedUp = await apple(token, 'My name').expect(200);
+      expect(signedUp.body.newAccount).toBe(true);
+      const user = (await session((signedUp.body as Tokens).accessToken)).body
+        .user;
+      expect(user.name).toBe('My name');
+      expect(user.email).toBe('user@privaterelay.appleid.com');
+      const next = await provider.token('apple', {
+        nonce: digest(nonce),
+        email: undefined,
+        email_verified: undefined,
+      });
+      provider.tokenResponse.mockReturnValue(response(next, 'refresh-two'));
+      const signedIn = await apple(next).expect(200);
+      expect(signedIn.body).not.toHaveProperty('newAccount');
+      const returningUser = (
+        await session((signedIn.body as Tokens).accessToken)
+      ).body.user;
+      expect(returningUser.id).toBe(user.id);
+      expect(returningUser.name).toBe('My name');
+      const { rows } = await pool.query<{ apple_refresh_token_sealed: string }>(
+        'SELECT apple_refresh_token_sealed FROM auth_provider_identities WHERE user_id=$1',
+        [user.id],
+      );
+      expect(rows[0].apple_refresh_token_sealed).not.toContain('refresh-two');
+      expect(
+        app.get(AuthSecrets).open(rows[0].apple_refresh_token_sealed),
+      ).toBe('refresh-two');
+      await apple(next).expect(401);
+      await google(
+        await provider.token('google', {
+          email: user.email,
+          hd: 'example.test',
+        }),
+      ).expect(409);
+    });
 
     it('rotates concurrent refreshes exactly once and revokes all credentials on password change and reset', async () => {
       const a = await register(first);
@@ -113,6 +281,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       await session(a.refreshToken).expect(401);
       await rotate(a.accessToken).expect(401);
       const login = (await signIn(first, password).expect(200)).body as Tokens;
+      expect(login).not.toHaveProperty('newAccount');
       const pair = await Promise.all([
         rotate(a.refreshToken),
         rotate(a.refreshToken),
@@ -121,6 +290,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         201, 401,
       ]);
       const next = pair.find((r) => r.status === 201)!.body as Tokens;
+      expect(next).not.toHaveProperty('newAccount');
       await session(a.accessToken).expect(401);
       const change = (currentPassword: string) =>
         request(server)

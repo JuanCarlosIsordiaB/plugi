@@ -12,7 +12,7 @@ export interface UserRow {
   avatar: string | null;
   country: string | null;
   language: string | null;
-  password_hash: string;
+  password_hash: string | null;
   is_admin: boolean;
   totp_enabled: boolean;
   totp_secret: string | null;
@@ -31,6 +31,7 @@ export function profile(user: UserRow) {
     country: user.country,
     language: user.language,
     emailConfirm: true,
+    canChangePassword: user.password_hash != null,
     twoFactorEnabled: user.totp_enabled,
     createdAt: user.created_at,
     updatedAt: user.updated_at,
