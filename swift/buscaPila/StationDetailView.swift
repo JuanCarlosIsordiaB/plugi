@@ -36,24 +36,34 @@ struct StationDetailView: View {
 
             ScrollViewReader { scroll in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 15) {
+                    VStack(alignment: .leading, spacing: 20) {
                         stationHeading
                         chargerMap
 
-                        HStack {
-                            Text("Chargers")
-                                .font(.title2.bold())
-                                .accessibilityAddTraits(.isHeader)
-                            Spacer()
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text("Chargers")
+                                    .font(.title3.bold())
+                                    .accessibilityAddTraits(.isHeader)
+                                Spacer()
+                                if let detail {
+                                    MapStatusChip(title: detail.counts.availabilityLabel, status: detail.counts.markerStatus)
+                                }
+                            }
                             if let detail {
-                                MapStatusChip(title: detail.counts.availabilityLabel, status: detail.counts.markerStatus)
+                                Text("Status checked \(detail.statusAsOf.formatted(date: .abbreviated, time: .shortened))")
+                                    .font(.caption)
+                                    .foregroundStyle(MapPalette.muted)
                             }
                         }
+
                         if let error { mapError(error) { revision += 1 } }
                         if let detail {
                             chargerList(detail)
                         } else if error == nil {
-                            ProgressView("Loading station…")
+                            ProgressView("Loading chargers…")
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 20)
                         }
                     }
                     .padding(16)
@@ -83,14 +93,47 @@ struct StationDetailView: View {
     }
 
     private var stationHeading: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(detail?.name ?? station.name)
-                .font(.largeTitle.bold())
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused($titleFocused)
-            Text(detail?.address ?? station.address)
-                .foregroundStyle(MapPalette.muted)
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(detail?.name ?? station.name)
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($titleFocused)
+                Text(detail?.address ?? station.address)
+                    .font(.subheadline)
+                    .foregroundStyle(MapPalette.muted)
+            }
+            if let counts = detail?.counts {
+                availabilitySummary(counts)
+            }
         }
+    }
+
+    private func availabilitySummary(_ counts: ChargerCounts) -> some View {
+        HStack(spacing: 6) {
+            if counts.available > 0 {
+                summaryPill("\(counts.available) available", ink: MapPalette.green, fill: MapPalette.available)
+            }
+            if counts.occupied > 0 {
+                summaryPill("\(counts.occupied) occupied", ink: MapPalette.occupiedText, fill: MapPalette.occupied)
+            }
+            if counts.outOfService > 0 {
+                summaryPill("Out of service", ink: MapPalette.failureText, fill: MapPalette.failure)
+            }
+            if counts.unreported > 0, counts.total == counts.unreported {
+                summaryPill("No reports", ink: MapPalette.muted, fill: MapPalette.wash)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func summaryPill(_ label: String, ink: Color, fill: Color) -> some View {
+        Text(label)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(ink)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(fill, in: Capsule())
     }
 
     private var chargerMap: some View {
@@ -116,8 +159,23 @@ struct StationDetailView: View {
             }
         }
         .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-        .frame(height: 215)
+        .frame(height: 240)
         .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(alignment: .bottomTrailing) {
+            Button {
+                let item = MKMapItem(placemark: MKPlacemark(coordinate: center))
+                item.name = detail?.name ?? station.name
+                item.openInMaps()
+            } label: {
+                Label("Open in Maps", systemImage: "map")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(.regularMaterial, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(10)
+        }
         .accessibilityLabel("Charger map")
     }
 
@@ -126,24 +184,28 @@ struct StationDetailView: View {
             if detail.chargers.isEmpty {
                 Text("No chargers listed.")
                     .foregroundStyle(MapPalette.muted)
+                    .padding(.vertical, 8)
             }
             ForEach(Array(detail.chargers.enumerated()), id: \.element.id) { index, charger in
                 chargerRow(charger, number: index + 1, statusAsOf: detail.statusAsOf)
                     .id(charger.id)
             }
-            Text("Status checked \(detail.statusAsOf.formatted(date: .abbreviated, time: .shortened))")
-                .font(.footnote)
-                .foregroundStyle(MapPalette.muted)
         }
     }
 
     private func chargerRow(_ charger: Charger, number: Int, statusAsOf: Date) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        let accentColor: Color = switch charger.status {
+        case .available: MapPalette.green
+        case .occupied: MapPalette.occupiedText
+        case .outOfService: MapPalette.failureText
+        case .unreported: MapPalette.muted
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 8) {
                 if charger.mapCoordinate != nil {
                     Text("\(number)")
-                        .font(.caption.bold())
-                        .padding(6)
+                        .font(.caption2.bold())
+                        .padding(5)
                         .background(MapPalette.lime, in: Circle())
                         .accessibilityLabel("Map pin \(number)")
                 }
@@ -151,45 +213,71 @@ struct StationDetailView: View {
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
+                MapStatusChip(
+                    title: charger.availableByTimer ? "Available · estimate ended" : charger.status.title,
+                    status: charger.status
+                )
             }
 
-            Text(charger.connectors)
-                .font(.subheadline)
-                .foregroundStyle(MapPalette.muted)
-
-            MapStatusChip(
-                title: charger.availableByTimer ? "Available · estimate ended" : charger.status.title,
-                status: charger.status
-            )
+            if !charger.connectorTypes.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(charger.connectorShortLabels, id: \.self) { label in
+                        Text(label)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(MapPalette.muted)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(MapPalette.wash, in: RoundedRectangle(cornerRadius: 6))
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
 
             if charger.status == .occupied, let deadline = charger.occupiedUntil {
                 TimelineView(.periodic(from: .now, by: 5)) { _ in
                     let elapsed = receivedAt.duration(to: .now).components.seconds
                     let seconds = deadline.timeIntervalSince(statusAsOf) - Double(elapsed)
-                    Text(seconds > 0 ? remainingText(seconds) : "Checking availability…")
+                    Label(seconds > 0 ? remainingText(seconds) : "Checking availability…",
+                          systemImage: "clock")
                         .font(.footnote.monospacedDigit())
-                        .foregroundStyle(MapPalette.muted)
+                        .foregroundStyle(MapPalette.occupiedText)
                 }
             }
-            if let report = charger.latestReportAt {
-                Text("Reported \(report, style: .relative) ago")
-                    .font(.footnote)
-                    .foregroundStyle(MapPalette.muted)
-            }
-            if let onReport {
-                Button("Report") { onReport(station.id, charger) }
-                    .font(.subheadline.bold())
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)
-                    .background(MapPalette.wash, in: RoundedRectangle(cornerRadius: 10))
-                    .accessibilityLabel("Report status for \(charger.label)")
+
+            if charger.latestReportAt != nil || onReport != nil {
+                HStack(alignment: .center) {
+                    if let report = charger.latestReportAt {
+                        let mins = max(1, Int(-report.timeIntervalSinceNow / 60))
+                        let label = mins >= 60 ? "\(mins / 60) hr" : "\(mins) min"
+                        Text("Reported \(label) ago")
+                            .font(.caption)
+                            .foregroundStyle(MapPalette.muted)
+                    }
+                    Spacer(minLength: 0)
+                    if let onReport {
+                        Button("Report status") { onReport(station.id, charger) }
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(MapPalette.wash, in: Capsule())
+                            .overlay(Capsule().strokeBorder(MapPalette.line))
+                            .accessibilityLabel("Report status for \(charger.label)")
+                    }
+                }
             }
         }
         .padding(13)
+        .padding(.leading, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(MapPalette.surface, in: RoundedRectangle(cornerRadius: 15))
+        .overlay(alignment: .leading) {
+            UnevenRoundedRectangle(topLeadingRadius: 15, bottomLeadingRadius: 15,
+                                   bottomTrailingRadius: 0, topTrailingRadius: 0)
+                .fill(accentColor.opacity(0.75))
+                .frame(width: 5)
+        }
         .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(
-            pinSelection == charger.id ? MapPalette.green : MapPalette.line,
+            pinSelection == charger.id ? accentColor : MapPalette.line,
             lineWidth: pinSelection == charger.id ? 2 : 1
         ))
     }

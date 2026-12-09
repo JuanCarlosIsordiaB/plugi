@@ -167,11 +167,22 @@ final class AuthSession: ObservableObject {
         }
     }
 
-    func signUp(name: String, email: String, password: String) async throws -> String {
-        struct Reply: Decodable { let challengeId: String }
-        let reply: Reply = try await api.send("POST", "/auth/sign-up",
+    func signUp(name: String, email: String, password: String) async throws -> String? {
+        struct AnyReply: Decodable {
+            let challengeId: String?
+            let accessToken: String?
+            let refreshToken: String?
+            let newAccount: Bool?
+        }
+        let reply: AnyReply = try await api.send("POST", "/auth/sign-up",
             body: ["name": name, "email": email, "password": password], expected: [201])
-        return reply.challengeId
+        if let id = reply.challengeId { return id }
+        guard let access = reply.accessToken, let refresh = reply.refreshToken else {
+            throw APIError.invalidResponse
+        }
+        try start(AuthTokens(accessToken: access, refreshToken: refresh, appleUserID: nil),
+                  newAccount: reply.newAccount == true)
+        return nil
     }
 
     func verify(code: String, challenge: String, emailConfirmation: Bool, appleUserID: String? = nil) async throws {

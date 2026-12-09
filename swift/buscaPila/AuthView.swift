@@ -46,25 +46,34 @@ func validNewPassword(_ password: String) -> Bool {
 
 struct AccountField<Content: View>: View {
     let title: String
+    var icon: String? = nil
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(MapPalette.ink)
-                .accessibilityHidden(true)
-
-            content
-                .font(.body)
-                .foregroundStyle(MapPalette.ink)
-                .tint(MapPalette.green)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-                .accessibilityLabel(title)
+        HStack(alignment: .center, spacing: 14) {
+            if let icon {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(MapPalette.green)
+                    .frame(width: 20, alignment: .center)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(MapPalette.muted)
+                    .accessibilityHidden(true)
+                content
+                    .font(.body)
+                    .foregroundStyle(MapPalette.ink)
+                    .tint(MapPalette.green)
+                    .frame(minHeight: 28)
+                    .contentShape(Rectangle())
+                    .accessibilityLabel(title)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 6)
+        .padding(.vertical, 10)
     }
 }
 
@@ -100,6 +109,7 @@ struct AuthView: View {
     @State private var providerLookupFailed = false
     @State private var lookupAttempt = 0
     @State private var appleNonce: String?
+    @State private var showPassword = false
     @FocusState private var focused: Field?
 
     private enum Field { case name, email, password, passwordConfirmation, code }
@@ -122,6 +132,17 @@ struct AuthView: View {
             case .forgot: "Send recovery email"
             case .secondFactor, .confirmEmail: "Verify code"
             default: title
+            }
+        }
+
+        var subtitle: String {
+            switch self {
+            case .signIn: "Manage your vehicles, messages, and station activity."
+            case .signUp: "Connect with EV stations and the driving community."
+            case .forgot: "We'll send a recovery code to your email address."
+            case .confirmEmail: "Check your inbox for the verification code."
+            case .secondFactor: "Enter the 6-digit code from your authenticator app."
+            case .reset: "Enter the token from your email and choose a new password."
             }
         }
 
@@ -173,7 +194,15 @@ struct AuthView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText) }
+                if let message = action.error {
+                    Label(message, systemImage: "exclamationmark.circle")
+                        .font(.subheadline)
+                        .foregroundStyle(MapPalette.failureText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(MapPalette.failure, in: RoundedRectangle(cornerRadius: 14))
+                }
                 Button { submit() } label: {
                     if action.pending {
                         ProgressView("Please wait…")
@@ -255,9 +284,14 @@ struct AuthView: View {
                     }
                     .frame(height: 48)
                 }
-                Text("or continue with email")
-                    .font(.subheadline)
-                    .foregroundStyle(MapPalette.muted)
+                HStack(spacing: 12) {
+                    Rectangle().fill(MapPalette.line).frame(height: 1)
+                    Text("or continue with email")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(MapPalette.muted)
+                        .fixedSize()
+                    Rectangle().fill(MapPalette.line).frame(height: 1)
+                }
             }
             .disabled(busy)
         } else if providerLookupFailed {
@@ -281,11 +315,9 @@ struct AuthView: View {
                 .foregroundStyle(MapPalette.ink)
                 .accessibilityAddTraits(.isHeader)
 
-            if step == .signIn {
-                Text("Manage your vehicles, messages, and station activity.")
-                    .font(.subheadline)
-                    .foregroundStyle(MapPalette.muted)
-            }
+            Text(step.subtitle)
+                .font(.subheadline)
+                .foregroundStyle(MapPalette.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -298,7 +330,7 @@ struct AuthView: View {
                 fieldDivider
                 passwordField("Password", new: false)
             case .signUp:
-                AccountField(title: "Name") {
+                AccountField(title: "Name", icon: "person") {
                     TextField("Name", text: $name, prompt: Text("Enter your name"))
                         .textContentType(.name)
                         .focused($focused, equals: .name)
@@ -308,7 +340,7 @@ struct AuthView: View {
                 fieldDivider
                 passwordField("Password", new: true)
                 fieldDivider
-                AccountField(title: "Confirm password") {
+                AccountField(title: "Confirm password", icon: "lock.fill") {
                     SecureField("Confirm password", text: $passwordConfirmation, prompt: Text("Re-enter password"))
                         .textContentType(.newPassword)
                         .focused($focused, equals: .passwordConfirmation)
@@ -324,14 +356,14 @@ struct AuthView: View {
             case .forgot:
                 emailField
             case .confirmEmail, .secondFactor:
-                AccountField(title: "Six-digit code") {
+                AccountField(title: "Six-digit code", icon: "number.circle") {
                     TextField("Six-digit code", text: $code, prompt: Text("Enter code"))
                         .keyboardType(.numberPad)
                         .textContentType(.oneTimeCode)
                         .focused($focused, equals: .code)
                 }
             case .reset:
-                AccountField(title: "Recovery token") {
+                AccountField(title: "Recovery token", icon: "key") {
                     TextField("Recovery token", text: $code, prompt: Text("Enter token"))
                         .textContentType(.oneTimeCode)
                         .textInputAutocapitalization(.never)
@@ -342,24 +374,37 @@ struct AuthView: View {
                 passwordField("New password", new: true)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 4)
         .background(MapPalette.surface, in: RoundedRectangle(cornerRadius: 16))
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(MapPalette.green.opacity(0.18))
+                .strokeBorder(MapPalette.line)
                 .allowsHitTesting(false)
         }
     }
 
     private var fieldDivider: some View {
-        Divider().accessibilityHidden(true)
+        Rectangle()
+            .fill(MapPalette.line)
+            .frame(height: 0.5)
+            .padding(.leading, 54)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder
     private var fieldInstructions: some View {
         switch step {
-        case .signUp: Text(passwordRequirements)
+        case .signUp:
+            if !password.isEmpty {
+                Label(
+                    validNewPassword(password) ? "Password meets requirements" : passwordRequirements,
+                    systemImage: validNewPassword(password) ? "checkmark.circle.fill" : "xmark.circle"
+                )
+                .foregroundStyle(validNewPassword(password) ? MapPalette.green : MapPalette.failureText)
+            } else {
+                Text(passwordRequirements)
+            }
         case .confirmEmail: Text("Enter the confirmation code sent to \(email).")
         case .secondFactor: Text("Enter the code from your authenticator app.")
         case .reset: Text("Enter the recovery token from your email. " + passwordRequirements)
@@ -368,11 +413,23 @@ struct AuthView: View {
     }
 
     private var secondaryActions: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 8) {
             if step == .signIn {
-                stepLink("Create account", to: .signUp)
-                    .font(.body.weight(.semibold))
+                Button { move(to: .signUp) } label: {
+                    Text("Create account")
+                        .font(.headline)
+                        .foregroundStyle(MapPalette.green)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 13)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(MapPalette.available, in: RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(MapPalette.green.opacity(0.4)))
+                        .contentShape(RoundedRectangle(cornerRadius: 14))
+                }
+                .buttonStyle(.plain)
                 stepLink("Forgot password?", to: .forgot)
+                    .font(.subheadline)
+                    .foregroundStyle(MapPalette.green)
             } else {
                 stepLink("Back to sign in", to: .signIn)
             }
@@ -393,7 +450,7 @@ struct AuthView: View {
     }
 
     private var emailField: some View {
-        AccountField(title: "Email") {
+        AccountField(title: "Email", icon: "at") {
             TextField("Email", text: $email, prompt: Text("name@example.com"))
                 .textContentType(.username)
                 .keyboardType(.emailAddress)
@@ -404,18 +461,33 @@ struct AuthView: View {
     }
 
     private func passwordField(_ title: String, new: Bool) -> some View {
-        AccountField(title: title) {
-            SecureField(title, text: $password, prompt: Text("Enter password"))
-                .textContentType(new ? .newPassword : .password)
+        AccountField(title: title, icon: "lock") {
+            HStack(spacing: 4) {
+                Group {
+                    if showPassword {
+                        TextField(title, text: $password, prompt: Text("Enter password"))
+                            .textContentType(new ? .newPassword : .password)
+                    } else {
+                        SecureField(title, text: $password, prompt: Text("Enter password"))
+                            .textContentType(new ? .newPassword : .password)
+                    }
+                }
                 .focused($focused, equals: .password)
                 .submitLabel(step == .signUp ? .next : .return)
                 .onSubmit {
-                    if step == .signUp {
-                        focused = .passwordConfirmation
-                    } else {
-                        submit()
-                    }
+                    if step == .signUp { focused = .passwordConfirmation } else { submit() }
                 }
+                Button {
+                    showPassword.toggle()
+                } label: {
+                    Image(systemName: showPassword ? "eye.slash" : "eye")
+                        .font(.subheadline)
+                        .foregroundStyle(MapPalette.muted)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
@@ -440,6 +512,7 @@ struct AuthView: View {
         passwordConfirmation = ""
         notice = nil
         action.error = nil
+        showPassword = false
         switch next {
         case .confirmEmail, .secondFactor, .reset: focused = .code
         default: focused = nil
@@ -457,9 +530,10 @@ struct AuthView: View {
                     move(to: .secondFactor(id))
                 }
             case .signUp:
-                let id = try await session.signUp(name: trimmedName, email: trimmedEmail, password: password)
-                try Task.checkCancellation()
-                move(to: .confirmEmail(id))
+                if let id = try await session.signUp(name: trimmedName, email: trimmedEmail, password: password) {
+                    try Task.checkCancellation()
+                    move(to: .confirmEmail(id))
+                }
             case .confirmEmail(let id):
                 try await session.verify(code: code, challenge: id, emailConfirmation: true)
             case .secondFactor(let id, let appleUserID):
