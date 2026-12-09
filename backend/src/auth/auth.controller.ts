@@ -20,6 +20,7 @@ import {
   stringField,
 } from './input.js';
 import { AuthLimit, Limit } from './limits.js';
+import { ProviderAuth } from './provider-auth.service.js';
 import { Sessions } from './session.service.js';
 
 @Controller('api/v1/auth')
@@ -29,16 +30,50 @@ export class AuthController {
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(Sessions) private readonly sessions: Sessions,
     @Inject(Challenges) private readonly challenges: Challenges,
+    @Inject(ProviderAuth) private readonly providerAuth: ProviderAuth,
   ) {}
+
+  @Get('providers')
+  providers() {
+    return {
+      apple: !!process.env.APPLE_BUNDLE_ID?.trim(),
+      google: !!process.env.GOOGLE_CLIENT_ID?.trim(),
+    };
+  }
+
+  @Post('providers/apple')
+  @HttpCode(200)
+  @Limit('social-sign-in', 5, 60, 10)
+  async providerApple(@Body() input: unknown, @Headers('user-agent') agent?: string) {
+    const data = bodyFields(input, ['identityToken', 'authorizationCode', 'nonce', 'name']);
+    const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : undefined;
+    const claims = await this.providerAuth.verifyApple(
+      stringField(data.identityToken, 'identityToken', 4096),
+      stringField(data.nonce, 'nonce', 256),
+    );
+    return this.auth.signInWithProvider('apple', claims.subject, claims.email, name ?? claims.name, agent);
+  }
+
+  @Post('providers/google')
+  @HttpCode(200)
+  @Limit('social-sign-in', 5, 60, 10)
+  async providerGoogle(@Body() input: unknown, @Headers('user-agent') agent?: string) {
+    const data = bodyFields(input, ['identityToken']);
+    const claims = await this.providerAuth.verifyGoogle(
+      stringField(data.identityToken, 'identityToken', 4096),
+    );
+    return this.auth.signInWithProvider('google', claims.subject, claims.email, claims.name, agent);
+  }
 
   @Post('sign-up')
   @Limit('signup', 5, 3600, 3)
-  signup(@Body() input: unknown) {
+  signup(@Body() input: unknown, @Headers('user-agent') agent?: string) {
     const data = bodyFields(input, ['name', 'email', 'password']);
     return this.auth.signup(
       stringField(data.name, 'name').trim(),
       emailField(data.email),
       newPassword(data.password),
+      agent,
     );
   }
 

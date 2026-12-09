@@ -1,9 +1,11 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 
 @Injectable()
 export class AuthMail {
+  private readonly logger = new Logger(AuthMail.name);
   private readonly from = process.env.RESEND_FROM_EMAIL?.trim();
   private readonly key = process.env.RESEND_API_KEY?.trim();
+  private readonly dev = process.env.NODE_ENV !== 'production';
 
   constructor() {
     if (
@@ -46,7 +48,13 @@ export class AuthMail {
         signal: AbortSignal.timeout(8000),
       });
       if (!result.ok) throw new Error('Mail provider rejected the request.');
-    } catch {
+    } catch (err) {
+      if (this.dev) {
+        this.logger.warn(
+          `[DEV] Email delivery failed — ${kind} code for ${to}: ${code}`,
+        );
+        return;
+      }
       throw new ServiceUnavailableException(
         'Email delivery is temporarily unavailable.',
       );

@@ -35,13 +35,28 @@ export class AuthService {
     @Inject(AuthMail) private readonly mail: AuthMail,
   ) {}
 
-  async signup(name: string, email: string, password: string) {
+  async signup(name: string, email: string, password: string, agent?: string) {
     const existing = await this.db.query(
       'SELECT 1 FROM auth_users WHERE email=$1',
       [email],
     );
     if (existing.rowCount)
       throw new ConflictException('Email is already registered.');
+
+    if (process.env.SKIP_EMAIL_VERIFICATION === 'true') {
+      const userId = randomUUID();
+      return this.db.transaction(async (client) => {
+        const result = await client.query(
+          `INSERT INTO auth_users(id,name,email,password_hash)
+          VALUES($1,$2,$3,$4) ON CONFLICT(email) DO NOTHING`,
+          [userId, name, email, await hashPassword(password)],
+        );
+        if (!result.rowCount)
+          throw new ConflictException('Email is already registered.');
+        return { ...(await this.sessions.issue(client, userId, agent)), newAccount: true };
+      });
+    }
+
     const code = randomInt(1_000_000).toString().padStart(6, '0');
     const challengeId = await this.challenges.create(
       this.db,
@@ -62,6 +77,48 @@ export class AuthService {
       throw error;
     }
     return { challengeId };
+  }
+
+  async signInWithProvider(
+    provider: 'apple' | 'google',
+    subject: string,
+    email: string,
+    name: string | undefined,
+    agent?: string,
+  ) {
+    return this.db.transaction(async (client) => {
+      const { rows: existing } = await client.query<{ user_id: string }>(
+        'SELECT user_id FROM auth_social_identities WHERE provider=$1 AND subject=$2',
+        [provider, subject],
+      );
+      if (existing.length) {
+        return this.sessions.issue(client, existing[0].user_id, agent);
+      }
+
+      const { rows: byEmail } = await client.query<{ id: string }>(
+        'SELECT id FROM auth_users WHERE email=$1',
+        [email],
+      );
+      let userId: string;
+      let newAccount = false;
+      if (byEmail.length) {
+        userId = byEmail[0].id;
+      } else {
+        userId = randomUUID();
+        const displayName = (name?.trim() || email.split('@')[0]).slice(0, 120);
+        await client.query(
+          `INSERT INTO auth_users(id,name,email,password_hash) VALUES($1,$2,$3,$4)`,
+          [userId, displayName, email, `social:${randomUUID()}`],
+        );
+        newAccount = true;
+      }
+      await client.query(
+        'INSERT INTO auth_social_identities(user_id,provider,subject) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',
+        [userId, provider, subject],
+      );
+      const tokens = await this.sessions.issue(client, userId, agent);
+      return newAccount ? { ...tokens, newAccount: true } : tokens;
+    });
   }
 
   verifyEmail(id: string | undefined, code: string, agent?: string) {
