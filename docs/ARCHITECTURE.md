@@ -2,13 +2,17 @@
 
 ## Current state
 
-buscaPila has two independent TypeScript applications in one Git repository.
-Expo web provides a Leaflet charging map, station details, community reports and proposals, account access, vehicle registration, and private charging conversations. The station drawer shows either map results or the selected station's charger details while the map stays mounted. On narrow screens, charger details fill the visible viewport and returning restores the station list. The native target currently displays the buscaPila placeholder. The API exposes GET / returning Hello World!.
-PostgreSQL 18 is configured locally with Docker Compose and connected to NestJS through a node-postgres pool. Startup performs SELECT 1, and db:check verifies a real connection. The backend provides first-party authentication, community charging status, station proposal review, vehicle registration, authenticated exact-match vehicle lookup, and private charging messages. The mobile client integration and production deployment are pending.
+buscaPila has two independent TypeScript projects and an independent SwiftUI Xcode project in one Git repository.
+Expo web provides a Leaflet charging map, station details, community reports and proposals, account access, vehicle registration, and private charging conversations. The station drawer shows either map results or the selected station's charger details while the map stays mounted. On narrow screens, charger details fill the visible viewport and returning restores the station list. The Expo native target displays the buscaPila placeholder. The API exposes GET / returning Hello World!.
+
+The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. The app connects to the existing authentication, charging, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache. An Astro frontend is planned.
+PostgreSQL 18 is configured locally with Docker Compose and connected to NestJS through a node-postgres pool. Startup performs SELECT 1, and db:check verifies a real connection. The backend provides first-party authentication, community charging status, station proposal review, vehicle registration, authenticated exact-match vehicle lookup, and private charging messages. The auth module also validates credentials for configured Google and Apple sign-in, issues the same app sessions, and stores identities by provider and subject. Provider enrollment and production deployment are pending.
 
 Timed occupancy reports store their duration and report time in PostgreSQL. Station reads derive availability from the latest report and the database clock. Expo web displays the countdown and refreshes station results at the next expiration while retaining the map view.
 
 At lower zoom levels, the web map groups nearby stations and labels each group with its charger total. At high zoom, the same viewport request can include charger details so the map can place individual chargers with known coordinates. The station pin represents chargers with no mapped position, and overlapping points share a marker that opens the corresponding station results.
+
+New iPhone accounts can skip vehicle setup or save a private make and model with an optional plate or VIN. The backend serves a local EV catalog snapshot and stores the profile separately from driver contact registration. Saved identifiers never participate in the driver-contact lookup. See the [vehicle catalog and profile contract](api/vehicle-catalog.md).
 
 ## System diagram
 
@@ -18,6 +22,13 @@ Solid arrows describe implemented relationships. Dashed arrows describe planned 
 flowchart LR
     Scripts[Root npm scripts] --> Mobile[frontend: React Native + Expo]
     Scripts --> API[backend: NestJS]
+    Swift[swift: SwiftUI iPhone app] --> MapKit[Apple MapKit]
+    Swift -->|Viewport, details, reports and proposals| Stations
+    Swift -->|First-party account and sessions| Auth
+    Swift -->|Vehicles and private conversations| Contact
+    Swift -->|EV selection and private profile| VehicleProfile[AccountVehicleModule]
+    Swift --> Keychain[Keychain token storage]
+    ForegroundLocation[Foreground location permission] -->|User-requested position| Swift
     Mobile --> Router[Expo Router: src/app]
     Router --> Home[Native home placeholder]
     Router --> Web[Expo web: map, account, proposals and messages]
@@ -33,11 +44,18 @@ flowchart LR
     Module --> Auth[AuthModule]
     Auth --> Pool
     Auth --> Email[Resend verification and recovery email]
+    Auth --> ProviderAuth[Provider credential verification and identity mapping]
+    ProviderAuth -. Pending live verification .-> Google[Google Identity]
+    ProviderAuth -. Pending live token exchange .-> Apple[Sign in with Apple]
     Web --> Auth
     Mobile -. Planned native authentication .-> Auth
     Module --> Stations[StationsModule]
     StationImport[San Luis Potosí import CLI] -->|Administrator POST| Stations
     Module --> Contact[VehicleContactModule]
+    Module --> VehicleProfile
+    VehicleProfile --> VehicleCatalog[Checked-in EV catalog]
+    VehicleProfile --> Pool
+    VehicleProfile --> Auth
     Stations --> Pool
     Contact --> Pool
     Stations --> Auth

@@ -1,0 +1,413 @@
+{
+  "makes": [
+    {
+      "name": "Acura",
+      "models": [
+        "ZDX"
+      ]
+    },
+    {
+      "name": "Audi",
+      "models": [
+        "A6 e-tron",
+        "e-tron",
+        "e-tron GT",
+        "e-tron S",
+        "e-tron Sportback",
+        "Q4 e-tron",
+        "Q6 e-tron",
+        "Q8 e-tron",
+        "RS e-tron GT",
+        "S e-tron GT",
+        "S6 e-tron",
+        "SQ6 e-tron",
+        "SQ8 e-tron"
+      ]
+    },
+    {
+      "name": "Azure Dynamics",
+      "models": [
+        "Transit Connect Electric Van/Wagon"
+      ]
+    },
+    {
+      "name": "BMW",
+      "models": [
+        "Active E",
+        "i3",
+        "i3s",
+        "i4",
+        "i5",
+        "i7",
+        "iX",
+        "iX3",
+        "iX4",
+        "iX5"
+      ]
+    },
+    {
+      "name": "Bugatti Rimac",
+      "models": [
+        "Nevera",
+        "Nevera R"
+      ]
+    },
+    {
+      "name": "BYD",
+      "models": [
+        "Dolphin Mini",
+        "e6",
+        "Seal",
+        "Sealion 7",
+        "Yuan Pro"
+      ]
+    },
+    {
+      "name": "Cadillac",
+      "models": [
+        "Celestiq",
+        "Lyriq",
+        "Optiq",
+        "Vistiq"
+      ]
+    },
+    {
+      "name": "Chevrolet",
+      "models": [
+        "Blazer EV",
+        "Bolt EUV",
+        "Bolt EV",
+        "Equinox EV",
+        "S10 Electric",
+        "Silverado EV",
+        "Spark EUV",
+        "Spark EV"
+      ]
+    },
+    {
+      "name": "CODA Automotive",
+      "models": [
+        "CODA"
+      ]
+    },
+    {
+      "name": "Dodge",
+      "models": [
+        "Caravan/Grand Caravan 2WD",
+        "Charger Daytona"
+      ]
+    },
+    {
+      "name": "Fiat",
+      "models": [
+        "500e"
+      ]
+    },
+    {
+      "name": "Fisker",
+      "models": [
+        "Ocean"
+      ]
+    },
+    {
+      "name": "Ford",
+      "models": [
+        "Explorer USPS Electric",
+        "F-150 Lightning",
+        "Focus Electric",
+        "Mustang Mach-E",
+        "Ranger Pickup 2WD",
+        "Th!nk"
+      ]
+    },
+    {
+      "name": "Geely",
+      "models": [
+        "EX2",
+        "EX5"
+      ]
+    },
+    {
+      "name": "Genesis",
+      "models": [
+        "Electrified G80",
+        "Electrified GV70",
+        "GV60"
+      ]
+    },
+    {
+      "name": "GMC",
+      "models": [
+        "EV1",
+        "Hummer EV Pickup",
+        "Hummer EV SUV",
+        "Sierra EV"
+      ]
+    },
+    {
+      "name": "GWM",
+      "models": [
+        "ORA 03"
+      ]
+    },
+    {
+      "name": "Honda",
+      "models": [
+        "Clarity EV",
+        "EV Plus",
+        "Fit EV",
+        "Prologue"
+      ]
+    },
+    {
+      "name": "Hyundai",
+      "models": [
+        "Ioniq 5",
+        "Ioniq 6",
+        "Ioniq 9",
+        "Ioniq Electric",
+        "Kona Electric"
+      ]
+    },
+    {
+      "name": "JAC",
+      "models": [
+        "E 10X",
+        "E J7",
+        "E Sei4 Pro",
+        "E30X"
+      ]
+    },
+    {
+      "name": "Jaguar",
+      "models": [
+        "I-Pace"
+      ]
+    },
+    {
+      "name": "Jeep",
+      "models": [
+        "Recon",
+        "Wagoneer S"
+      ]
+    },
+    {
+      "name": "Kandi",
+      "models": [
+        "K27"
+      ]
+    },
+    {
+      "name": "Kia",
+      "models": [
+        "EV3",
+        "EV6",
+        "EV9",
+        "Niro Electric",
+        "Soul Electric"
+      ]
+    },
+    {
+      "name": "Lexus",
+      "models": [
+        "ES Electric",
+        "RZ",
+        "TZ"
+      ]
+    },
+    {
+      "name": "Lordstown",
+      "models": [
+        "Endurance"
+      ]
+    },
+    {
+      "name": "Lucid",
+      "models": [
+        "Air",
+        "Gravity"
+      ]
+    },
+    {
+      "name": "Maserati",
+      "models": [
+        "Grancabrio Folgore",
+        "Granturismo Folgore",
+        "Grecale Folgore"
+      ]
+    },
+    {
+      "name": "Mazda",
+      "models": [
+        "MX-30"
+      ]
+    },
+    {
+      "name": "Mercedes-Benz",
+      "models": [
+        "AMG EQE",
+        "AMG EQS",
+        "AMG GT",
+        "B-Class Electric Drive",
+        "B250e",
+        "CLA250 Plus with EQ Tech",
+        "CLA250 Plus with EQ Tech (R22)",
+        "CLA350 4matic with EQ Tech",
+        "EQB",
+        "EQE",
+        "EQS",
+        "G 580 with EQ Technology",
+        "GLB",
+        "GLC400 4matic electric",
+        "GLC400 4matic electric (ST)"
+      ]
+    },
+    {
+      "name": "MG",
+      "models": [
+        "Cyberster",
+        "MG4"
+      ]
+    },
+    {
+      "name": "MINI",
+      "models": [
+        "Cooper SE Hardtop 2 door",
+        "Countryman SE ALL4",
+        "MiniE"
+      ]
+    },
+    {
+      "name": "Mitsubishi",
+      "models": [
+        "Eclipse Sportback",
+        "i-MiEV"
+      ]
+    },
+    {
+      "name": "Nissan",
+      "models": [
+        "Altra EV",
+        "Ariya",
+        "Hyper-Mini",
+        "Leaf"
+      ]
+    },
+    {
+      "name": "Plymouth",
+      "models": [
+        "Voyager/Grand Voyager 2WD"
+      ]
+    },
+    {
+      "name": "Polestar",
+      "models": [
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "name": "Porsche",
+      "models": [
+        "Cayenne",
+        "Macan",
+        "Taycan"
+      ]
+    },
+    {
+      "name": "Renault",
+      "models": [
+        "Kangoo E-Tech",
+        "Megane E-Tech"
+      ]
+    },
+    {
+      "name": "Rivian",
+      "models": [
+        "R1S",
+        "R1T",
+        "R2"
+      ]
+    },
+    {
+      "name": "Rolls-Royce",
+      "models": [
+        "Spectre"
+      ]
+    },
+    {
+      "name": "Scion",
+      "models": [
+        "iQ EV"
+      ]
+    },
+    {
+      "name": "smart",
+      "models": [
+        "EQ fortwo (convertible)",
+        "EQ fortwo (coupe)",
+        "fortwo electric drive cabriolet",
+        "fortwo electric drive convertible",
+        "fortwo electric drive coupe"
+      ]
+    },
+    {
+      "name": "Subaru",
+      "models": [
+        "Solterra",
+        "Trailseeker",
+        "Uncharted"
+      ]
+    },
+    {
+      "name": "Tesla",
+      "models": [
+        "Cybertruck",
+        "Model 3",
+        "Model S",
+        "Model X",
+        "Model Y"
+      ]
+    },
+    {
+      "name": "Toyota",
+      "models": [
+        "bZ",
+        "bZ Woodland",
+        "bZ4X",
+        "C-HR",
+        "RAV4 EV"
+      ]
+    },
+    {
+      "name": "VinFast",
+      "models": [
+        "VF 6",
+        "VF 7",
+        "VF 8",
+        "VF 9"
+      ]
+    },
+    {
+      "name": "Volkswagen",
+      "models": [
+        "e-Golf",
+        "ID. Buzz",
+        "ID.4"
+      ]
+    },
+    {
+      "name": "Volvo",
+      "models": [
+        "C40",
+        "EC40",
+        "EX30",
+        "EX40",
+        "EX60",
+        "EX90",
+        "XC40"
+      ]
+    }
+  ]
+}
