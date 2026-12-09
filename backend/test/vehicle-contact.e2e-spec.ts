@@ -11,6 +11,7 @@ import { DatabaseService } from '../src/database/database.service.js';
 import { readPostgresConfig } from '../src/database/database.config.js';
 import { loadBackendEnv } from '../src/environment.js';
 import { VehicleContactModule } from '../src/vehicle-contact/vehicle-contact.module.js';
+import { AccountVehicleModule } from '../src/account-vehicle/account-vehicle.module.js';
 
 const schema = 'contact_test_' + randomUUID().replaceAll('-', '');
 const vehicle = {
@@ -72,6 +73,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '001_first_party_auth',
         '003_vehicle_contact',
         '004_administrator_role',
+        '010_account_vehicle',
       ]) {
         await pool.query(
           await readFile(
@@ -83,7 +85,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       vi.stubEnv('AUTH_ENCRYPTION_KEY', randomBytes(32).toString('hex'));
       db = new DatabaseService(pool);
       const fixture = await Test.createTestingModule({
-        imports: [VehicleContactModule],
+        imports: [VehicleContactModule, AccountVehicleModule],
       })
         .overrideProvider(DatabaseService)
         .useValue(db)
@@ -115,7 +117,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       ]);
     });
     function api(
-      method: 'post' | 'get' | 'delete' | 'patch',
+      method: 'post' | 'get' | 'delete' | 'patch' | 'put',
       path: string,
       token?: string,
     ) {
@@ -137,6 +139,75 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       expect(result.body).toEqual({ id: expect.any(String), ...normalized });
       return result.body.id as string;
     }
+
+    it('replaces one private vehicle per account and keeps its identifiers out of contact lookup', async () => {
+      const path = '/account/vehicle';
+      const custom = { make: 'Independent EV', model: 'Roadster' };
+      const ownerProfile = { ...custom, plate: 'AB123', vin: null };
+      for (const method of ['get', 'put', 'delete'] as const) {
+        await api(method, path).expect('Cache-Control', 'no-store').expect(401);
+      }
+      await api('get', path, owner).expect(200, { vehicle: null });
+      for (const invalid of [
+        {},
+        { ...custom, model: ' ' },
+        { ...custom, make: 'X'.repeat(81) },
+        { ...custom, make: 'A\nB' },
+        { ...custom, plate: '??' },
+        { ...custom, vin: '1234567890123456I' },
+        { ...custom, vin: null },
+        { ...custom, vin: vehicle.vin, plate: vehicle.plate },
+        { ...custom, owner_id: 'another-user' },
+      ]) {
+        await api('put', path, owner).send(invalid).expect(400);
+      }
+      await Promise.all(
+        [owner, owner, outsider].map((token) =>
+          api('put', path, token)
+            .send({ ...custom, make: ' Independent EV ', plate: vehicle.plate })
+            .expect('Cache-Control', 'no-store')
+            .expect(200, { vehicle: ownerProfile }),
+        ),
+      );
+      await api('get', path, owner)
+        .expect('Cache-Control', 'no-store')
+        .expect(200, { vehicle: ownerProfile });
+      const plates = await pool.query<{ plate_sealed: string }>(
+        'SELECT plate_sealed FROM account_vehicles',
+      );
+      expect(plates.rows).toHaveLength(2);
+      for (const row of plates.rows) expect(row.plate_sealed).not.toBe('AB123');
+      expect(plates.rows[0].plate_sealed).not.toBe(plates.rows[1].plate_sealed);
+      await lookup(sender, { plate: vehicle.plate }).expect(200, {
+        registered: false,
+      });
+      const byVin = { ...custom, plate: null, vin: normalized.vin };
+      await api('put', path, owner)
+        .send({ ...custom, vin: vehicle.vin })
+        .expect(200, { vehicle: byVin });
+      await api('get', path, owner).expect(200, { vehicle: byVin });
+      await lookup(sender, { vin: vehicle.vin }).expect(200, {
+        registered: false,
+      });
+      await api('get', '/vehicles', owner).expect(200, { vehicles: [] });
+      await api('get', path, sender).expect(200, { vehicle: null });
+      await api('delete', path, sender).expect(204);
+      await api('put', path, owner)
+        .send(custom)
+        .expect(200, { vehicle: { ...custom, plate: null, vin: null } });
+      await api('delete', path, owner)
+        .expect('Cache-Control', 'no-store')
+        .expect(204);
+      await api('delete', path, owner).expect(204);
+      await api('get', path, owner).expect(200, { vehicle: null });
+      await api('get', path, outsider).expect(200, { vehicle: ownerProfile });
+      await pool.query(
+        'DELETE FROM auth_users WHERE id IN (SELECT user_id FROM account_vehicles)',
+      );
+      expect(
+        (await pool.query('SELECT 1 FROM account_vehicles')).rowCount,
+      ).toBe(0);
+    });
     async function plateToken() {
       const { body } = await lookup(sender, { plate: ' a B-123 ' }).expect(200);
       expect(body).toEqual({
@@ -146,8 +217,14 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       return body.contactToken as string;
     }
     async function threads(token: string) {
-      return (await api('get', inbox, token).expect(200)).body
-        .conversations as { id: string; updatedAt: string }[];
+      const { body } = await api('get', inbox, token)
+        .expect('Cache-Control', 'no-store')
+        .expect(200);
+      return body.conversations as {
+        id: string;
+        updatedAt: string;
+        latestMessage: { body: string; mine: boolean } | null;
+      }[];
     }
     const receipt = { accepted: true };
     it('registers a Mexican vehicle with a VIN and plate and makes it reachable by both identifiers', async () => {
@@ -425,11 +502,58 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         .expect(429);
     });
 
+    it('previews the latest visible message for each participant and preserves threads with only hidden messages', async () => {
+      await api('get', inbox).expect(401);
+      await register();
+      const preview = '🔋'.repeat(140);
+      await send(sender, { ...plate, message: preview + ' Ready?' }).expect(
+        202,
+      );
+      const [thread] = await threads(owner);
+      expect(thread).toEqual({
+        id: expect.any(String),
+        updatedAt: expect.any(String),
+        latestMessage: { body: preview, mine: false },
+      });
+      expect(await threads(sender)).toEqual([]);
+      expect(await threads(outsider)).toEqual([]);
+
+      const reply = await api(
+        'post',
+        inbox + '/' + thread.id + '/replies',
+        owner,
+      )
+        .send({ message: 'Ready.' })
+        .expect(201);
+      expect((await threads(owner))[0].latestMessage).toEqual({
+        body: 'Ready.',
+        mine: true,
+      });
+      expect((await threads(sender))[0].latestMessage).toEqual({
+        body: 'Ready.',
+        mine: false,
+      });
+
+      await pool.query('UPDATE contact_messages SET hidden=true WHERE id=$1', [
+        reply.body.id,
+      ]);
+      expect((await threads(sender))[0].latestMessage).toEqual({
+        body: preview,
+        mine: true,
+      });
+      await pool.query(
+        'UPDATE contact_messages SET hidden=true WHERE conversation_id=$1',
+        [thread.id],
+      );
+      expect(await threads(owner)).toEqual([
+        { id: thread.id, updatedAt: expect.any(String), latestMessage: null },
+      ]);
+    });
+
     it('reveals a thread to the initiator only after a reply and enforces read, report, block and moderation permissions', async () => {
       await register();
       await send(sender, { vin: vehicle.vin }).expect(202, receipt);
       const thread = (await threads(owner))[0];
-      expect(Object.keys(thread).sort()).toEqual(['id', 'updatedAt']);
       const path = inbox + '/' + thread.id;
       const messages = async (token: string) =>
         (await api('get', path, token).expect(200)).body.messages as {

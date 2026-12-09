@@ -203,12 +203,25 @@ export class Conversations {
 
   list(header: string | undefined, before?: string) {
     return this.sessions.authenticated(header, async (client, user) => {
-      const result = await client.query<{ id: string; updatedAt: Date }>(
-        `SELECT id,updated_at AS "updatedAt" FROM contact_conversations WHERE ` +
-          visible +
-          ` AND ($2::uuid IS NULL OR (updated_at,id)<(SELECT updated_at,id FROM contact_conversations WHERE id=$2 AND ` +
-          visible +
-          ')) ORDER BY updated_at DESC,id DESC LIMIT 50',
+      const result = await client.query<{
+        id: string;
+        updatedAt: Date;
+        latestMessage: Pick<Message, 'body' | 'mine'> | null;
+      }>(
+        `WITH page AS (
+           SELECT id, updated_at, initiator FROM contact_conversations
+           WHERE ${visible}
+             AND ($2::uuid IS NULL OR (updated_at, id) < (
+               SELECT updated_at, id FROM contact_conversations WHERE id=$2 AND ${visible}
+             ))
+           ORDER BY updated_at DESC, id DESC LIMIT 50
+         )
+         SELECT page.id, page.updated_at AS "updatedAt", (
+           SELECT json_build_object('body', left(body, 140), 'mine', from_initiator = (page.initiator = $1))
+           FROM contact_messages WHERE conversation_id = page.id AND NOT hidden
+           ORDER BY created_at DESC, id DESC LIMIT 1
+         ) AS "latestMessage"
+         FROM page ORDER BY page.updated_at DESC, page.id DESC`,
         [user.id, before],
       );
       return { conversations: result.rows };
