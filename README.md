@@ -1,6 +1,6 @@
 # buscaPila
 
-Expo app and NestJS API in one Git repository. The browser MVP includes a charging map, community reports and proposals, and private vehicle contact. The native target is a placeholder.
+Expo frontend, SwiftUI iPhone app, and NestJS API in one Git repository. The web and SwiftUI clients share the charging catalog, reports and proposals, first-party accounts, and private vehicle contact. The iPhone app uses a native MapKit map with the web app palette and station drawer.
 
 Repository: [JuanCarlosIsordiaB/plugi](https://github.com/JuanCarlosIsordiaB/plugi), branch `main`. The repository is public; local environment files and generated output are excluded from version control.
 
@@ -9,6 +9,7 @@ buscaPila/
 |-- .codex/agents/       # Specialized agent definitions
 |-- frontend/           # Mobile app, independent npm project
 |-- backend/            # API, independent npm project
+|-- swift/              # SwiftUI app, independent Xcode project
 |-- docs/
 |   |-- TIMELINE.md      # Dated milestones tagged by application
 |   `-- ARCHITECTURE.md  # System and agent workflow diagrams
@@ -16,7 +17,7 @@ buscaPila/
 `-- package.json        # Forwarding scripts
 ```
 
-Each application owns its package.json, package-lock.json, and node_modules.
+Each npm project owns its package.json, package-lock.json, and node_modules.
 There are no npm workspaces or shared runtime dependencies.
 All project code, identifiers, comments, documentation, and new UI text use English unless a localization requirement says otherwise.
 
@@ -27,7 +28,7 @@ All project code, identifiers, comments, documentation, and new UI text use Engl
 
 View these documents using a Mermaid-capable Markdown preview, such as GitHub's rendered file view.
 Solid system arrows represent implemented relationships; dashed arrows are planned.
-See the [frontend setup](frontend/README.md), [backend setup](backend/README.md), and [API contracts](docs/api).
+See the [Expo setup](frontend/README.md), [SwiftUI setup](swift/README.md), [backend setup](backend/README.md), and [API contracts](docs/api).
 
 ## Requirements
 

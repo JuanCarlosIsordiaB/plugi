@@ -8,7 +8,11 @@ Start PostgreSQL and configure `backend/.env` using the [root setup instructions
 
 For Expo web development, set `WEB_ORIGIN=http://localhost:8081` in `backend/.env` and restart the API. Match the exact browser origin, including the port, using HTTP with `localhost`, `127.0.0.1`, or `[::1]`. Omit a trailing slash. CORS is disabled when the value is unset or `NODE_ENV=production`. The configured origin can use GET, POST, DELETE and OPTIONS with the `Authorization`, `Content-Type` and `x-challenge-id` headers. Browser credentials are disabled.
 
-Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for a verified Resend sender. Set `AUTH_ENCRYPTION_KEY` to a stable, private 64-character hex key. This key protects authenticator secrets and email challenge codes. Existing authenticator enrollments depend on the key. Generate it locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and store it with the backend secrets.
+Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for a verified Resend sender. Set `AUTH_ENCRYPTION_KEY` to a stable, private 64-character hex key. This key protects authenticator secrets, email challenge codes and retained Apple refresh tokens. Existing authenticator enrollments and Apple grant revocation depend on keeping the key available. Generate it locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and store it with the backend secrets.
+
+Google sign-in requires `GOOGLE_SERVER_CLIENT_ID`, the web OAuth client ID configured as the native SDK's server client ID. Apple sign-in requires `APPLE_CLIENT_ID` (the native bundle identifier), `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (the Sign in with Apple P-256 private key in PKCS#8 PEM format). The key accepts embedded newlines or literal `\n` characters. Configure these secrets on the server and restart it after changing provider configuration. Run migration 009 before enabling providers. The public availability endpoint reports locally configured providers. A real provider sign-in is needed to verify the credentials end to end.
+
+Apply the same redaction to provider request bodies as to passwords. The API stores the latest Apple refresh grant encrypted with `AUTH_ENCRYPTION_KEY` for use with Apple's token revocation endpoint. Account deletion must invoke revocation before removing the stored grant. If a code was exchanged but the local transaction or response failed, start a fresh Apple authorization.
 
 Run these commands from `backend/`.
 
