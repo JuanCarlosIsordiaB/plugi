@@ -91,6 +91,11 @@ export function signIn(email: string, password: string, signal: AbortSignal) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }), signal,
   });
 }
+export function signUp(name: string, email: string, password: string, signal: AbortSignal) {
+  return request<Tokens | { requiresEmailVerification: true }>('/auth/sign-up', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }), signal,
+  });
+}
 export function verifyCode(code: string, challenge: string, signal: AbortSignal) {
   return request<Tokens>('/auth/2fa/sign-in/' + encodeURIComponent(code), {
     method: 'POST', headers: { 'x-challenge-id': challenge }, signal,

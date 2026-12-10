@@ -1,0 +1,15 @@
+export const P = {
+  ink: '#1E2822',
+  green: '#254E36',
+  muted: '#586058',
+  line: '#D9DCD1',
+  wash: '#EEF0E6',
+  available: '#EAF2D5',
+  paper: '#F8F7F2',
+  surface: '#FFFEFA',
+  lime: '#D0F476',
+  occupied: '#FCF0D7',
+  occupiedText: '#724A00',
+  failure: '#FFF0EC',
+  failureText: '#743421',
+} as const;
