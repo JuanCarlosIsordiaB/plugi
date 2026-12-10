@@ -3,7 +3,7 @@
 ## Current state
 
 buscaPila has two independent TypeScript projects and an independent SwiftUI Xcode project in one Git repository.
-Expo web provides a Leaflet charging map, station details, community reports and proposals, account access, vehicle registration, and private charging conversations. The station drawer shows either map results or the selected station's charger details while the map stays mounted. On narrow screens, charger details fill the visible viewport and returning restores the station list. The Expo native target displays the buscaPila placeholder. The API exposes GET / returning Hello World!.
+The Expo React Native app provides a full-screen native map (react-native-maps / Apple Maps on iOS) with a snap-point bottom drawer for station search, filtering, and selection. Station detail shows charger cards with connector type tags and status chips. Auth uses a branded Airbnb-style flow (sign-in, sign-up, 2FA verify). Favorites are stored in a useSyncExternalStore external store that mirrors the iOS FavoritesStore pattern. MapPalette color tokens in src/theme.ts are shared across all screens. The Expo web target is superseded by the native screens. The API exposes GET / returning Hello World!.
 
 The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. The app connects to the existing authentication, charging, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache. An Astro frontend is planned.
 PostgreSQL 18 is configured locally with Docker Compose and connected to NestJS through a node-postgres pool. Startup performs SELECT 1, and db:check verifies a real connection. The backend provides first-party authentication, community charging status, station proposal review, vehicle registration, authenticated exact-match vehicle lookup, and private charging messages. The auth module also validates credentials for configured Google and Apple sign-in, issues the same app sessions, and stores identities by provider and subject. Provider enrollment and production deployment are pending.
@@ -30,10 +30,12 @@ flowchart LR
     Swift --> Keychain[Keychain token storage]
     ForegroundLocation[Foreground location permission] -->|User-requested position| Swift
     Mobile --> Router[Expo Router: src/app]
-    Router --> Home[Native home placeholder]
-    Router --> Web[Expo web: map, account, proposals and messages]
-    Web --> Tiles[OpenStreetMap tiles]
-    Location[Browser location permission] -->|User-requested position| Web
+    Router --> Explore[Explore: native map + snap drawer]
+    Router --> StationDetail[Station detail: charger cards]
+    Router --> AuthScreen[Auth: sign-in / sign-up / 2FA]
+    Router --> AccountScreen[Account screen]
+    Explore --> MapTiles[Apple Maps / react-native-maps]
+    Location[Device location permission] -->|User-requested position| Explore
     API --> Module[AppModule]
     Module --> DatabaseModule[DatabaseModule]
     DatabaseModule --> Pool[DatabaseService: pg pool]
@@ -47,8 +49,8 @@ flowchart LR
     Auth --> ProviderAuth[Provider credential verification and identity mapping]
     ProviderAuth -. Pending live verification .-> Google[Google Identity]
     ProviderAuth -. Pending live token exchange .-> Apple[Sign in with Apple]
-    Web --> Auth
-    Mobile -. Planned native authentication .-> Auth
+    AuthScreen -->|Sign-in, sign-up, verify| Auth
+    AccountScreen --> Auth
     Module --> Stations[StationsModule]
     StationImport[San Luis Potosí import CLI] -->|Administrator POST| Stations
     Module --> Contact[VehicleContactModule]
@@ -60,9 +62,8 @@ flowchart LR
     Contact --> Pool
     Stations --> Auth
     Contact --> Auth
-    Web --> Stations
-    Web --> Contact
-    Mobile -. Planned native map and proposals .-> Stations
+    Explore -->|Viewport, search, favorites| Stations
+    StationDetail -->|Station + charger detail, favorites toggle| Stations
     Mobile -. Planned vehicle and messaging requests .-> Contact
 ```
 
