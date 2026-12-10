@@ -142,7 +142,10 @@ export class AuthService {
       );
       if (!result.rowCount)
         throw new ConflictException('Email is already registered.');
-      return this.sessions.issue(client, userId, agent);
+      return {
+        ...(await this.sessions.issue(client, userId, agent)),
+        newAccount: true,
+      };
     });
   }
 
@@ -158,13 +161,16 @@ export class AuthService {
       const user = await lockUser(client, initial.id);
       if (initial.password_hash !== user.password_hash)
         throw new UnauthorizedException('Invalid email or password.');
-      if (!user.totp_enabled)
-        return this.sessions.issue(client, user.id, agent);
-      const challengeId = await this.challenges.create(client, '2fa', {
-        userId: user.id,
-      });
-      return { requiresTwoFactor: true, challengeId };
+      return this.completeSignIn(client, user, agent);
     });
+  }
+
+  async completeSignIn(client: PoolClient, user: UserRow, agent?: string) {
+    if (!user.totp_enabled) return this.sessions.issue(client, user.id, agent);
+    const challengeId = await this.challenges.create(client, '2fa', {
+      userId: user.id,
+    });
+    return { requiresTwoFactor: true, challengeId };
   }
 
   secondFactor(id: string | undefined, code: string, agent?: string) {
@@ -180,7 +186,7 @@ export class AuthService {
     const token = randomBytes(32).toString('hex');
     const { id, known } = await this.db.transaction(async (client) => {
       const { rows } = await client.query<{ id: string }>(
-        'SELECT id FROM auth_users WHERE email=$1 FOR UPDATE',
+        'SELECT id FROM auth_users WHERE email=$1 AND password_hash IS NOT NULL FOR UPDATE',
         [email],
       );
       const userId = rows[0]?.id;
@@ -209,7 +215,7 @@ export class AuthService {
         'password_reset',
         token,
       );
-      if (!user) invalidChallenge();
+      if (!user?.password_hash) invalidChallenge();
       await replacePassword(client, user.id, await hashPassword(password));
       return user.id;
     });

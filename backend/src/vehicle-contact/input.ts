@@ -13,10 +13,10 @@ function normalized(value: unknown, name: string, pattern: RegExp) {
     throw new BadRequestException('Invalid ' + name + '.');
   return result;
 }
-function vin(value: unknown) {
+export function vin(value: unknown) {
   return normalized(value, 'VIN', /^[A-HJ-NPR-Z0-9]{17}$/);
 }
-function plateNumber(value: unknown) {
+export function plateNumber(value: unknown) {
   return normalized(value, 'plate', /^[A-Z0-9]{1,12}$/);
 }
 function plate(data: Record<string, unknown>) {

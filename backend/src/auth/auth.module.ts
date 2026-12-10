@@ -12,10 +12,16 @@ import { Sessions } from './session.service.js';
 import { Challenges } from './challenge.service.js';
 import { TotpService } from './totp.service.js';
 
+import { ProviderCredentials } from './provider-credentials.service.js';
+import { ProviderSignIn } from './provider-sign-in.service.js';
+import { ProviderController } from './provider.controller.js';
+
 @Module({
   imports: [DatabaseModule],
-  controllers: [AuthController, AccountController],
+  controllers: [AuthController, AccountController, ProviderController],
   providers: [
+    ProviderCredentials,
+    ProviderSignIn,
     AuthMail,
     AuthService,
     AuthSecrets,

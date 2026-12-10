@@ -39,7 +39,7 @@ export async function hashPassword(password: string): Promise<string> {
 
 export async function matchesPassword(
   password: string,
-  encoded?: string,
+  encoded?: string | null,
 ): Promise<boolean> {
   const [version, salt, hash] = (encoded ?? '').split('$');
   // Perform the same work for unknown email addresses.

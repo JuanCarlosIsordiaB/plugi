@@ -75,6 +75,27 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
+  it('serves a public list of makes, each with selectable models', async () => {
+    const { body } = await request(app.getHttpServer())
+      .get('/api/v1/vehicle-catalog')
+      .expect(200);
+    const makes = body.makes as { name: string; models: string[] }[];
+    expect(Object.keys(body)).toEqual(['makes']);
+    expect(makes.length).toBeGreaterThan(0);
+    expect(new Set(makes.map((make) => make.name)).size).toBe(makes.length);
+    for (const make of makes) {
+      expect(make.name.trim().length).toBeGreaterThan(0);
+      expect(make.name.length).toBeLessThanOrEqual(80);
+      expect(make.models.length).toBeGreaterThan(0);
+      expect(new Set(make.models).size).toBe(make.models.length);
+      expect(
+        make.models.every(
+          (model) => model.trim().length > 0 && model.length <= 80,
+        ),
+      ).toBe(true);
+    }
+  });
+
   afterEach(async () => {
     await app.close();
   });
