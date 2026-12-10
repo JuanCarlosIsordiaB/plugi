@@ -20,6 +20,7 @@
 		100000000000000000000017 /* ContactMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000017 /* ContactMessages.swift */; };
 		100000000000000000000018 /* ProviderSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000018 /* ProviderSignIn.swift */; };
 		100000000000000000000022 /* PrivateVehicle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000022 /* PrivateVehicle.swift */; };
+		100000000000000000000023 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000023 /* FavoritesStore.swift */; };
 		100000000000000000000020 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 900000000000000000000002 /* GoogleSignIn */; };
 		100000000000000000000021 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 900000000000000000000003 /* GoogleSignInSwift */; };
 /* End PBXBuildFile section */
@@ -42,6 +43,7 @@
 		200000000000000000000017 /* ContactMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactMessages.swift; sourceTree = "<group>"; };
 		200000000000000000000018 /* ProviderSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderSignIn.swift; sourceTree = "<group>"; };
 		200000000000000000000022 /* PrivateVehicle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateVehicle.swift; sourceTree = "<group>"; };
+		200000000000000000000023 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		200000000000000000000019 /* buscaPila.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = buscaPila.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -83,6 +85,7 @@
 				200000000000000000000017 /* ContactMessages.swift */,
 				200000000000000000000018 /* ProviderSignIn.swift */,
 				200000000000000000000022 /* PrivateVehicle.swift */,
+				200000000000000000000023 /* FavoritesStore.swift */,
 				200000000000000000000019 /* buscaPila.entitlements */,
 				200000000000000000000005 /* Info-Debug.plist */,
 				200000000000000000000006 /* Info.plist */,
@@ -169,6 +172,7 @@
 				100000000000000000000017 /* ContactMessages.swift in Sources */,
 				100000000000000000000018 /* ProviderSignIn.swift in Sources */,
 				100000000000000000000022 /* PrivateVehicle.swift in Sources */,
+				100000000000000000000023 /* FavoritesStore.swift in Sources */,
 				100000000000000000000004 /* StationDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -5,12 +5,16 @@ import SwiftUI
 @main
 struct BuscaPilaApp: App {
     @StateObject private var session = AuthSession()
+    @StateObject private var favorites = FavoritesStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             BuscaPilaHome(session: session)
+                .environmentObject(session)
+                .environmentObject(favorites)
                 .task { await session.restore() }
+                .task(id: session.isSignedIn) { await favorites.load(session: session) }
                 .onOpenURL { url in
                     if GoogleSignInSetup.handles(url) { _ = GIDSignIn.sharedInstance.handle(url) }
                 }

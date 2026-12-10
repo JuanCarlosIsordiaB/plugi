@@ -8,6 +8,8 @@ struct StationDetailView: View {
     let onBack: () -> Void
     let onReport: ((UUID, Charger) -> Void)?
 
+    @EnvironmentObject private var favorites: FavoritesStore
+    @EnvironmentObject private var session: AuthSession
     @Environment(\.scenePhase) private var scenePhase
     @State private var detail: StationDetail?
     @State private var error: String?
@@ -15,6 +17,8 @@ struct StationDetailView: View {
     @State private var pinSelection: UUID?
     @State private var receivedAt = ContinuousClock.now
     @State private var refreshAfter: TimeInterval?
+    @State private var showAuth = false
+    @State private var favoriteError: String?
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
@@ -29,10 +33,14 @@ struct StationDetailView: View {
                 Button("Refresh chargers", systemImage: "arrow.clockwise") { revision += 1 }
                     .labelStyle(.iconOnly)
                     .frame(minWidth: 44, minHeight: 44)
+
+                favoriteButton
             }
             .padding(.horizontal, 16)
-            .background(MapPalette.surface)
-            Divider()
+            .background(MapPalette.paper)
+            Rectangle()
+                .fill(MapPalette.line)
+                .frame(height: 0.5)
 
             ScrollViewReader { scroll in
                 ScrollView {
@@ -76,6 +84,17 @@ struct StationDetailView: View {
             }
         }
         .background(MapPalette.paper)
+        .sheet(isPresented: $showAuth) {
+            NavigationStack {
+                AuthView(session: session)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { showAuth = false }
+                        }
+                    }
+            }
+            .tint(MapPalette.green)
+        }
         .task(id: DetailsRequest(revision: revision, refreshRevision: refreshRevision)) {
             await loadChargers()
         }
@@ -225,9 +244,9 @@ struct StationDetailView: View {
                         Text(label)
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(MapPalette.muted)
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, 9)
                             .padding(.vertical, 4)
-                            .background(MapPalette.wash, in: RoundedRectangle(cornerRadius: 6))
+                            .background(MapPalette.wash, in: Capsule())
                     }
                     Spacer(minLength: 0)
                 }
@@ -260,7 +279,6 @@ struct StationDetailView: View {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
                             .background(MapPalette.wash, in: Capsule())
-                            .overlay(Capsule().strokeBorder(MapPalette.line))
                             .accessibilityLabel("Report status for \(charger.label)")
                     }
                 }
@@ -276,15 +294,39 @@ struct StationDetailView: View {
                 .fill(accentColor.opacity(0.75))
                 .frame(width: 5)
         }
-        .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(
-            pinSelection == charger.id ? accentColor : MapPalette.line,
-            lineWidth: pinSelection == charger.id ? 2 : 1
-        ))
+        .overlay {
+            if pinSelection == charger.id {
+                RoundedRectangle(cornerRadius: 15).strokeBorder(accentColor, lineWidth: 2)
+            }
+        }
+        .shadow(color: MapPalette.ink.opacity(pinSelection == charger.id ? 0 : 0.07), radius: 8, x: 0, y: 2)
     }
 
     private func remainingText(_ seconds: TimeInterval) -> String {
         let minutes = max(1, Int((seconds / 60).rounded(.up)))
         return minutes == 1 ? "About 1 min remaining" : "About \(minutes) min remaining"
+    }
+
+    private var favoriteButton: some View {
+        let isFav = favorites.isFavorite(station.id)
+        return Button {
+            if session.isSignedIn {
+                Task {
+                    do { try await favorites.toggle(station.id, session: session) }
+                    catch { favoriteError = "Could not update favorite. Try again." }
+                }
+            } else {
+                showAuth = true
+            }
+        } label: {
+            Image(systemName: isFav ? "heart.fill" : "heart")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(isFav ? Color.red : MapPalette.muted)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(isFav ? "Remove from favorites" : "Save to favorites")
+        .buttonStyle(.plain)
     }
 
     private func loadChargers() async {
