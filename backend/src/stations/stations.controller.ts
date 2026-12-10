@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Header,
   Headers,
@@ -40,9 +41,33 @@ export class StationsController {
     return this.stations.list(stationFilter(query));
   }
 
+  @Get('stations/favorites')
+  @Header('Cache-Control', 'no-store')
+  favorites(@Headers('authorization') header?: string) {
+    return this.stations.listFavorites(header);
+  }
+
   @Get('stations/:id')
   detail(@Param('id', uuid) id: string) {
     return this.stations.detail(id);
+  }
+
+  @Post('stations/:id/favorite')
+  @HttpCode(201)
+  addFavorite(
+    @Param('id', uuid) id: string,
+    @Headers('authorization') header?: string,
+  ) {
+    return this.stations.addFavorite(header, id);
+  }
+
+  @Delete('stations/:id/favorite')
+  @HttpCode(204)
+  removeFavorite(
+    @Param('id', uuid) id: string,
+    @Headers('authorization') header?: string,
+  ) {
+    return this.stations.removeFavorite(header, id);
   }
 
   @Post('stations')

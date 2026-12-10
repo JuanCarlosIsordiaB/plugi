@@ -69,6 +69,23 @@ struct Charger: Decodable, Identifiable, Sendable {
         return connectorTypes.map { Self.connectorLabels[$0] ?? $0 }.joined(separator: ", ")
     }
 
+    var connectorShortLabels: [String] {
+        connectorTypes.map { Self.shortLabels[$0] ?? Self.connectorLabels[$0] ?? $0 }
+    }
+
+    private static let shortLabels: [String: String] = [
+        "j1772": "J1772",
+        "type_2": "Type 2",
+        "ccs1": "CCS1",
+        "ccs2": "CCS2",
+        "chademo": "CHAdeMO",
+        "nacs": "NACS",
+        "gbt_ac": "GB/T AC",
+        "gbt_dc": "GB/T DC",
+        "household_outlet": "Outlet",
+        "nema_14_50": "14-50",
+    ]
+
     private static let connectorLabels = [
         "j1772": "Type 1 (J1772)",
         "type_2": "Type 2 (Mennekes)",

@@ -15,6 +15,8 @@ struct StationMapView: View {
     )
     private static let initialViewport = StationViewport(south: 22.025, west: -101.17, north: 22.275, east: -100.77)
 
+    @EnvironmentObject private var session: AuthSession
+    @EnvironmentObject private var favorites: FavoritesStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
@@ -27,6 +29,7 @@ struct StationMapView: View {
     @State private var searchOpen = false
     @State private var search = ""
     @State private var availableOnly = false
+    @State private var favoritesOnly = false
     @State private var camera = MapCameraPosition.region(Self.initialRegion)
     @State private var region = Self.initialRegion
     @State private var request = MapRequest(viewport: Self.initialViewport)
@@ -45,6 +48,7 @@ struct StationMapView: View {
         let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
         let matches = (stations ?? []).filter { station in
             (!availableOnly || station.counts.available > 0) &&
+            (!favoritesOnly || favorites.isFavorite(station.id)) &&
                 (term.isEmpty || "\(station.name) \(station.address)".localizedStandardContains(term))
         }
         guard let origin = location.position else { return matches }
@@ -125,6 +129,7 @@ struct StationMapView: View {
         }
         .onChange(of: search) { _, _ in groupedIDs = nil }
         .onChange(of: availableOnly) { _, _ in groupedIDs = nil }
+        .onChange(of: favoritesOnly) { _, _ in groupedIDs = nil }
     }
 
     private func map(width: CGFloat, stations: [Station]) -> some View {
@@ -183,19 +188,23 @@ struct StationMapView: View {
                 searchOpen.toggle()
                 if !searchOpen { searchFocused = false }
             } label: {
-                HStack(spacing: 7) {
-                    Label("Search & filters", systemImage: "magnifyingglass")
-                    if availableOnly || !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let activeFilters = availableOnly || favoritesOnly || !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.subheadline.weight(.bold))
+                    Text(activeFilters ? "Search & filters" : "Search stations")
+                        .font(.subheadline.weight(.semibold))
+                    if activeFilters {
                         Image(systemName: "line.3.horizontal.decrease.circle.fill")
                             .foregroundStyle(MapPalette.green)
                             .accessibilityHidden(true)
                     }
                 }
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background(MapPalette.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(MapPalette.line))
+                .foregroundStyle(MapPalette.ink)
+                .padding(.horizontal, 18)
+                .frame(height: 50)
+                .background(MapPalette.paper, in: Capsule())
+                .shadow(color: .black.opacity(0.14), radius: 12, x: 0, y: 3)
             }
             .buttonStyle(.plain)
             .accessibilityValue(searchOpen ? "Expanded" : "Collapsed")
@@ -224,6 +233,15 @@ struct StationMapView: View {
                     }
                     .accessibilityAddTraits(availableOnly ? .isSelected : [])
                     Button {
+                        favoritesOnly.toggle()
+                        if drawerDetent == .collapsed { setDrawer(.mid) }
+                    } label: {
+                        Label("Saved stations", systemImage: favoritesOnly ? "heart.fill" : "heart")
+                            .frame(minHeight: 44)
+                            .foregroundStyle(favoritesOnly ? Color.red : MapPalette.ink)
+                    }
+                    .accessibilityAddTraits(favoritesOnly ? .isSelected : [])
+                    Button {
                         searchFocused = false
                         location.locate()
                     } label: {
@@ -246,8 +264,8 @@ struct StationMapView: View {
                 }
                 .font(.subheadline.weight(.semibold))
                 .padding(12)
-                .background(MapPalette.surface, in: RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(MapPalette.line))
+                .background(MapPalette.paper, in: RoundedRectangle(cornerRadius: 16))
+                .shadow(color: .black.opacity(0.12), radius: 10, x: 0, y: 3)
                 .frame(maxWidth: 330, alignment: .leading)
             }
         }
@@ -267,7 +285,7 @@ struct StationMapView: View {
         .frame(height: height, alignment: .top)
         .background(MapPalette.paper)
         .clipShape(shape)
-        .overlay { shape.strokeBorder(MapPalette.line, lineWidth: 1).allowsHitTesting(false) }
+        .shadow(color: MapPalette.ink.opacity(0.1), radius: 20, x: 0, y: -6)
     }
 
     private func drawerHeader(layout: DrawerLayout, stationCount: Int?) -> some View {
@@ -410,13 +428,16 @@ struct StationMapView: View {
                             } label: {
                                 StationResultRow(station: station, selected: selectedID == station.id,
                                                  distance: location.position?.distance(from: station.location),
-                                                 receivedAt: receivedAt)
+                                                 isFavorite: favorites.isFavorite(station.id))
                             }
                             .buttonStyle(.plain)
                             .id(station.id)
                             .accessibilityAddTraits(selectedID == station.id ? .isSelected : [])
                             if station.id != listedStations.last?.id {
-                                Divider().overlay(MapPalette.line)
+                                Rectangle()
+                                    .fill(MapPalette.line)
+                                    .frame(height: 0.5)
+                                    .padding(.leading, 4)
                             }
                         }
                     }
@@ -451,17 +472,21 @@ struct StationMapView: View {
 
     private var emptyResults: some View {
         VStack(alignment: .leading, spacing: 7) {
-            let hasFilters = availableOnly || !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            let hasFilters = availableOnly || favoritesOnly || !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             Label(hasFilters ? "No matching stations" : "No stations in this area", systemImage: "map")
                 .font(.headline)
-            Text(hasFilters ? "Try a different station name or address, or clear the filters."
-                            : "Zoom out or move the map to explore another area.")
+            Text(hasFilters
+                ? (favoritesOnly && !availableOnly && search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    ? "You haven't saved any stations yet."
+                    : "Try a different station name or address, or clear the filters.")
+                : "Zoom out or move the map to explore another area.")
                 .font(.subheadline)
                 .foregroundStyle(MapPalette.muted)
             if hasFilters {
                 Button("Clear filters") {
                     search = ""
                     availableOnly = false
+                    favoritesOnly = false
                 }
                 .frame(minHeight: 44)
             }
@@ -626,61 +651,39 @@ private struct StationResultRow: View {
     let station: Station
     let selected: Bool
     let distance: CLLocationDistance?
-    let receivedAt: ContinuousClock.Instant
+    let isFavorite: Bool
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(station.name)
                     .font(.headline)
+                    .lineLimit(1)
                 Text(station.address)
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundStyle(MapPalette.muted)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        availability
-                        separator
-                        chargerCount
-                        if let distance {
-                            separator
-                            distanceText(distance)
-                        }
-                    }
-                    .fixedSize(horizontal: true, vertical: false)
-                    VStack(alignment: .leading, spacing: 3) {
-                        availability
-                        chargerCount
-                        if let distance { distanceText(distance) }
-                    }
-                }
-                .font(.subheadline)
-                if let report = station.latestReportAt {
-                    Text("Latest station report \(report, style: .relative) ago")
-                        .font(.footnote)
-                        .foregroundStyle(MapPalette.muted)
-                } else {
-                    Text("No station reports yet")
-                        .font(.footnote)
-                        .foregroundStyle(MapPalette.muted)
-                }
-                if let estimate = MapEstimate(station.nextStatusChangeAt, asOf: station.statusAsOf) {
-                    TimelineView(.periodic(from: .now, by: 1)) { _ in
-                        let seconds = estimate.secondsRemaining(since: receivedAt)
-                        Text(estimate.cardLabel(secondsRemaining: seconds))
-                            .font(.footnote.monospacedDigit())
-                            .foregroundStyle(MapPalette.muted)
-                    }
-                }
+                    .lineLimit(1)
+                let count = station.counts.total
+                Text("\(count) \(count == 1 ? "charger" : "chargers")")
+                    .font(.caption)
+                    .foregroundStyle(MapPalette.muted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.forward")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(selected ? MapPalette.green : MapPalette.muted)
-                .accessibilityHidden(true)
+
+            VStack(alignment: .trailing, spacing: 5) {
+                availability
+                if let distance { distanceText(distance) }
+                if isFavorite {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color.red.opacity(0.75))
+                }
+            }
+            .padding(.top, 1)
         }
+        .padding(.vertical, 14)
         .padding(.horizontal, 4)
-        .padding(.vertical, 12)
-        .background(selected ? MapPalette.wash : .clear, in: RoundedRectangle(cornerRadius: 6))
+        .background(selected ? MapPalette.wash : .clear, in: RoundedRectangle(cornerRadius: 10))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -698,25 +701,16 @@ private struct StationResultRow: View {
         return Text(station.counts.availabilityLabel)
             .font(.caption.weight(.semibold))
             .foregroundStyle(colors.text)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(colors.fill, in: RoundedRectangle(cornerRadius: 5))
-    }
-
-    private var separator: some View {
-        Text("·").foregroundStyle(MapPalette.muted).accessibilityHidden(true)
-    }
-
-    private var chargerCount: some View {
-        let count = station.counts.total
-        return Text("\(count) \(count == 1 ? "charger" : "chargers")")
-            .foregroundStyle(MapPalette.muted)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .background(colors.fill, in: Capsule())
     }
 
     private func distanceText(_ distance: CLLocationDistance) -> some View {
         Text(Measurement(value: distance / 1_000, unit: UnitLength.kilometers)
             .formatted(.measurement(width: .abbreviated,
                                     numberFormatStyle: .number.precision(.fractionLength(0...1)))))
+            .font(.caption)
             .foregroundStyle(MapPalette.muted)
     }
 }

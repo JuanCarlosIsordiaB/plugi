@@ -7,6 +7,7 @@ import { Accounts } from './account.service.js';
 import { AccountController } from './account.controller.js';
 import { AuthSecrets } from './credentials.js';
 import { AuthLimit } from './limits.js';
+import { ProviderAuth } from './provider-auth.service.js';
 import { Sessions } from './session.service.js';
 import { Challenges } from './challenge.service.js';
 import { TotpService } from './totp.service.js';
@@ -25,6 +26,7 @@ import { ProviderController } from './provider.controller.js';
     AuthService,
     AuthSecrets,
     AuthLimit,
+    ProviderAuth,
     Sessions,
     Challenges,
     Accounts,

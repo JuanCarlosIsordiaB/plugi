@@ -252,4 +252,47 @@ export class Stations {
       return result.rows[0];
     });
   }
+
+  addFavorite(header: string | undefined, stationId: string) {
+    return this.sessions.authenticated(header, async (client, user) => {
+      const { rowCount } = await client.query(
+        'SELECT id FROM charging_stations WHERE id=$1',
+        [stationId],
+      );
+      if (!rowCount) throw new NotFoundException('Station not found.');
+      await client.query(
+        `INSERT INTO user_favorites (user_id, station_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+        [user.id, stationId],
+      );
+      return {};
+    });
+  }
+
+  removeFavorite(header: string | undefined, stationId: string) {
+    return this.sessions.authenticated(header, async (client, user) => {
+      await client.query(
+        `DELETE FROM user_favorites WHERE user_id=$1 AND station_id=$2`,
+        [user.id, stationId],
+      );
+    });
+  }
+
+  listFavorites(header: string | undefined) {
+    return this.sessions.authenticated(header, async (client, user) => {
+      const { rows } = await client.query<StationSummary>(
+        `SELECT s.*, a.* FROM (
+           SELECT ${stationColumns}
+           FROM charging_stations station
+           JOIN user_favorites f ON f.station_id = station.id
+           WHERE f.user_id = $1
+           ORDER BY f.created_at DESC
+         ) s CROSS JOIN LATERAL (
+           SELECT ${availabilityColumns}
+           FROM charger_availability c WHERE c.station_id = s.id
+         ) a`,
+        [user.id],
+      );
+      return rows;
+    });
+  }
 }
