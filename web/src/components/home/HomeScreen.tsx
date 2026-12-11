@@ -268,6 +268,7 @@ export function HomeScreen() {
           receivedAt={receivedAt}
           userPosition={location.position}
           reduceMotion={reduceMotion}
+          bottomInset={desktop ? 0 : heights[detent]}
           onRegionChange={onRegionChange}
           onSelect={selectGroup}
         />
