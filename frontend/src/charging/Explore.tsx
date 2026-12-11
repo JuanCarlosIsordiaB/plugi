@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Animated,
   Dimensions,
+  Image,
   PanResponder,
   Pressable,
   ScrollView,
@@ -17,6 +18,7 @@ import {
 } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import stationSearch from '../../assets/mascot/station-search.png';
 import { type Station, request, useSignedIn } from './api';
 import { isFavorite, loadFavorites, useFavoriteIds } from './favorites';
 import { P } from '../theme';
@@ -359,7 +361,7 @@ function ErrorRow({ message, onRetry }: { message: string; onRetry: () => void }
 function EmptyRow({ hasFilters, onClear }: { hasFilters: boolean; onClear: () => void }) {
   return (
     <View style={styles.msgBox}>
-      <Ionicons name="map-outline" size={20} color={P.ink} style={{ marginBottom: 6 }} />
+      <Image source={stationSearch} style={styles.emptyIllustration} resizeMode="contain" />
       <Text style={{ fontWeight: '700', fontSize: 15, color: P.ink, marginBottom: 4 }}>
         {hasFilters ? 'No matching stations' : 'No stations in this area'}
       </Text>
@@ -378,6 +380,7 @@ function EmptyRow({ hasFilters, onClear }: { hasFilters: boolean; onClear: () =>
 const styles = StyleSheet.create({
   root: { flex: 1 },
   map: { ...StyleSheet.absoluteFill },
+  emptyIllustration: { width: 64, height: 64, marginBottom: 6 },
 
   searchWrap: { position: 'absolute', maxWidth: 300 },
   searchBar: {

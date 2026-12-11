@@ -1,6 +1,8 @@
 import type { LatLngTuple } from 'leaflet';
 import type { PointerEvent } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Image } from 'react-native';
+import stationSearch from '../../assets/mascot/station-search.png';
 import type { Charger, Station } from './api';
 import MapPanel, { chargerPinZoom, initialCamera, stationAvailability, type Pin } from './MapPanel.web';
 import { RemainingTime, useStationStatusResource } from './stationStatus.web';
@@ -527,7 +529,8 @@ export default function Explore() {
               {position && <p className="bp-sort" role="status">Nearest to your location first</p>}
               {(!data || error) && <Feedback error={error} retry={retry} loading="Loading stations…" />}
               {data && !listedResults.length && <div className="bp-empty" role="status">
-                <Icon name="map" /><h3>{hasFilters ? 'No matching stations' : 'No stations in this area'}</h3>
+                <Image source={stationSearch} style={{ width: 64, height: 64 }} resizeMode="contain" aria-hidden />
+                <h3>{hasFilters ? 'No matching stations' : 'No stations in this area'}</h3>
                 <p>{availableOnly ? 'No matching station in this area has an available charger.' :
                   filter ? 'Try a different station name or address.' : 'Zoom out or move the map to explore another area.'}</p>
                 {hasFilters && <button className="bp-text" onClick={() => { setSearch(''); setAvailableOnly(false); }}>Clear filters</button>}
