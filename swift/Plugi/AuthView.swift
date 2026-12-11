@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 final class AccountAction: ObservableObject {
     @Published private(set) var pending = false
-    @Published var error: String?
+    @Published var error: RequestMessage?
     private var task: Task<Void, Never>?
     private var attempt = UUID()
 
@@ -35,7 +35,7 @@ final class AccountAction: ObservableObject {
     }
 }
 
-let passwordRequirements = "Use 8–128 characters with uppercase and lowercase letters, a number, and a symbol."
+let passwordRequirements: LocalizedStringKey = "Use 8–128 characters with uppercase and lowercase letters, a number, and a symbol."
 
 func validNewPassword(_ password: String) -> Bool {
     (8...128).contains(password.utf16.count) && !password.utf8.contains(0)
@@ -45,7 +45,7 @@ func validNewPassword(_ password: String) -> Bool {
 }
 
 struct AccountField<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     var icon: String? = nil
     @ViewBuilder let content: Content
 
@@ -96,6 +96,7 @@ struct AccountPrimaryButtonStyle: ButtonStyle {
 
 struct AuthView: View {
     @ObservedObject var session: AuthSession
+    var onOpenSettings: (() -> Void)? = nil
 
     @StateObject private var action = AccountAction()
     @State private var step = Step.signIn
@@ -104,7 +105,7 @@ struct AuthView: View {
     @State private var password = ""
     @State private var passwordConfirmation = ""
     @State private var code = ""
-    @State private var notice: String?
+    @State private var notice: LocalizedStringKey?
     @State private var providers: AuthProviders?
     @State private var providerLookupFailed = false
     @State private var lookupAttempt = 0
@@ -116,7 +117,7 @@ struct AuthView: View {
     private enum Step: Equatable {
         case signIn, signUp, forgot, confirmEmail(String), secondFactor(String, appleUserID: String? = nil), reset(String)
 
-        var title: String {
+        var title: LocalizedStringKey {
             switch self {
             case .signIn: "Sign in"
             case .signUp: "Create account"
@@ -127,7 +128,7 @@ struct AuthView: View {
             }
         }
 
-        var button: String {
+        var button: LocalizedStringKey {
             switch self {
             case .forgot: "Send recovery email"
             case .secondFactor, .confirmEmail: "Verify code"
@@ -135,7 +136,7 @@ struct AuthView: View {
             }
         }
 
-        var subtitle: String {
+        var subtitle: LocalizedStringKey {
             switch self {
             case .signIn: "Manage your vehicles, messages, and station activity."
             case .signUp: "Connect with EV stations and the driving community."
@@ -162,6 +163,11 @@ struct AuthView: View {
             VStack(spacing: 24) {
                 header
 
+                if let onOpenSettings {
+                    AccountSettingsButton(action: onOpenSettings)
+                        .disabled(busy)
+                }
+
                 if let notice {
                     Text(notice)
                         .fixedSize(horizontal: false, vertical: true)
@@ -172,7 +178,7 @@ struct AuthView: View {
                 }
                 if let message = session.restoreError {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(message).foregroundStyle(MapPalette.failureText)
+                        RequestMessageText(message: message).foregroundStyle(MapPalette.failureText)
                         Button {
                             Task { await session.restore() }
                         } label: {
@@ -198,7 +204,11 @@ struct AuthView: View {
                 }
 
                 if let message = action.error {
-                    Label(message, systemImage: "exclamationmark.circle")
+                    Label {
+                        RequestMessageText(message: message)
+                    } icon: {
+                        Image(systemName: "exclamationmark.circle")
+                    }
                         .font(.subheadline)
                         .foregroundStyle(MapPalette.failureText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -389,7 +399,7 @@ struct AuthView: View {
         }
     }
 
-    private func inputField<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
+    private func inputField<Content: View>(_ label: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
                 .font(.caption)
@@ -422,7 +432,7 @@ struct AuthView: View {
             }
         case .confirmEmail: Text("Enter the confirmation code sent to \(email).")
         case .secondFactor: Text("Enter the code from your authenticator app.")
-        case .reset: Text("Enter the recovery token from your email. " + passwordRequirements)
+        case .reset: Text("Enter the recovery token from your email. \(Text(passwordRequirements))")
         default: EmptyView()
         }
     }
@@ -455,7 +465,7 @@ struct AuthView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func stepLink(_ title: String, to destination: Step) -> some View {
+    private func stepLink(_ title: LocalizedStringKey, to destination: Step) -> some View {
         Button {
             move(to: destination)
         } label: {
@@ -477,7 +487,7 @@ struct AuthView: View {
         }
     }
 
-    private func passwordField(_ title: String, new: Bool) -> some View {
+    private func passwordField(_ title: LocalizedStringKey, new: Bool) -> some View {
         inputField(title) {
             HStack(spacing: 4) {
                 Group {

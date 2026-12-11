@@ -46,9 +46,15 @@ export function GroupLink({ href, icon, accent, description, value, children }: 
   );
 }
 
-export function GroupButton({ onClick, children, destructive, disabled }: { onClick: () => void; children: ReactNode; destructive?: boolean; disabled?: boolean }) {
+export function GroupButton({ onClick, children, destructive, disabled, "aria-haspopup": hasPopup }: {
+  onClick: () => void;
+  children: ReactNode;
+  destructive?: boolean;
+  disabled?: boolean;
+  "aria-haspopup"?: "dialog";
+}) {
   return (
-    <button type="button" className={cx(styles.groupRow, styles.groupAction, styles.groupButton, destructive && styles.destructive)} onClick={onClick} disabled={disabled}>
+    <button type="button" className={cx(styles.groupRow, styles.groupAction, styles.groupButton, destructive && styles.destructive)} onClick={onClick} disabled={disabled} aria-haspopup={hasPopup}>
       {children}
     </button>
   );

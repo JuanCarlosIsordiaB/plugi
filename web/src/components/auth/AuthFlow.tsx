@@ -1,13 +1,15 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { CircleCheck, CircleX, KeyRound, Mail, ShieldCheck, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ErrorBox, FieldInput, Notice, PasswordInput, PrimaryButton, TextButton } from "@/components/ui/controls";
-import { api, errorMessage, safeReturnPath } from "@/lib/client";
+import { api, errorFeedback, safeReturnPath, type FeedbackMessage } from "@/lib/client";
 import { PASSWORD_REQUIREMENTS, validAuthCode, validNewPassword, validRecoveryToken } from "@/lib/passwords";
+import type { CopyKey } from "@/lib/i18n/messages";
 import { useSession } from "@/lib/session";
 import { GoogleButton } from "./GoogleButton";
 import styles from "./auth.module.css";
@@ -22,7 +24,7 @@ type Step =
 
 type SessionStepReply = { signedIn: true; newAccount?: true } | { requiresTwoFactor: true; challengeId: string } | { challengeId: string };
 
-const COPY: Record<Step["kind"], { title: string; subtitle: string; button: string; icon?: LucideIcon }> = {
+const COPY: Record<Step["kind"], { title: CopyKey; subtitle: CopyKey; button: CopyKey; icon?: LucideIcon }> = {
   signIn: { title: "Sign in", subtitle: "Manage your vehicles, messages, and station activity.", button: "Sign in" },
   signUp: { title: "Create account", subtitle: "Connect with EV stations and the driving community.", button: "Create account" },
   forgot: { title: "Forgot password", subtitle: "We'll send a recovery code to your email address.", button: "Send recovery email", icon: Mail },
@@ -34,7 +36,8 @@ const COPY: Record<Step["kind"], { title: string; subtitle: string; button: stri
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ?? "";
 
 /** Port of AuthView.swift: sign in, sign up, email confirmation, two-factor and password recovery. */
-export function AuthFlow({ initial }: { initial: EntryStep }) {
+export function AuthFlow({ initial, onOpenSettings }: { initial: EntryStep; onOpenSettings?: () => void }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = safeReturnPath(searchParams.get("next"), "/account");
@@ -48,7 +51,7 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
   const [confirmation, setConfirmation] = useState("");
   const [code, setCode] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FeedbackMessage | null>(null);
   const [pending, setPending] = useState(false);
   const [providers, setProviders] = useState<{ google: boolean } | null>(null);
   const [providerAttempt, setProviderAttempt] = useState(0);
@@ -127,7 +130,7 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
       await action();
     } catch (reason) {
       finishing.current = false;
-      setError(errorMessage(reason));
+      setError(errorFeedback(reason));
     } finally {
       setPending(false);
     }
@@ -190,8 +193,8 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
           </picture>
         )}
         <div className={styles.titles}>
-          <h1 className={styles.title}>{copy.title}</h1>
-          <p className={styles.subtitle}>{copy.subtitle}</p>
+          <h1 className={styles.title}>{t(copy.title)}</h1>
+          <p className={styles.subtitle}>{t(copy.subtitle)}</p>
         </div>
       </div>
 
@@ -200,21 +203,21 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
       {entry && GOOGLE_CLIENT_ID && providers?.google && (
         <div className={styles.providers}>
           <GoogleButton clientId={GOOGLE_CLIENT_ID} disabled={pending} onCredential={onGoogleCredential} onError={onGoogleError} />
-          <div className={styles.divider} role="separator"><span>or</span></div>
+          <div className={styles.divider} role="separator"><span>{t("or")}</span></div>
         </div>
       )}
       {entry && GOOGLE_CLIENT_ID && providerFailed && (
-        <TextButton onClick={() => setProviderAttempt((value) => value + 1)} disabled={pending}>Retry Google sign-in option</TextButton>
+        <TextButton onClick={() => setProviderAttempt((value) => value + 1)} disabled={pending}>{t("Retry Google sign-in option")}</TextButton>
       )}
 
       <div className={styles.fieldGroup}>
         <fieldset className={styles.fields} disabled={pending}>
           {step.kind === "signUp" && (
-            <FieldInput label="Name" name="name" autoComplete="name" placeholder="Your name" value={name} onChange={(event) => setName(event.target.value)} />
+            <FieldInput label={t("Name")} name="name" autoComplete="name" placeholder={t("Your name")} value={name} onChange={(event) => setName(event.target.value)} />
           )}
           {(step.kind === "signIn" || step.kind === "signUp" || step.kind === "forgot") && (
             <FieldInput
-              label="Email"
+              label={t("Email")}
               name="email"
               type="email"
               inputMode="email"
@@ -222,7 +225,7 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="name@example.com"
+              placeholder={t("name@example.com")}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
@@ -230,13 +233,13 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
           {(step.kind === "confirmEmail" || step.kind === "secondFactor") && (
             <FieldInput
               ref={codeInput}
-              label="Verification code"
+              label={t("Verification code")}
               name="code"
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]*"
               maxLength={6}
-              placeholder="6-digit code"
+              placeholder={t("6-digit code")}
               value={code}
               onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
             />
@@ -244,23 +247,23 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
           {step.kind === "reset" && (
             <FieldInput
               ref={codeInput}
-              label="Recovery token"
+              label={t("Recovery token")}
               name="token"
               autoComplete="one-time-code"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="Paste token from email"
+              placeholder={t("Paste token from email")}
               value={code}
               onChange={(event) => setCode(event.target.value.trim().toLowerCase())}
             />
           )}
           {(step.kind === "signIn" || step.kind === "signUp" || step.kind === "reset") && (
             <PasswordInput
-              label={step.kind === "reset" ? "New password" : "Password"}
+              label={step.kind === "reset" ? t("New password") : t("Password")}
               name="password"
               autoComplete={step.kind === "signIn" ? "current-password" : "new-password"}
-              placeholder="Enter password"
+              placeholder={t("Enter password")}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
@@ -268,16 +271,16 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
           {step.kind === "signUp" && (
             <div className={styles.confirm}>
               <FieldInput
-                label="Confirm password"
+                label={t("Confirm password")}
                 name="password-confirmation"
                 type="password"
                 autoComplete="new-password"
-                placeholder="Re-enter password"
+                placeholder={t("Re-enter password")}
                 value={confirmation}
                 onChange={(event) => setConfirmation(event.target.value)}
                 aria-invalid={confirmation.length > 0 && !passwordsMatch}
               />
-              {confirmation.length > 0 && !passwordsMatch && <p className={styles.mismatch} role="alert">Passwords do not match.</p>}
+              {confirmation.length > 0 && !passwordsMatch && <p className={styles.mismatch} role="alert">{t("Passwords do not match.")}</p>}
             </div>
           )}
         </fieldset>
@@ -286,21 +289,26 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
 
       {error && <ErrorBox>{error}</ErrorBox>}
 
-      <PrimaryButton type="submit" disabled={!canSubmit} pending={pending}>{copy.button}</PrimaryButton>
+      <PrimaryButton type="submit" disabled={!canSubmit} pending={pending}>{t(copy.button)}</PrimaryButton>
 
       <div className={styles.secondary}>
         {step.kind === "signIn" ? (
           <>
-            <Link href={"/forgot-password" + nextQuery} className={styles.stepLink}>Forgot password?</Link>
+            <Link href={"/forgot-password" + nextQuery} className={styles.stepLink}>{t("Forgot password?")}</Link>
             <p className={styles.switch}>
-              <span>Don&apos;t have an account?</span>
-              <Link href={"/signup" + nextQuery} className={styles.switchLink}>Sign up</Link>
+              <span>{t("Don't have an account?")}</span>
+              <Link href={"/signup" + nextQuery} className={styles.switchLink}>{t("Sign up")}</Link>
             </p>
+            {onOpenSettings && (
+              <button type="button" className={styles.stepLink} aria-haspopup="dialog" onClick={onOpenSettings}>
+                {t("Settings")}
+              </button>
+            )}
           </>
         ) : step.kind === "signUp" || step.kind === "forgot" ? (
-          <Link href={"/login" + nextQuery} className={styles.stepLink}>Back to sign in</Link>
+          <Link href={"/login" + nextQuery} className={styles.stepLink}>{t("Back to sign in")}</Link>
         ) : (
-          <button type="button" className={styles.stepLink} onClick={() => move({ kind: "signIn" })} disabled={pending}>Back to sign in</button>
+          <button type="button" className={styles.stepLink} onClick={() => move({ kind: "signIn" })} disabled={pending}>{t("Back to sign in")}</button>
         )}
       </div>
     </form>
@@ -308,6 +316,7 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
 }
 
 function Instructions({ step, email, password }: { step: Step; email: string; password: string }) {
+  const { t } = useLanguage();
   let content: ReactNode = null;
   if (step.kind === "signUp") {
     if (password) {
@@ -315,18 +324,18 @@ function Instructions({ step, email, password }: { step: Step; email: string; pa
       content = (
         <span className={valid ? styles.valid : styles.invalid}>
           {valid ? <CircleCheck size={15} fill="currentColor" color="var(--paper)" aria-hidden /> : <CircleX size={15} aria-hidden />}
-          {valid ? "Password meets requirements" : PASSWORD_REQUIREMENTS}
+          {valid ? t("Password meets requirements") : t(PASSWORD_REQUIREMENTS)}
         </span>
       );
     } else {
-      content = PASSWORD_REQUIREMENTS;
+      content = t(PASSWORD_REQUIREMENTS);
     }
   } else if (step.kind === "confirmEmail") {
-    content = email ? `Enter the confirmation code sent to ${email}.` : "Enter the confirmation code from your email.";
+    content = email ? t("Enter the confirmation code sent to {0}.", email) : t("Enter the confirmation code from your email.");
   } else if (step.kind === "secondFactor") {
-    content = "Enter the code from your authenticator app.";
+    content = t("Enter the code from your authenticator app.");
   } else if (step.kind === "reset") {
-    content = "Enter the recovery token from your email. " + PASSWORD_REQUIREMENTS;
+    content = t("Enter the recovery token from your email.") + " " + t(PASSWORD_REQUIREMENTS);
   }
   if (!content) return null;
   return <div className={styles.instructions} aria-live="polite">{content}</div>;

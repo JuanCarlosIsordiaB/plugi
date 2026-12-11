@@ -1,3 +1,5 @@
+import { errorMessage, useLanguage } from '../i18n/language';
+import SettingsButton from '../i18n/SettingsButton';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState } from 'react';
 import {
@@ -10,7 +12,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  type TextInput as TextInputType,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -55,6 +56,7 @@ function PrimaryButton({ label, onPress, loading, disabled }: { label: string; o
 }
 
 export default function Auth({ onDone }: Props) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState<Step>('signIn');
   const [name, setName] = useState('');
@@ -64,15 +66,15 @@ export default function Auth({ onDone }: Props) {
   const [challengeId, setChallengeId] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const emailRef = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
-  const passwordRef = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
-  const codeRef = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const [error, setError] = useState<unknown>(null);
+  const emailRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const codeRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const stepMeta = {
-    signIn: { title: 'Sign in', subtitle: 'Manage your vehicles, messages, and station activity.', button: 'Sign in' },
-    signUp: { title: 'Create account', subtitle: 'Connect with EV stations and the driving community.', button: 'Create account' },
-    verify2fa: { title: 'Verify your sign-in', subtitle: 'Enter the 6-digit code from your authenticator app.', button: 'Verify code' },
+    signIn: { title: t("Sign in"), subtitle: t("Manage your vehicles, messages, and station activity."), button: t("Sign in") },
+    signUp: { title: t("Create account"), subtitle: t("Connect with EV stations and the driving community."), button: t("Create account") },
+    verify2fa: { title: t("Verify your sign-in"), subtitle: t("Enter the 6-digit code from your authenticator app."), button: t("Verify code") },
   }[step];
 
   const canSubmit = step === 'verify2fa'
@@ -113,7 +115,7 @@ export default function Auth({ onDone }: Props) {
         }
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong. Try again.');
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -141,17 +143,17 @@ export default function Auth({ onDone }: Props) {
         <Text style={styles.subtitle}>{stepMeta.subtitle}</Text>
 
         {/* Error */}
-        {error && (
+        {error != null && (
           <View style={styles.errorBox}>
             <Ionicons name="alert-circle" size={15} color={P.failureText} />
-            <Text style={styles.errorText}>{error}</Text>
+            <Text style={styles.errorText}>{errorMessage(t, error)}</Text>
           </View>
         )}
 
         {/* Fields */}
         <View style={styles.fields}>
           {step === 'verify2fa' ? (
-            <InputField label="Verification code">
+            <InputField label={t("Verification code")}>
               <TextInput
                 ref={codeRef}
                 style={styles.inputText}
@@ -167,21 +169,21 @@ export default function Auth({ onDone }: Props) {
           ) : (
             <>
               {step === 'signUp' && (
-                <InputField label="Name">
+                <InputField label={t("Name")}>
                   <TextInput
                     style={styles.inputText}
                     value={name}
                     onChangeText={setName}
-                    placeholder="Your name"
+                    placeholder={t("Your name")}
                     placeholderTextColor={P.muted}
                     textContentType="name"
                     autoCapitalize="words"
                     returnKeyType="next"
-                    onSubmitEditing={() => (emailRef.current as any)?.focus()}
+                    onSubmitEditing={() => emailRef.current?.focus()}
                   />
                 </InputField>
               )}
-              <InputField label="Email">
+              <InputField label={t("Email")}>
                 <TextInput
                   ref={emailRef}
                   style={styles.inputText}
@@ -194,24 +196,24 @@ export default function Auth({ onDone }: Props) {
                   autoCapitalize="none"
                   autoCorrect={false}
                   returnKeyType="next"
-                  onSubmitEditing={() => (passwordRef.current as any)?.focus()}
+                  onSubmitEditing={() => passwordRef.current?.focus()}
                 />
               </InputField>
-              <InputField label="Password">
+              <InputField label={t("Password")}>
                 <View style={styles.passwordRow}>
                   <TextInput
                     ref={passwordRef}
                     style={[styles.inputText, { flex: 1 }]}
                     value={password}
                     onChangeText={setPassword}
-                    placeholder={step === 'signUp' ? '8+ characters' : '••••••••'}
+                    placeholder={step === 'signUp' ? t("8+ characters") : '••••••••'}
                     placeholderTextColor={P.muted}
                     secureTextEntry={!showPassword}
                     textContentType={step === 'signUp' ? 'newPassword' : 'password'}
                     returnKeyType="done"
                     onSubmitEditing={canSubmit ? submit : undefined}
                   />
-                  <Pressable onPress={() => setShowPassword(v => !v)} style={styles.eyeBtn}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t(showPassword ? 'Hide password' : 'Show password')} onPress={() => setShowPassword(v => !v)} style={styles.eyeBtn}>
                     <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={16} color={P.muted} />
                   </Pressable>
                 </View>
@@ -232,13 +234,14 @@ export default function Auth({ onDone }: Props) {
         {step !== 'verify2fa' && (
           <View style={styles.toggleRow}>
             <Text style={styles.toggleLabel}>
-              {step === 'signIn' ? "Don't have an account? " : 'Already have an account? '}
+              {step === 'signIn' ? t("Don't have an account?") + " " : t("Already have an account?") + " "}
             </Text>
             <TouchableOpacity onPress={() => { setError(null); setStep(step === 'signIn' ? 'signUp' : 'signIn'); }}>
-              <Text style={styles.toggleLink}>{step === 'signIn' ? 'Sign up' : 'Sign in'}</Text>
+              <Text style={styles.toggleLink}>{step === 'signIn' ? t("Sign up") : t("Sign in")}</Text>
             </TouchableOpacity>
           </View>
         )}
+        <SettingsButton />
       </ScrollView>
     </KeyboardAvoidingView>
   );

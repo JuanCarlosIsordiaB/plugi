@@ -49,8 +49,6 @@
 .bp-text { min-height: 44px; color: var(--green) !important; border: 0; background: transparent; padding: 8px; font-size: 14px !important; }
 .bp-text:hover { text-decoration: underline; }
 .bp-square { width: 44px; height: 44px; background: white; border: 1px solid var(--line); flex: none; }
-.bp-account-settings { margin-inline-start: 12px; }
-.bp-account-settings:hover, .bp-account-settings[aria-current=page] { background: var(--wash); border-color: var(--green); }
 .bp-return { display: flex; margin-top: 12px; }
 .bp-muted, .bp-station-title p, .bp-form legend { color: var(--muted); font-size: 15px; }
 .bp-error, .bp-feedback, .bp-success { padding: 12px 14px; border-radius: 12px; }
@@ -236,8 +234,7 @@ button.bp-station-card { width: 100%; text-align: left; }
   .bp-shell { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   .bp-header { padding: max(10px, env(safe-area-inset-top)) 16px 6px; border-bottom: 0; background: var(--paper); }
   .bp-nav { position: fixed; z-index: 1001; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--line); justify-content: space-around; padding: 3px 12px env(safe-area-inset-bottom); }
-  .bp-nav a { flex-direction: column; gap: 1px; padding: 4px 18px; font-size: 13px; justify-content: center; min-height: 55px; }
-  .bp-account-settings { margin-inline-start: auto; }
+  .bp-nav a { flex-direction: column; gap: 1px; padding: 4px 10px; font-size: 13px; justify-content: center; min-height: 55px; }
   .bp-explorer, .bp-detail-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(80px, 1fr) auto; }
   .bp-explore { height: auto; min-height: 100dvh; }
   .bp-explorer {
@@ -292,8 +289,6 @@ button.bp-station-card { width: 100%; text-align: left; }
   .bp-list-heading h2 { font-size: 18px; }
   .bp-station-card { padding: 13px 15px; }
   .bp-station-card .bp-card-top { margin-bottom: 7px; }
-  .bp-detail .bp-header { padding: 0; }
-  .bp-detail .bp-header:has(.bp-account-settings) { padding: max(10px, env(safe-area-inset-top)) 16px 6px; }
   .bp-detail .bp-header .bp-brand { display: none; }
   .bp-station-title { padding-top: max(14px, env(safe-area-inset-top)); }
   .bp-section-title { flex-wrap: wrap; }
@@ -311,3 +306,18 @@ button.bp-station-card { width: 100%; text-align: left; }
   .bp-explorer, .bp-detail-grid { min-height: 450px; }
   .bp-sheet { max-height: none; }
 }
+
+.bp-settings-button { display: flex; width: 100%; margin-top: 12px; }
+.bp-settings-dialog + .bp-return { margin-top: 0; }
+.bp-settings-dialog {
+  width: min(340px, calc(100% - 32px)); padding: 20px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface); color: var(--ink);
+}
+.bp-settings-dialog::backdrop { background: #0006; }
+.bp-settings-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.bp-settings-heading h2 { font-size: 22px; }
+.bp-settings-heading button { font-size: 24px; }
+.bp-settings-dialog fieldset { border: 0; display: grid; gap: 6px; margin: 14px 0 0; padding: 0; }
+.bp-settings-dialog legend { color: var(--ink); font-weight: 700; margin-bottom: 6px; padding: 0; }
+.bp-settings-dialog label { display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 12px; background: var(--wash); cursor: pointer; }
+.bp-settings-dialog input { accent-color: var(--green); }

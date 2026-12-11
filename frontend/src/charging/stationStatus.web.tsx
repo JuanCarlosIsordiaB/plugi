@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Station } from './api';
 import { useResource } from './ui.web';
@@ -86,12 +87,13 @@ export function useStationStatusResource<T extends Station | Station[]>(path: st
 }
 
 export function RemainingTime({ until, clock, prefix = '' }: { until: string; clock: StationStatusClock; prefix?: string }) {
+  const { locale, t } = useLanguage();
   const deadline = statusChangeTime(until);
   const { serverTime, receivedTime } = clock;
   const [seconds, setSeconds] = useState(() => deadline === undefined ? 0 : Math.ceil(remainingMilliseconds(deadline, clock) / 1000));
   useEffect(() => watchRemainingTime(until, { serverTime, receivedTime }, setSeconds), [until, serverTime, receivedTime]);
   if (deadline === undefined) return null;
-  const text = seconds <= 0 ? 'Estimate ended' : prefix + (seconds < 60
-    ? seconds + ' sec remaining' : 'About ' + Math.ceil(seconds / 60) + ' min remaining');
-  return <time className="bp-timer-note" dateTime={until} title={new Date(deadline).toLocaleString()}>{text}</time>;
+  const text = seconds <= 0 ? t("Estimate ended") : prefix + (seconds < 60
+    ? t('{count} sec remaining', { count: seconds }) : t('About {count} min remaining', { count: Math.ceil(seconds / 60) }));
+  return <time className="bp-timer-note" dateTime={until} title={new Date(deadline).toLocaleString(locale)}>{text}</time>;
 }

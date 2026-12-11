@@ -1,12 +1,13 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { PanelLeftOpen } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useGeolocation, type Position } from "@/hooks/useGeolocation";
 import { useMediaQuery, useReducedMotion } from "@/hooks/useMediaQuery";
 import { useStoredFlag } from "@/hooks/useStoredFlag";
-import { api, errorMessage, isAbort } from "@/lib/client";
+import { api, errorFeedback, isAbort, type FeedbackMessage } from "@/lib/client";
 import { cx } from "@/lib/cx";
 import { useFavorites } from "@/lib/favorites";
 import {
@@ -42,6 +43,7 @@ function normalize(value: string) {
 
 /** The map home screen: PlugiHome + StationMapView from the iOS app. */
 export function HomeScreen() {
+  const { t, language, locale } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const stationParam = searchParams.get("station");
@@ -69,7 +71,7 @@ export function HomeScreen() {
   const [request, setRequest] = useState<MapRequest>({ viewport: INITIAL_VIEWPORT, includeChargers: false, revision: 0 });
   const [region, setRegion] = useState({ centerLatitude: 22.15, longitudeDelta: 0.4, width: 0 });
   const [stations, setStations] = useState<Station[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FeedbackMessage | null>(null);
   const [receivedAt, setReceivedAt] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [groupedIds, setGroupedIds] = useState<ReadonlySet<string> | null>(null);
@@ -110,7 +112,7 @@ export function HomeScreen() {
         })
         .catch((reason: unknown) => {
           if (isAbort(reason)) return;
-          setError(errorMessage(reason));
+          setError(errorFeedback(reason));
           if (hasStations.current) refresh = setTimeout(reload, 20_000);
         });
     }, 250);
@@ -171,9 +173,9 @@ export function HomeScreen() {
   const listed = groupedIds ? filtered.filter((station) => groupedIds.has(station.id)) : filtered;
 
   const groups = useMemo(() => {
-    const pins = filtered.flatMap((station) => stationPins(station, request.includeChargers));
-    return groupPins(pins, region.width, region, request.includeChargers);
-  }, [filtered, region, request.includeChargers]);
+    const pins = filtered.flatMap((station) => stationPins(station, request.includeChargers, language));
+    return groupPins(pins, region.width, region, request.includeChargers, language);
+  }, [filtered, region, request.includeChargers, language]);
 
   function onRegionChange(change: MapRegionChange) {
     setRegion({ centerLatitude: change.centerLatitude, longitudeDelta: change.longitudeDelta, width: change.width });
@@ -221,7 +223,7 @@ export function HomeScreen() {
     : undefined;
 
   const hasFilters = availableOnly || favoritesOnly || search.trim().length > 0;
-  const title = error && stations === null ? "Could not load stations" : groupedIds ? "Selected stations" : "Stations in view";
+  const title = t(error && stations === null ? "Could not load stations" : groupedIds ? "Selected stations" : "Stations in view");
 
   const available = Math.max(0, containerHeight - headerHeight);
   const expanded = Math.max(grip, available - 62);
@@ -280,14 +282,14 @@ export function HomeScreen() {
                 type="button"
                 className={cx(styles.showList, styles.showPanel)}
                 onClick={() => setPanelHidden(false, true)}
-                aria-label={stations === null ? "Show station list" : `Show station list, ${listed.length} stations`}
+                aria-label={stations === null ? t("Show station list") : t(listed.length === 1 ? "Show station list, {0} station" : "Show station list, {0} stations", listed.length)}
                 aria-expanded={false}
                 aria-controls={PANEL_ID}
               >
                 <span>
                   <PanelLeftOpen size={16} strokeWidth={2.4} aria-hidden />
-                  Show list
-                  {stations !== null && <span className={styles.showPanelCount}>{listed.length.toLocaleString("en-US")}</span>}
+                  {t("Show list")}
+                  {stations !== null && <span className={styles.showPanelCount}>{listed.length.toLocaleString(locale)}</span>}
                 </span>
               </button>
             )}

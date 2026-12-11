@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { api, ApiError, errorMessage } from "./client";
+import { api, ApiError, errorFeedback, type FeedbackMessage } from "./client";
 
 export interface AccountProfile {
   id: string;
@@ -28,7 +28,7 @@ interface SessionValue {
   status: SessionStatus;
   session: CurrentSession | null;
   /** Message when the session could not be checked (for example, the API is unreachable). */
-  error: string | null;
+  error: FeedbackMessage | null;
   refresh: () => Promise<SessionStatus>;
   signOut: () => Promise<void>;
   /** Marks the session as ended locally after a server call revoked it. */
@@ -40,21 +40,21 @@ const SessionContext = createContext<SessionValue | null>(null);
 type SessionCheck =
   | { kind: "signedIn"; session: CurrentSession }
   | { kind: "signedOut" }
-  | { kind: "unknown"; message: string };
+  | { kind: "unknown"; message: FeedbackMessage };
 
 async function checkSession(): Promise<SessionCheck> {
   try {
     return { kind: "signedIn", session: await api<CurrentSession>("auth/session") };
   } catch (reason) {
     if (reason instanceof ApiError && (reason.status === 401 || reason.status === 403)) return { kind: "signedOut" };
-    return { kind: "unknown", message: errorMessage(reason) };
+    return { kind: "unknown", message: errorFeedback(reason) };
   }
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SessionStatus>("loading");
   const [session, setSession] = useState<CurrentSession | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FeedbackMessage | null>(null);
   const generation = useRef(0);
   const statusRef = useRef<SessionStatus>("loading");
   useEffect(() => {

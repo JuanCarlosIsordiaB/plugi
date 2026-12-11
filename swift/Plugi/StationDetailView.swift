@@ -10,15 +10,16 @@ struct StationDetailView: View {
 
     @EnvironmentObject private var favorites: FavoritesStore
     @EnvironmentObject private var session: AuthSession
+    @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
     @State private var detail: StationDetail?
-    @State private var error: String?
+    @State private var error: LocalizedStringKey?
     @State private var revision = 0
     @State private var pinSelection: UUID?
     @State private var receivedAt = ContinuousClock.now
     @State private var refreshAfter: TimeInterval?
     @State private var showAuth = false
-    @State private var favoriteError: String?
+    @State private var favoriteError: LocalizedStringKey?
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
@@ -59,13 +60,14 @@ struct StationDetailView: View {
                                 }
                             }
                             if let detail {
-                                Text("Status checked \(detail.statusAsOf.formatted(date: .abbreviated, time: .shortened))")
+                                Text("Status checked \(detail.statusAsOf.formatted(.dateTime.year().month(.abbreviated).day().hour().minute().locale(locale)))")
                                     .font(.caption)
                                     .foregroundStyle(MapPalette.muted)
                             }
                         }
 
                         if let error { mapError(error) { revision += 1 } }
+                        if let favoriteError { mapError(favoriteError) }
                         if let detail {
                             chargerList(detail)
                         } else if error == nil {
@@ -131,10 +133,10 @@ struct StationDetailView: View {
     private func availabilitySummary(_ counts: ChargerCounts) -> some View {
         HStack(spacing: 6) {
             if counts.available > 0 {
-                summaryPill("\(counts.available) available", ink: MapPalette.green, fill: MapPalette.available)
+                summaryPill(counts.available == 1 ? "1 available" : "\(counts.available) available", ink: MapPalette.green, fill: MapPalette.available)
             }
             if counts.occupied > 0 {
-                summaryPill("\(counts.occupied) occupied", ink: MapPalette.occupiedText, fill: MapPalette.occupied)
+                summaryPill(counts.occupied == 1 ? "1 occupied" : "\(counts.occupied) occupied", ink: MapPalette.occupiedText, fill: MapPalette.occupied)
             }
             if counts.outOfService > 0 {
                 summaryPill("Out of service", ink: MapPalette.failureText, fill: MapPalette.failure)
@@ -146,7 +148,7 @@ struct StationDetailView: View {
         }
     }
 
-    private func summaryPill(_ label: String, ink: Color, fill: Color) -> some View {
+    private func summaryPill(_ label: LocalizedStringKey, ink: Color, fill: Color) -> some View {
         Text(label)
             .font(.caption.weight(.semibold))
             .foregroundStyle(ink)
@@ -169,7 +171,7 @@ struct StationDetailView: View {
             } else if let detail {
                 ForEach(Array(detail.chargers.enumerated()), id: \.element.id) { index, charger in
                     if let coordinate = charger.mapCoordinate {
-                        Marker("\(index + 1) · \(charger.label), \(charger.status.title)",
+                        Marker("\(index + 1) · \(charger.label), \(Text(charger.status.title))",
                                monogram: Text("\(index + 1)"), coordinate: coordinate)
                             .tint(charger.status == .available ? MapPalette.green : MapPalette.muted)
                             .tag(charger.id)
@@ -240,7 +242,7 @@ struct StationDetailView: View {
 
             if !charger.connectorTypes.isEmpty {
                 HStack(spacing: 6) {
-                    ForEach(charger.connectorShortLabels, id: \.self) { label in
+                    ForEach(charger.connectorShortLabels(locale: locale), id: \.self) { label in
                         Text(label)
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(MapPalette.muted)
@@ -267,8 +269,7 @@ struct StationDetailView: View {
                 HStack(alignment: .center) {
                     if let report = charger.latestReportAt {
                         let mins = max(1, Int(-report.timeIntervalSinceNow / 60))
-                        let label = mins >= 60 ? "\(mins / 60) hr" : "\(mins) min"
-                        Text("Reported \(label) ago")
+                        Text(mins >= 60 ? "Reported \(mins / 60) hr ago" : "Reported \(mins) min ago")
                             .font(.caption)
                             .foregroundStyle(MapPalette.muted)
                     }
@@ -302,7 +303,7 @@ struct StationDetailView: View {
         .shadow(color: MapPalette.ink.opacity(pinSelection == charger.id ? 0 : 0.07), radius: 8, x: 0, y: 2)
     }
 
-    private func remainingText(_ seconds: TimeInterval) -> String {
+    private func remainingText(_ seconds: TimeInterval) -> LocalizedStringKey {
         let minutes = max(1, Int((seconds / 60).rounded(.up)))
         return minutes == 1 ? "About 1 min remaining" : "About \(minutes) min remaining"
     }
@@ -312,7 +313,10 @@ struct StationDetailView: View {
         return Button {
             if session.isSignedIn {
                 Task {
-                    do { try await favorites.toggle(station.id, session: session) }
+                    do {
+                        favoriteError = nil
+                        try await favorites.toggle(station.id, session: session)
+                    }
                     catch { favoriteError = "Could not update favorite. Try again." }
                 }
             } else {

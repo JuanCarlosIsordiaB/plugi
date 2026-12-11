@@ -1,5 +1,7 @@
 "use client";
 
+import { useMapLabels } from "@/hooks/useMapLabels";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { Map as MapIcon, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cx } from "@/lib/cx";
@@ -30,8 +32,10 @@ function openInMaps(name: string, latitude: number, longitude: number) {
 
 /** The 240-point station map from StationDetailView.chargerMap, with numbered charger pins. */
 export function ChargerMap({ name, latitude, longitude, chargers, selectedId, onSelect }: ChargerMapProps) {
+  const { t } = useLanguage();
   const container = useRef<HTMLDivElement>(null);
   const [handle, setHandle] = useState<MapHandle | null>(null);
+  useMapLabels(handle?.map);
 
   useEffect(() => {
     const element = container.current;
@@ -72,7 +76,7 @@ export function ChargerMap({ name, latitude, longitude, chargers, selectedId, on
 
   return (
     <div className={styles.chargerMap}>
-      <div ref={container} className={styles.chargerMapCanvas} role="region" aria-label="Charger map" />
+      <div ref={container} className={styles.chargerMapCanvas} role="region" aria-label={t("Charger map")} />
       {handle && mapped.length === 0 && (
         <MapMarker handle={handle} coordinate={[longitude, latitude]}>
           <span className={cx(styles.balloon, styles.balloonAvailable)} role="img" aria-label={name}>
@@ -95,7 +99,7 @@ export function ChargerMap({ name, latitude, longitude, chargers, selectedId, on
       ))}
       <button type="button" className={styles.openInMaps} onClick={() => openInMaps(name, latitude, longitude)}>
         <MapIcon size={13} strokeWidth={2.4} aria-hidden />
-        Open in Maps
+        {t("Open in Maps")}
       </button>
     </div>
   );

@@ -1,11 +1,12 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { Barcode, CircleCheck, Hash, MessageCircle, MessagesSquare, Search, Send } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { Feedback } from "@/components/community/Feedback";
 import { Panel, PrimaryButton, uiStyles } from "@/components/ui/controls";
-import { api, errorMessage } from "@/lib/client";
+import { api, errorFeedback, type FeedbackMessage } from "@/lib/client";
 import {
   IDENTIFIER_HINT,
   IDENTIFIER_LABEL,
@@ -24,21 +25,19 @@ type Recipient = { kind: "vin"; vin: string } | { kind: "plate"; plate: string; 
 // The server keeps a contact token for 10 minutes; stop 5 seconds early like the iOS app.
 const TOKEN_LIFETIME_MS = 595_000;
 
-function describe(recipient: Recipient) {
-  return recipient.kind === "vin" ? `VIN ending in ${recipient.vin.slice(-4)}` : `Plate ${recipient.plate}`;
-}
-
 /** Port of DriverContactView: look up a plate or VIN, write a charging message, and confirm the 202 acceptance. */
 export function DriverContact() {
+  const { t } = useLanguage();
   const fieldId = useId();
   const [method, setMethod] = useState<IdentifierKind>("plate");
   const [identifier, setIdentifier] = useState("");
   const [recipient, setRecipient] = useState<Recipient | null>(null);
-  const [draft, setDraft] = useState(SUGGESTED_MESSAGE);
+  const [editedDraft, setDraft] = useState<string | null>(null);
+  const draft = editedDraft ?? t(SUGGESTED_MESSAGE);
   const [working, setWorking] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<FeedbackMessage | null>(null);
 
   const normalized = normalizeIdentifier(method, identifier);
 
@@ -58,7 +57,7 @@ export function DriverContact() {
     setRecipient(null);
     setAccepted(false);
     setIdentifier("");
-    setDraft(SUGGESTED_MESSAGE);
+    setDraft(null);
     clearFeedback();
   }
 
@@ -81,7 +80,7 @@ export function DriverContact() {
         setFailure("Plate lookup is temporarily unavailable. Try again or use the VIN.");
       }
     } catch (reason) {
-      setFailure(errorMessage(reason));
+      setFailure(errorFeedback(reason));
     } finally {
       setWorking(false);
     }
@@ -109,7 +108,7 @@ export function DriverContact() {
       reset();
       setAccepted(true);
     } catch (reason) {
-      setFailure(reason instanceof Error && reason.message === "unexpected" ? "The request could not be confirmed. Try again." : errorMessage(reason));
+      setFailure(reason instanceof Error && reason.message === "unexpected" ? "The request could not be confirmed. Try again." : errorFeedback(reason));
     } finally {
       setWorking(false);
     }
@@ -119,15 +118,15 @@ export function DriverContact() {
     <div className={styles.column} aria-busy={working}>
       {accepted ? (
         <Panel>
-          <h2 className={styles.panelTitle}><CircleCheck size={24} strokeWidth={2.2} aria-hidden />Request accepted</h2>
-          <p className={styles.muted} role="status">If the driver replies, the conversation will appear in Messages.</p>
-          <Link href="/messages" className={uiStyles.primary}>View messages</Link>
-          <button type="button" className={styles.secondary} onClick={reset}>Look up another vehicle</button>
+          <h2 className={styles.panelTitle}><CircleCheck size={24} strokeWidth={2.2} aria-hidden />{t("Request accepted")}</h2>
+          <p className={styles.muted} role="status">{t("If the driver replies, the conversation will appear in Messages.")}</p>
+          <Link href="/messages" className={uiStyles.primary}>{t("View messages")}</Link>
+          <button type="button" className={styles.secondary} onClick={reset}>{t("Look up another vehicle")}</button>
         </Panel>
       ) : recipient ? (
         <Panel>
-          <h2 className={styles.panelTitle}><MessageCircle size={24} strokeWidth={2.2} aria-hidden />Write a charging message</h2>
-          <p className={styles.strong}>{describe(recipient)}</p>
+          <h2 className={styles.panelTitle}><MessageCircle size={24} strokeWidth={2.2} aria-hidden />{t("Write a charging message")}</h2>
+          <p className={styles.strong}>{recipient.kind === "vin" ? t("VIN ending in {0}", recipient.vin.slice(-4)) : t("Plate {0}", recipient.plate)}</p>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -136,7 +135,7 @@ export function DriverContact() {
             style={{ display: "flex", flexDirection: "column", gap: 12 }}
           >
             <div className={styles.fieldBox} style={{ padding: 12 }}>
-              <label className={styles.fieldLabel} htmlFor={fieldId + "-message"}>Message</label>
+              <label className={styles.fieldLabel} htmlFor={fieldId + "-message"}>{t("Message")}</label>
               <textarea
                 id={fieldId + "-message"}
                 className={styles.fieldInput}
@@ -150,19 +149,19 @@ export function DriverContact() {
                 disabled={working}
               />
               <span id={fieldId + "-count"} className={cx(styles.counter, draft.length > MESSAGE_LIMIT && styles.counterOver)}>
-                {draft.length}/{MESSAGE_LIMIT} · Plain text, without links.
+                {draft.length}/{MESSAGE_LIMIT} {t("· Plain text, without links.")}
               </span>
             </div>
             <PrimaryButton type="submit" disabled={!validMessage(draft)} pending={working} pendingLabel="Submitting…">
               <Send size={18} strokeWidth={2.2} aria-hidden />
-              Send request
+              {t("Send request")}
             </PrimaryButton>
           </form>
-          <button type="button" className={styles.secondary} onClick={reset} disabled={working}>Choose another vehicle</button>
+          <button type="button" className={styles.secondary} onClick={reset} disabled={working}>{t("Choose another vehicle")}</button>
         </Panel>
       ) : (
         <Panel>
-          <h2 className={styles.panelTitle}><MessagesSquare size={24} strokeWidth={2.2} aria-hidden />Find a vehicle</h2>
+          <h2 className={styles.panelTitle}><MessagesSquare size={24} strokeWidth={2.2} aria-hidden />{t("Find a vehicle")}</h2>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -171,7 +170,7 @@ export function DriverContact() {
             style={{ display: "flex", flexDirection: "column", gap: 12 }}
           >
             <fieldset className={styles.choices}>
-              <legend className="visually-hidden">Look up by</legend>
+              <legend className="visually-hidden">{t("Look up by")}</legend>
               {(["plate", "vin"] as const).map((kind) => (
                 <button
                   key={kind}
@@ -182,7 +181,7 @@ export function DriverContact() {
                   disabled={working}
                 >
                   {kind === "plate" ? <Hash size={18} aria-hidden /> : <Barcode size={18} aria-hidden />}
-                  {kind === "plate" ? "Plate" : "VIN"}
+                  {kind === "plate" ? t("Plate") : "VIN"}
                 </button>
               ))}
             </fieldset>
@@ -194,8 +193,8 @@ export function DriverContact() {
                   setIdentifier(event.target.value);
                   clearFeedback();
                 }}
-                placeholder={IDENTIFIER_LABEL[method]}
-                aria-label={IDENTIFIER_LABEL[method]}
+                placeholder={t(IDENTIFIER_LABEL[method])}
+                aria-label={t(IDENTIFIER_LABEL[method])}
                 aria-describedby={fieldId + "-hint"}
                 autoCapitalize="characters"
                 autoCorrect="off"
@@ -206,11 +205,11 @@ export function DriverContact() {
               />
             </div>
             <p id={fieldId + "-hint"} className={styles.footnote}>
-              {method === "plate" ? "Plate lookup supports Mexican plates. For other plates, use the VIN." : IDENTIFIER_HINT.vin}
+              {method === "plate" ? t("Plate lookup supports Mexican plates. For other plates, use the VIN.") : t(IDENTIFIER_HINT.vin)}
             </p>
             <PrimaryButton type="submit" disabled={!normalized} pending={working} pendingLabel="Looking up…">
               <Search size={18} strokeWidth={2.4} aria-hidden />
-              Look up vehicle
+              {t("Look up vehicle")}
             </PrimaryButton>
           </form>
         </Panel>

@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api, errorMessage, isAbort } from "@/lib/client";
+import { api, errorFeedback, isAbort, type FeedbackMessage } from "@/lib/client";
 import type { AccountProfile } from "@/lib/session";
 
 /** Loads GET /account/profile with retry support. */
 export function useProfile() {
   const [profile, setProfile] = useState<AccountProfile | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FeedbackMessage | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export function useProfile() {
         setError(null);
       })
       .catch((reason: unknown) => {
-        if (!isAbort(reason)) setError(errorMessage(reason));
+        if (!isAbort(reason)) setError(errorFeedback(reason));
       });
     return () => controller.abort();
   }, [attempt]);

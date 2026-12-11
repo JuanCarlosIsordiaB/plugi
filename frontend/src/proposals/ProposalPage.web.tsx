@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/language';
 import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useSignedIn } from '../charging/api';
@@ -12,18 +13,19 @@ export default function ProposalPage({ title, newProposal, children }: {
   newProposal?: boolean;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   const signedIn = useSignedIn();
   return <main className="bp-shell bp-account">
     <header className="bp-header"><Brand /><Nav account /></header>
     <section className="bp-proposals-content" aria-labelledby="proposal-title">
       <header className="bp-proposals-heading">
-        {newProposal && <AppLink href={proposalsHref} className="bp-text">My proposals</AppLink>}
+        {newProposal && <AppLink href={proposalsHref} className="bp-text">{t("My proposals")}</AppLink>}
         <h1 id="proposal-title">{title}</h1>
       </header>
       {signedIn ? children : <div className="bp-empty">
-        <p>{newProposal ? 'Sign in to propose a charging station.' : 'Sign in to view your station proposals.'}</p>
+        <p>{newProposal ? t("Sign in to propose a charging station.") : t("Sign in to view your station proposals.")}</p>
         <AppLink href={{ pathname: '/login', params: { returnTo: newProposal ? '/proposals/new' : '/proposals' } }}
-          className="bp-primary">Sign in</AppLink>
+          className="bp-primary">{t("Sign in")}</AppLink>
       </div>}
     </section>
   </main>;

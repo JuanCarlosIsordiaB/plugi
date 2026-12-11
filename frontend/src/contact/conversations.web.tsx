@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/language';
 import { useState } from 'react';
 import { useResource } from '../charging/ui.web';
 
@@ -16,13 +17,15 @@ export function useConversationPage<T>(path: string) {
 }
 
 export function PageButtons({ older, newer }: { older?: () => void; newer?: () => void }) {
+  const { t } = useLanguage();
   if (!older && !newer) return null;
   return <div className="bc-actions">
-    {newer && <button type="button" className="bp-secondary" onClick={newer}>Newer</button>}
-    {older && <button type="button" className="bp-secondary" onClick={older}>Older</button>}
+    {newer && <button type="button" className="bp-secondary" onClick={newer}>{t("Newer")}</button>}
+    {older && <button type="button" className="bp-secondary" onClick={older}>{t("Older")}</button>}
   </div>;
 }
 
 export function Timestamp({ value }: { value: string }) {
-  return <time dateTime={value}>{new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>;
+  const { locale } = useLanguage();
+  return <time dateTime={value}>{new Date(value).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}</time>;
 }

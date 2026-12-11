@@ -23,6 +23,10 @@
 		100000000000000000000023 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000023 /* FavoritesStore.swift */; };
 		100000000000000000000020 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 900000000000000000000002 /* GoogleSignIn */; };
 		100000000000000000000021 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 900000000000000000000003 /* GoogleSignInSwift */; };
+		100000000000000000000024 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000024 /* Localizable.xcstrings */; };
+		100000000000000000000025 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000025 /* PrivacyInfo.xcprivacy */; };
+		100000000000000000000026 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000026 /* InfoPlist.xcstrings */; };
+		100000000000000000000027 /* APIErrors.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000027 /* APIErrors.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -45,6 +49,10 @@
 		200000000000000000000022 /* PrivateVehicle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateVehicle.swift; sourceTree = "<group>"; };
 		200000000000000000000023 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		200000000000000000000019 /* Plugi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Plugi.entitlements; sourceTree = "<group>"; };
+		200000000000000000000024 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		200000000000000000000025 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		200000000000000000000026 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		200000000000000000000027 /* APIErrors.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = APIErrors.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +94,10 @@
 				200000000000000000000018 /* ProviderSignIn.swift */,
 				200000000000000000000022 /* PrivateVehicle.swift */,
 				200000000000000000000023 /* FavoritesStore.swift */,
+				200000000000000000000024 /* Localizable.xcstrings */,
+				200000000000000000000027 /* APIErrors.xcstrings */,
+				200000000000000000000026 /* InfoPlist.xcstrings */,
+				200000000000000000000025 /* PrivacyInfo.xcprivacy */,
 				200000000000000000000019 /* Plugi.entitlements */,
 				200000000000000000000005 /* Info-Debug.plist */,
 				200000000000000000000006 /* Info.plist */,
@@ -135,7 +147,7 @@
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = (en, Base);
+			knownRegions = (en, es, Base);
 			mainGroup = 400000000000000000000001;
 			packageReferences = (900000000000000000000001 /* GoogleSignIn-iOS */);
 			productRefGroup = 400000000000000000000003 /* Products */;
@@ -149,7 +161,12 @@
 		300000000000000000000003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+				100000000000000000000024 /* Localizable.xcstrings in Resources */,
+				100000000000000000000027 /* APIErrors.xcstrings in Resources */,
+				100000000000000000000026 /* InfoPlist.xcstrings in Resources */,
+				100000000000000000000025 /* PrivacyInfo.xcprivacy in Resources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -205,6 +222,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
@@ -218,6 +236,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;

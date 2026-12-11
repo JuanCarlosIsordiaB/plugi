@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./ui.module.css";
 
@@ -19,6 +20,7 @@ interface SheetProps {
  * and an inert background. Slides up from the bottom on phones and becomes a centered card on desktop.
  */
 export function Sheet({ open, title, onClose, children, action, locked }: SheetProps) {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   const lockedRef = useRef(locked);
   useEffect(() => {
@@ -56,7 +58,7 @@ export function Sheet({ open, title, onClose, children, action, locked }: SheetP
       {open && (
         <>
           <div className={styles.sheetBar}>
-            <button type="button" className={styles.textButton} onClick={onClose} disabled={locked}>Close</button>
+            <button type="button" className={styles.textButton} onClick={onClose} disabled={locked}>{t("Close")}</button>
             <h2 className={styles.sheetTitle}>{title}</h2>
             <div>{action}</div>
           </div>

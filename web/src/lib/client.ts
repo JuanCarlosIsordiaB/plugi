@@ -1,5 +1,7 @@
 // Browser access to the same-origin BFF routes under /api. Session tokens live in httpOnly cookies.
 
+import { feedbackCopy, hasTranslatedCopy, type CopyKey, type Language } from "./i18n/messages";
+
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) {
     super(message);
@@ -9,13 +11,15 @@ export class ApiError extends Error {
 
 export const NETWORK_MESSAGE = "Cannot reach Plugi. Check your connection and try again.";
 
-function fallbackMessage(status: number): string {
+const REQUEST_FAILED = "The request could not be completed. Try again.";
+
+function fallbackMessage(status: number): CopyKey {
   if (status === 401) return "Sign in again to continue.";
   if (status === 403) return "You don't have access to this action.";
   if (status === 404) return "This item is no longer available.";
   if (status === 429) return "Too many attempts. Wait a moment and try again.";
   if (status >= 500) return "The Plugi server is unavailable. Try again shortly.";
-  return "The request could not be completed. Try again.";
+  return REQUEST_FAILED;
 }
 
 function messageFrom(body: unknown): string | undefined {
@@ -68,9 +72,21 @@ export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
   return body as T;
 }
 
-export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
-  return "The request could not be completed. Try again.";
+export type FeedbackMessage = string | ApiError;
+
+/** Retain API details until rendering so an open error can follow a language change. */
+export function errorFeedback(error: unknown): FeedbackMessage {
+  return error instanceof ApiError ? error : REQUEST_FAILED;
+}
+
+export function formatFeedback(language: Language, feedback: FeedbackMessage): string {
+  if (typeof feedback === "string") return feedbackCopy(language, feedback);
+  if (language === "en") return feedback.message;
+
+  const lines = feedback.message.split("\n");
+  const known = lines.filter(hasTranslatedCopy);
+  if (known.length < lines.length) known.push(fallbackMessage(feedback.status));
+  return feedbackCopy(language, known.join("\n"));
 }
 
 export function isAbort(error: unknown): boolean {

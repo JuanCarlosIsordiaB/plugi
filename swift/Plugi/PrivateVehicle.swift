@@ -2,11 +2,12 @@ import SwiftUI
 
 struct AccountAccess<Content: View>: View {
     @ObservedObject var session: AuthSession
+    var onOpenSettings: (() -> Void)? = nil
     @ViewBuilder let content: Content
 
     var body: some View {
         if !session.isSignedIn {
-            AuthView(session: session)
+            AuthView(session: session, onOpenSettings: onOpenSettings)
         } else if session.offersVehicleSetup {
             PrivateVehicleEditor(session: session, onboarding: true)
                 .id(session.sessionID)
@@ -36,7 +37,7 @@ private struct VehicleCatalog: Decodable {
     let makes: [CatalogMake]
 }
 
-private let vehiclePrivacyNotice = "These details are stored privately in your account. Saving this profile does not register your EV for driver contact. Manage driver contact registrations separately."
+private let vehiclePrivacyNotice: LocalizedStringKey = "These details are stored privately in your account. Saving this profile does not register your EV for driver contact. Manage driver contact registrations separately."
 
 struct PrivateVehicleSection: View {
     @ObservedObject var session: AuthSession
@@ -44,7 +45,7 @@ struct PrivateVehicleSection: View {
     let onLoad: (PrivateVehicle?) -> Void
     let onEdit: (PrivateVehicle?) -> Void
     @State private var profile: VehicleProfileReply?
-    @State private var loadError: String?
+    @State private var loadError: RequestMessage?
     @State private var attempt = 0
     @State private var confirmRemoval = false
     @StateObject private var removal = AccountAction()
@@ -120,7 +121,7 @@ struct PrivateVehicleEditor: View {
     @State private var choosingIdentifier = false
     @State private var manual = false
     @State private var catalog: VehicleCatalog?
-    @State private var catalogError: String?
+    @State private var catalogError: LocalizedStringKey?
     @State private var attempt = 0
 
     init(session: AuthSession, initial: PrivateVehicle? = nil, onboarding: Bool = false) {
@@ -170,13 +171,13 @@ struct PrivateVehicleEditor: View {
                                 }
                             }
                         } label: {
-                            LabeledContent("Make", value: make.isEmpty ? "Choose" : make)
+                            LabeledContent("Make") { Text(make.isEmpty ? "Choose" : "\(make)") }
                         }
                         let models = catalog.makes.first { $0.name == make }?.models ?? []
                         NavigationLink {
                             CatalogChoice(title: "Choose a model", values: models) { model = $0 }
                         } label: {
-                            LabeledContent("Model", value: model.isEmpty ? "Choose" : model)
+                            LabeledContent("Model") { Text(model.isEmpty ? "Choose" : "\(model)") }
                         }
                         .disabled(models.isEmpty)
                     } else if let catalogError {
@@ -231,7 +232,7 @@ struct PrivateVehicleEditor: View {
         } header: {
             Text("Optional identifier")
         } footer: {
-            Text("\(identifierKind.hint) \(vehiclePrivacyNotice)")
+            Text("\(Text(identifierKind.hint)) \(Text(vehiclePrivacyNotice))")
         }
 
         Section {
@@ -288,7 +289,7 @@ struct PrivateVehicleEditor: View {
 }
 
 private struct CatalogChoice: View {
-    let title: String
+    let title: LocalizedStringKey
     let values: [String]
     let onSelect: (String) -> Void
 
@@ -311,7 +312,7 @@ private struct CatalogChoice: View {
             }
             if matches.isEmpty { Text("No matches").foregroundStyle(MapPalette.muted).plugiRowStyle() }
         }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search")
         .plugiFormStyle()
         .navigationTitle(title)
     }

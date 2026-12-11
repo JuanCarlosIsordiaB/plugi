@@ -1,3 +1,4 @@
+import { type Message, type Translate, useLanguage } from '../i18n/language';
 import type { LatLng, LatLngTuple, Map as LeafletMap, Point, PointTuple } from 'leaflet';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
@@ -15,12 +16,12 @@ export interface Pin {
   counts?: Station['counts'];
   nextStatusChangeAt?: string | null;
 }
-export function stationAvailability(counts: Station['counts']) {
-  if (counts.available) return { status: 'available', label: counts.available + ' available' };
-  if (counts.occupied && !counts.unreported && !counts.out_of_service) return { status: 'occupied', label: 'Occupied' };
-  if (counts.out_of_service && !counts.unreported && !counts.occupied) return { status: 'out_of_service', label: 'Out of service' };
-  if (counts.occupied || counts.out_of_service) return { status: 'unreported', label: '0 available' };
-  return { status: 'unreported', label: counts.unreported ? 'No reports' : 'No chargers' };
+export function stationAvailability(t: Translate, counts: Station['counts']) {
+  if (counts.available) return { status: 'available', label: t(counts.available === 1 ? '1 available' : '{count} available', { count: counts.available }) };
+  if (counts.occupied && !counts.unreported && !counts.out_of_service) return { status: 'occupied', label: t('Occupied') };
+  if (counts.out_of_service && !counts.unreported && !counts.occupied) return { status: 'out_of_service', label: t('Out of service') };
+  if (counts.occupied || counts.out_of_service) return { status: 'unreported', label: t('{count} available', { count: 0 }) };
+  return { status: 'unreported', label: t(counts.unreported ? 'No reports' : 'No chargers') };
 }
 export interface Camera { center: LatLngTuple; zoom: number }
 export const initialCamera: Camera = { center: [19.418, -99.168], zoom: 13 };
@@ -40,11 +41,11 @@ function pinChargerCount(pin: Pin) {
   return pin.stationId ? 1 : Object.values(pin.counts ?? {}).reduce((sum, value) => sum + value, 0);
 }
 
-function chargerCountLabel(count: number) {
-  return count + (count === 1 ? ' charger' : ' chargers');
+function chargerCountLabel(t: Translate, count: number) {
+  return t(count === 1 ? '{count} charger' : '{count} chargers', { count });
 }
 
-function groupStatus(pins: Pin[]) {
+function groupStatus(t: Translate, pins: Pin[]) {
   const counts: Station['counts'] = { available: 0, occupied: 0, out_of_service: 0, unreported: 0 };
   for (const pin of pins) {
     if (pin.counts) {
@@ -54,7 +55,7 @@ function groupStatus(pins: Pin[]) {
       counts.unreported += pin.counts.unreported;
     } else if (pin.status) counts[pin.status]++;
   }
-  return stationAvailability(counts).label;
+  return stationAvailability(t, counts).label;
 }
 
 function appendPinLabels(face: HTMLElement, title: string, status: string) {
@@ -138,15 +139,15 @@ function overlappingPinGroups(map: LeafletMap, pins: Pin[]) {
 }
 
 function addCluster(
-  L: typeof import('leaflet'), map: LeafletMap, markers: import('leaflet').LayerGroup,
+  t: Translate, locale: string, L: typeof import('leaflet'), map: LeafletMap, markers: import('leaflet').LayerGroup,
   group: Pin[], center: LatLng | LatLngTuple, openResults?: (keyboard: boolean) => void, clock?: StationStatusClock,
 ) {
   const count = group.reduce((total, pin) => total + pinChargerCount(pin), 0);
-  const chargers = chargerCountLabel(count);
-  const label = (openResults ? 'Show station results for ' : 'Zoom in on ') + chargers;
+  const chargers = chargerCountLabel(t, count);
+  const label = t(openResults ? 'Show station results for {chargers}' : 'Zoom in on {chargers}', { chargers });
   const face = document.createElement('span');
   face.className = 'bp-pin-cluster' + (openResults ? ' bp-pin-overlap' : '');
-  const availability = openResults ? groupStatus(group) : undefined;
+  const availability = openResults ? groupStatus(t, group) : undefined;
   if (availability) appendPinLabels(face, chargers, availability);
   else face.textContent = chargers;
   const iconSize: PointTuple = openResults ? [detailPinWidth, detailPinHeight] : [44, 44];
@@ -185,11 +186,11 @@ function addCluster(
     }
   }
   const stopEstimate = element && clock && nextEstimate ?
-    showPinEstimate(face, element, nextEstimate, clock, { compact: true }) : undefined;
+    showPinEstimate(t, locale, face, element, nextEstimate, clock, { compact: true }) : undefined;
   return { element, stopEstimate };
 }
 
-function showPinEstimate(face: HTMLElement, marker: HTMLElement, until: string, clock: StationStatusClock, {
+function showPinEstimate(t: Translate, locale: string, face: HTMLElement, marker: HTMLElement, until: string, clock: StationStatusClock, {
   statusLabel, compact,
 }: { statusLabel?: Text; compact: boolean }) {
   const badge = document.createElement('time');
@@ -210,14 +211,14 @@ function showPinEstimate(face: HTMLElement, marker: HTMLElement, until: string, 
     }
     const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
     const remainder = String(seconds % 60).padStart(2, '0');
-    const prefix = compact ? 'Next in ' : statusLabel ? '1 available in ' : '1 more in ';
-    const text = prefix + minutes + ':' + remainder;
+    const time = minutes + ':' + remainder;
+    const text = t(compact ? 'Next in {time}' : statusLabel ? '1 available in {time}' : '1 more in {time}', { time });
     if (badge.textContent !== text) badge.textContent = text;
     if (!active) {
       if (statusLabel) statusLabel.replaceWith(badge);
       else face.append(badge);
-      const endTime = new Date(until).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
-      marker.setAttribute('aria-description', (baseDescription ? baseDescription + ' ' : '') + 'Next occupied estimate ends at ' + endTime + '.');
+      const endTime = new Date(until).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'medium' });
+      marker.setAttribute('aria-description', (baseDescription ? baseDescription + ' ' : '') + t('Next occupied estimate ends at {time}.', { time: endTime }));
     }
   }, { everySecond: true });
 }
@@ -236,11 +237,12 @@ interface Props {
 }
 
 export default function MapPanel({ camera, pins, position, selected, inert, clock, clusterStations = false, onSelect, onSelectGroup, onMove }: Props) {
+  const { locale, t } = useLanguage();
   const host = useRef<HTMLDivElement>(null);
   const centeredPosition = useRef<LatLngTuple | undefined>(undefined);
   const focusedPin = useRef<string | undefined>(undefined);
   const [loaded, setLoaded] = useState<{ L: typeof import('leaflet'); map: LeafletMap }>();
-  const [error, setError] = useState('');
+  const [error, setError] = useState<Message | ''>('');
   const [attempt, setAttempt] = useState(0);
   const initialView = useEffectEvent(() => camera);
   const select = useEffectEvent((id: string, keyboard: boolean) => onSelect?.(id, keyboard));
@@ -269,7 +271,6 @@ export default function MapPanel({ camera, pins, position, selected, inert, cloc
       const start = initialView();
       const instance = L.map(host.current, { center: start.center, zoom: start.zoom, zoomControl: false, minZoom: 2, worldCopyJump: true });
       map = instance;
-      L.control.zoom({ position: 'bottomright' }).addTo(instance);
       const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -289,6 +290,16 @@ export default function MapPanel({ camera, pins, position, selected, inert, cloc
   }, [attempt]);
 
   useEffect(() => {
+    if (!loaded) return;
+    const zoom = loaded.L.control.zoom({
+      position: 'bottomright',
+      zoomInTitle: t('Zoom in'),
+      zoomOutTitle: t('Zoom out'),
+    }).addTo(loaded.map);
+    return () => { zoom.remove(); };
+  }, [loaded, t]);
+
+  useEffect(() => {
     if (!loaded || !position || centeredPosition.current === position) return;
     loaded.map.setView(position, 14, { animate: false });
     centeredPosition.current = position;
@@ -299,11 +310,11 @@ export default function MapPanel({ camera, pins, position, selected, inert, cloc
     const { L, map } = loaded;
     const marker = L.marker(position, {
       icon: L.divIcon({ className: 'bp-user-location', iconSize: [18, 18], iconAnchor: [9, 9] }),
-      keyboard: false, interactive: false, title: 'Your location', zIndexOffset: -100,
+      keyboard: false, interactive: false, title: t("Your location"), zIndexOffset: -100,
     }).addTo(map);
-    marker.getElement()?.setAttribute('aria-label', 'Your location');
+    marker.getElement()?.setAttribute('aria-label', t("Your location"));
     return () => { marker.remove(); };
-  }, [loaded, position]);
+  }, [loaded, position, t]);
 
   const interactive = !!onSelect;
   const zoom = camera.zoom;
@@ -320,21 +331,21 @@ export default function MapPanel({ camera, pins, position, selected, inert, cloc
       if (group.length === 1) return group;
       const anchor = group.find(pin => pin.stationId) ?? group[0];
       const stationIds = [...new Set(group.map(pin => pin.stationId ?? pin.id))];
-      const { element, stopEstimate } = addCluster(L, map, markers, group, pinPosition(anchor, map.getCenter().lng),
+      const { element, stopEstimate } = addCluster(t, locale, L, map, markers, group, pinPosition(anchor, map.getCenter().lng),
         keyboard => selectGroup(stationIds, keyboard), clock);
       if (element) restoreFocus(element, element.dataset.cluster);
       if (stopEstimate) stopEstimates.push(stopEstimate);
       return [];
     }) : clusterStations ? stationGroups(map, pins).flatMap(group => {
       if (group.pins.length === 1) return group.pins;
-      const { element } = addCluster(L, map, markers, group.pins, map.layerPointToLatLng(group.point));
+      const { element } = addCluster(t, locale, L, map, markers, group.pins, map.layerPointToLatLng(group.point));
       if (element) restoreFocus(element, element.dataset.cluster);
       return [];
     }) : pins;
     for (const pin of singlePins) {
       const face = document.createElement('span');
-      const availability = pin.counts ? stationAvailability(pin.counts) :
-        pin.stationId && pin.status ? { status: pin.status, label: statusLabels[pin.status] } : undefined;
+      const availability = pin.counts ? stationAvailability(t, pin.counts) :
+        pin.stationId && pin.status ? { status: pin.status, label: t(statusLabels[pin.status]) } : undefined;
       let statusLabel: Text | undefined;
       const stationId = pin.stationId ?? pin.id;
       const current = selected === stationId;
@@ -346,7 +357,7 @@ export default function MapPanel({ camera, pins, position, selected, inert, cloc
         if (compact) {
           face.classList.add('bp-compact-pin');
           if (pin.stationId) face.classList.add('bp-charger-pill');
-          const title = pin.stationId ? 'Charger ' + pin.number : chargerCountLabel(pinChargerCount(pin));
+          const title = pin.stationId ? t('Charger {number}', { number: pin.number ?? '' }) : chargerCountLabel(t, pinChargerCount(pin));
           appendPinLabels(face, title, availability.label).prepend(dot);
         } else {
           statusLabel = document.createTextNode(availability.label);
@@ -360,7 +371,7 @@ export default function MapPanel({ camera, pins, position, selected, inert, cloc
         face.append(dot);
       }
       const label = availability ? pin.name + ', ' + availability.label +
-        (compact && !pin.stationId ? ', ' + chargerCountLabel(pinChargerCount(pin)) : '') : pin.name;
+        (compact && !pin.stationId ? ', ' + chargerCountLabel(t, pinChargerCount(pin)) : '') : pin.name;
       const iconSize: PointTuple = compact ? [detailPinWidth, detailPinHeight] : [44, 44];
       const marker = L.marker(pinPosition(pin, map.getCenter().lng), {
         icon: L.divIcon({ className: availability ? 'bp-marker bp-pill-marker' : 'bp-marker', html: face,
@@ -370,7 +381,7 @@ export default function MapPanel({ camera, pins, position, selected, inert, cloc
       const element = marker.getElement();
       element?.setAttribute('aria-label', label);
       if (element && availability && pin.nextStatusChangeAt && clock) {
-        const stopEstimate = showPinEstimate(face, element, pin.nextStatusChangeAt, clock, {
+        const stopEstimate = showPinEstimate(t, locale, face, element, pin.nextStatusChangeAt, clock, {
           compact,
           statusLabel: !compact && !pin.counts?.available ? statusLabel : undefined,
         });
@@ -399,10 +410,10 @@ export default function MapPanel({ camera, pins, position, selected, inert, cloc
       stopEstimates.forEach(stop => stop());
       markers.remove();
     };
-  }, [loaded, pins, selected, interactive, clock, clusterStations, zoom]);
+  }, [loaded, pins, selected, interactive, clock, clusterStations, zoom, locale, t]);
 
-  return <section className="bp-map" aria-label="Charging map" inert={inert}>
-    <div ref={host} className="bp-map-surface" aria-label="Interactive charging map" />
-    {error && <div className="bp-map-error" role="status">{error} <button type="button" onClick={() => { setError(''); setLoaded(undefined); setAttempt(n => n + 1); }}>Retry map</button></div>}
+  return <section className="bp-map" aria-label={t("Charging map")} inert={inert}>
+    <div ref={host} className="bp-map-surface" aria-label={t("Interactive charging map")} />
+    {error && <div className="bp-map-error" role="status">{t(error)} <button type="button" onClick={() => { setError(''); setLoaded(undefined); setAttempt(n => n + 1); }}>{t("Retry map")}</button></div>}
   </section>;
 }

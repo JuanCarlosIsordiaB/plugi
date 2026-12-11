@@ -1,5 +1,7 @@
 "use client";
 
+import { useMapLabels } from "@/hooks/useMapLabels";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 import { MapMarker, type MapHandle } from "@/components/home/MapMarker";
@@ -20,11 +22,12 @@ interface LocationPickerProps {
 
 /** Port of ProposalLocationView: tap the map to choose the station location. */
 export function LocationPicker({ open, initial, onClose, onPick }: LocationPickerProps) {
+  const { t } = useLanguage();
   const [selected, setSelected] = useState<[number, number] | null>(null);
   return (
     <Sheet
       open={open}
-      title="Station location"
+      title={t("Station location")}
       onClose={() => {
         setSelected(null);
         onClose();
@@ -41,7 +44,7 @@ export function LocationPicker({ open, initial, onClose, onPick }: LocationPicke
             setSelected(null);
           }}
         >
-          Use location
+          {t("Use location")}
         </button>
       )}
     >
@@ -51,8 +54,10 @@ export function LocationPicker({ open, initial, onClose, onPick }: LocationPicke
 }
 
 function PickerMap({ initial, selected, onSelect }: { initial: [number, number]; selected: [number, number] | null; onSelect: (value: [number, number]) => void }) {
+  const { t } = useLanguage();
   const container = useRef<HTMLDivElement>(null);
   const [handle, setHandle] = useState<MapHandle | null>(null);
+  useMapLabels(handle?.map);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const select = useRef(onSelect);
@@ -107,19 +112,19 @@ function PickerMap({ initial, selected, onSelect }: { initial: [number, number];
 
   return (
     <div className={styles.picker}>
-      <div ref={container} className={styles.pickerCanvas} role="application" aria-label="Map. Click to choose the station location. Use the arrow keys to pan." />
+      <div ref={container} className={styles.pickerCanvas} role="application" aria-label={t("Map. Click to choose the station location. Use the arrow keys to pan.")} />
       {handle && selected && (
         <MapMarker handle={handle} coordinate={selected}>
-          <span className={styles.pickerPin} role="img" aria-label="Station location"><span /></span>
+          <span className={styles.pickerPin} role="img" aria-label={t("Station location")}><span /></span>
         </MapMarker>
       )}
       {failed && (
         <div style={{ position: "absolute", inset: 0, zIndex: 3, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-          <MapError message="The map could not load." onRetry={() => { setFailed(false); setAttempt((value) => value + 1); }} />
+          <MapError message={t("The map could not load.")} onRetry={() => { setFailed(false); setAttempt((value) => value + 1); }} />
         </div>
       )}
       <div className={styles.pickerHint}>
-        <span>{selected ? `${selected[1].toFixed(5)}, ${selected[0].toFixed(5)}` : "Tap the map to choose a location."}</span>
+        <span>{selected ? `${selected[1].toFixed(5)}, ${selected[0].toFixed(5)}` : t("Tap the map to choose a location.")}</span>
         {handle && (
           <button
             type="button"
@@ -130,7 +135,7 @@ function PickerMap({ initial, selected, onSelect }: { initial: [number, number];
               onSelect([center.lng, center.lat]);
             }}
           >
-            Use the map center
+            {t("Use the map center")}
           </button>
         )}
       </div>

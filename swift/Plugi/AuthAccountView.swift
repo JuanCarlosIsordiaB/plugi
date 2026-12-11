@@ -16,7 +16,7 @@ private struct SignedInAccount: View {
     @StateObject private var action = AccountAction()
     @State private var profile: AccountProfile?
     @State private var loading = false
-    @State private var loadError: String?
+    @State private var loadError: RequestMessage?
 
     var body: some View {
         List {
@@ -76,13 +76,13 @@ private struct SignedInAccount: View {
                 ProgressView("Loading profile…").plugiRowStyle()
             } else if let loadError {
                 Section {
-                    Text(loadError).foregroundStyle(MapPalette.failureText).plugiRowStyle()
+                    RequestMessageText(message: loadError).foregroundStyle(MapPalette.failureText).plugiRowStyle()
                     Button("Retry") { Task { await load() } }
                         .plugiRowStyle()
                 }
             }
             Section {
-                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
+                if let message = action.error { RequestMessageText(message: message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
                 Button("Sign out", role: .destructive) {
                     action.run { try await session.signOut() }
                 }
@@ -98,7 +98,7 @@ private struct SignedInAccount: View {
         .refreshable { await load() }
     }
 
-    private func settingsLabel(_ title: String, icon: String) -> some View {
+    private func settingsLabel(_ title: LocalizedStringKey, icon: String) -> some View {
         Label {
             Text(title).foregroundStyle(MapPalette.ink)
         } icon: {
@@ -128,7 +128,7 @@ private struct SignedInAccount: View {
 private enum ProfileField: String, CaseIterable {
     case name, lastName, avatar, country, language
 
-    var label: String {
+    var label: LocalizedStringKey {
         switch self {
         case .name: "Name"
         case .lastName: "Last name"
@@ -183,7 +183,7 @@ private struct EditProfileView: View {
                 if changes.values.contains("") { Text("Each changed field needs a value.") }
             }
             Section {
-                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
+                if let message = action.error { RequestMessageText(message: message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
                 Button("Save profile") {
                     action.run {
                         let updated: AccountProfile = try await session.authorized("PUT", "/account/profile", body: changes)
@@ -222,10 +222,10 @@ private struct ChangePasswordView: View {
                 }
                 .plugiRowStyle()
             } footer: {
-                Text(passwordRequirements + " Changing your password signs you out of all sessions.")
+                Text("\(Text(passwordRequirements)) Changing your password signs you out of all sessions.")
             }
             Section {
-                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
+                if let message = action.error { RequestMessageText(message: message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
                 Button("Change password") {
                     action.run {
                         let _: APIEmpty = try await session.authorized("PUT", "/account/profile/password",
@@ -268,7 +268,7 @@ private struct AuthenticatorSettings: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Authenticator", value: enabled ? "Enabled" : "Disabled")
+                LabeledContent("Authenticator") { Text(enabled ? "Enabled" : "Disabled") }
                     .plugiRowStyle()
             }
             if let setup {
@@ -314,7 +314,7 @@ private struct AuthenticatorSettings: View {
                     .disabled(action.pending)
                     .plugiRowStyle()
                 }
-                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
+                if let message = action.error { RequestMessageText(message: message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
                 if action.pending { ProgressView("Please wait…").plugiRowStyle() }
             }
         }
@@ -328,6 +328,7 @@ private struct ActiveSessionsView: View {
     @ObservedObject var session: AuthSession
     @StateObject private var action = AccountAction()
     @State private var sessions: [DeviceSession]?
+    @Environment(\.locale) private var locale
     @State private var currentID: String?
     @State private var revokeTarget: Target?
 
@@ -336,10 +337,10 @@ private struct ActiveSessionsView: View {
         let userAgent: String?
         let lastUsedAt: String
 
-        var lastUsedLabel: String {
+        func lastUsedLabel(locale: Locale) -> String {
             guard let date = try? Date(lastUsedAt, strategy: .iso8601.year().month().day()
                 .time(includingFractionalSeconds: true)) else { return lastUsedAt }
-            return date.formatted(date: .abbreviated, time: .shortened)
+            return date.formatted(.dateTime.year().month(.abbreviated).day().hour().minute().locale(locale))
         }
     }
 
@@ -361,7 +362,7 @@ private struct ActiveSessionsView: View {
                                 .font(.headline)
                                 .foregroundStyle(MapPalette.ink)
                             if let agent = item.userAgent, !agent.isEmpty { Text(agent).font(.caption) }
-                            Text("Last used \(item.lastUsedLabel)").font(.caption).foregroundStyle(MapPalette.muted)
+                            Text("Last used \(item.lastUsedLabel(locale: locale))").font(.caption).foregroundStyle(MapPalette.muted)
                             Button("Sign out this session", role: .destructive) { revokeTarget = .single(item.id) }
                                 .frame(minHeight: 44)
                         }
@@ -376,7 +377,7 @@ private struct ActiveSessionsView: View {
                 }
             }
             if let message = action.error {
-                Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle()
+                RequestMessageText(message: message).foregroundStyle(MapPalette.failureText).plugiRowStyle()
                 Button("Reload sessions") { load() }
                     .plugiRowStyle()
             }
