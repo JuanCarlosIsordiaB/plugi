@@ -1,4 +1,4 @@
-# buscaPila Backend
+# Plugi Backend
 
 The NestJS API serves the public `GET /` health check and versioned routes under `/api/v1`. It listens on port `3000` by default. See the API contracts for [authentication](../docs/api/auth.md), [charging and station proposals](../docs/api/charging.md), and [vehicles and messages](../docs/api/vehicle-contact.md).
 
@@ -25,7 +25,7 @@ npm.cmd run start:dev
 
 At startup the API checks the PostgreSQL connection with `SELECT 1` before accepting requests. It closes the connection pool on shutdown.
 
-`db:migrate` applies versioned SQL migrations in order and records their names in `buscapila_migrations`. Repeated runs skip applied files. Run it explicitly on the intended database before serving API requests.
+`db:migrate` applies versioned SQL migrations in order and skips previously applied files. New installations record their migration history in `plugi_migrations`. Databases with an existing `buscapila_migrations` table continue using that history. Both paths acquire the original advisory lock before selecting a table. Run the command explicitly on the intended database before serving API requests.
 
 Create and verify an account before granting the administrator role. The CLI changes only the specified account on the configured database.
 

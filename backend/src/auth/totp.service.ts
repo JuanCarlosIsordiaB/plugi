@@ -19,7 +19,7 @@ export class TotpService {
 
   private totp(user: UserRow, secret: string) {
     return new TOTP({
-      issuer: 'buscaPila',
+      issuer: 'Plugi',
       label: user.email,
       secret,
       digits: 6,

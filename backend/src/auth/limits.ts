@@ -20,7 +20,7 @@ interface Rule {
   seconds: number;
   mailboxMax?: number;
 }
-const key = 'buscapila.auth.limit';
+const key = 'plugi.auth.limit';
 export const Limit = (
   name: string,
   max: number,

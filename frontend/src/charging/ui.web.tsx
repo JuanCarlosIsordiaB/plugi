@@ -72,7 +72,7 @@ export function Icon({ name }: { name: 'back' | 'map' | 'search' | 'user' | 'clo
 export function Brand() {
   return <AppLink href="/" className="bp-brand">
     <Image source={mascot} style={{ width: 34, height: 34 }} resizeMode="contain" aria-hidden />
-    buscaPila
+    Plugi
   </AppLink>;
 }
 export function Nav({ account = false, messages = false, showAccountSettings = true }: {

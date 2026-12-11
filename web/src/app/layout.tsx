@@ -4,9 +4,9 @@ import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "buscaPila", template: "%s · buscaPila" },
+  title: { default: "Plugi", template: "%s · Plugi" },
   description: "Find EV charging stations and live charger availability reported by drivers.",
-  applicationName: "buscaPila",
+  applicationName: "Plugi",
 };
 
 export const viewport: Viewport = {

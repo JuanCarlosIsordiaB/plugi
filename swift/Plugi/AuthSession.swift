@@ -67,7 +67,7 @@ private struct AuthKeychain {
     private func query() throws -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: (Bundle.main.bundleIdentifier ?? "buscaPila") + ".auth",
+            kSecAttrService as String: (Bundle.main.bundleIdentifier ?? "Plugi") + ".auth",
             kSecAttrAccount as String: try StationAPI.baseURL().absoluteString,
         ]
     }
@@ -336,7 +336,7 @@ func validRecoveryToken(_ value: String) -> Bool {
 }
 
 func authMessage(_ error: Error) -> String {
-    if error is URLError { return "Cannot reach buscaPila. Check your connection and try again." }
+    if error is URLError { return "Cannot reach Plugi. Check your connection and try again." }
     if let error = error as? LocalizedError, let message = error.errorDescription { return message }
     return "The request could not be completed. Please try again."
 }

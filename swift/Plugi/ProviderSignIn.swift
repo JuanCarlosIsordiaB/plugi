@@ -77,7 +77,7 @@ enum GoogleSignInSetup {
         let sdk = GIDSignIn.sharedInstance
         do {
             let result = try await sdk.signIn(withPresenting: presenter, hint: nil, additionalScopes: nil, nonce: signInNonce())
-            // The app authenticates with buscaPila and never calls Google APIs.
+            // The app authenticates with Plugi and never calls Google APIs.
             defer { sdk.signOut() }
             try Task.checkCancellation()
             guard let token = result.user.idToken?.tokenString, !token.isEmpty else { throw APIError.invalidResponse }

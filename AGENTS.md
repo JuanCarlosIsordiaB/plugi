@@ -1,11 +1,11 @@
-# buscaPila working agreements
+# Plugi working agreements
 
 ## Project and language
 
 - One Git repository, three independent npm projects: frontend/ (React Native + Expo), web/ (Next.js), and backend/ (NestJS).
 - Also read the AGENTS.md in each affected directory. User instructions take precedence.
 - Reference runtime: Node 24.22.3 LTS. Each app owns its manifest, lockfile, and node_modules.
-- All project artifacts must be in English: code, variables, identifiers, filenames, comments, documentation, commit messages, and new UI text. Preserve the buscaPila brand. Add localization only when requested.
+- All project artifacts must be in English: code, variables, identifiers, filenames, comments, documentation, commit messages, and new UI text. Preserve the Plugi brand. Add localization only when requested.
 - User-facing chat may follow the user's language. Report verified results separately from pending work.
 
 ## Roles and coordination

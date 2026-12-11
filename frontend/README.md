@@ -1,6 +1,6 @@
-# buscaPila frontend
+# Plugi frontend
 
-The Expo SDK 58 app uses Expo Router. In a browser, drivers can explore charging stations, inspect chargers, submit status reports and station proposals, register their vehicles, and exchange private charging messages by plate or VIN. The native apps open to the buscaPila Home screen.
+The Expo SDK 58 app uses Expo Router. In a browser, drivers can explore charging stations, inspect chargers, submit status reports and station proposals, register their vehicles, and exchange private charging messages by plate or VIN. The native apps open to the Plugi Home screen.
 
 ## Local development
 

@@ -98,7 +98,7 @@ function refreshUnavailable(result: { status: number; retryAfter: string | null 
   if (result.retryAfter && /^\d{1,6}$/.test(result.retryAfter)) headers["Retry-After"] = result.retryAfter;
   const message = result.status === 429
     ? "Too many attempts. Wait a moment and try again."
-    : "The buscaPila server is unavailable. Try again shortly.";
+    : "The Plugi server is unavailable. Try again shortly.";
   return Response.json({ message }, { status: result.status, headers });
 }
 
@@ -176,7 +176,7 @@ export function jsonResponse(body: unknown, status = 200): Response {
 }
 
 export function unavailable(): Response {
-  return jsonResponse({ message: "Cannot reach buscaPila. Check your connection and try again." }, 502);
+  return jsonResponse({ message: "Cannot reach Plugi. Check your connection and try again." }, 502);
 }
 
 /** Reads a JSON response body for server-side branching, returning undefined on invalid JSON. */

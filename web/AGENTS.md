@@ -16,15 +16,15 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## buscaPila web ownership and conventions
+## Plugi web ownership and conventions
 
 This is the Next.js (App Router, TypeScript strict) web client. Follow the root AGENTS.md and use English for
-code, identifiers, filenames, comments, documentation, and new UI text. Preserve the buscaPila brand.
+code, identifiers, filenames, comments, documentation, and new UI text. Preserve the Plugi brand.
 
 - Check the versioned docs in `node_modules/next/dist/docs/` before using Next.js APIs. Request APIs such as
   `cookies()`, `headers()` and route `params` are async; Cache Components is enabled.
 - Write within `web/`. Read `backend/` (controllers and `docs/api/*.md`) to verify every contract; read
-  `swift/buscaPila/` for the design source of truth. Do not invent endpoints.
+  `swift/Plugi/` for the design source of truth. Do not invent endpoints.
 - BFF rule: the browser calls only same-origin `/api/*`. Session tokens live in httpOnly cookies and must never
   reach client JavaScript, responses, logs, or `NEXT_PUBLIC_*`. Put server-only code in `src/lib/server/` and never
   import it from client components.

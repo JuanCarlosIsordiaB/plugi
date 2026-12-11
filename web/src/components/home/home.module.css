@@ -1,5 +1,5 @@
 /*
- * Map home screen. Measurements follow swift/buscaPila/StationMapView.swift, BuscaPilaApp.swift and
+ * Map home screen. Measurements follow swift/Plugi/StationMapView.swift, PlugiApp.swift and
  * StationDetailView.swift. SwiftUI shadow radii are doubled for CSS blur radii.
  */
 
@@ -11,7 +11,7 @@
   --side-width: 400px;
 }
 
-/* Header (BuscaPilaHome.header) */
+/* Header (PlugiHome.header) */
 
 .header {
   position: absolute;

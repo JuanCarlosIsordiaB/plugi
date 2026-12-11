@@ -10,7 +10,7 @@ export function HomeFallback() {
         <div className={styles.headerBar}>
           <span className={styles.brand}>
             <Image className={styles.brandMark} src="/mascot/mascot.png" alt="" width={34} height={34} unoptimized />
-            <span className={styles.brandName}>buscaPila</span>
+            <span className={styles.brandName}>Plugi</span>
           </span>
         </div>
       </header>

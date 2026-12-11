@@ -223,7 +223,7 @@ struct ProposalsView: View {
             .padding(.bottom, 28)
             .frame(maxWidth: .infinity)
         }
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .navigationTitle("My proposals")
         .task { await load() }
         .refreshable { await load() }
@@ -266,7 +266,7 @@ struct ProposalsView: View {
                                         }
                                     }
                                 }
-                                .buscaPilaRowStyle()
+                                .plugiRowStyle()
                             }
                             Section("Chargers") {
                                 ForEach(Array(proposal.station.chargers.enumerated()), id: \.offset) { _, charger in
@@ -276,11 +276,11 @@ struct ProposalsView: View {
                                             .font(.subheadline)
                                             .foregroundStyle(MapPalette.muted)
                                     }
-                                    .buscaPilaRowStyle()
+                                    .plugiRowStyle()
                                 }
                             }
                         }
-                        .buscaPilaFormStyle()
+                        .plugiFormStyle()
                         .navigationTitle("Proposal details")
                     } label: {
                         proposalLabel(proposal)
@@ -383,7 +383,7 @@ struct NewProposalView: View {
                         Button("Done") { dismiss() }
                             .font(.body.weight(.semibold))
                     }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                 }
             } else {
                 Section("Station") {
@@ -394,17 +394,17 @@ struct NewProposalView: View {
                         TextField("Longitude", text: $longitude).keyboardType(.numbersAndPunctuation)
                         Button("Choose location on map", systemImage: "map") { mapOpen = true }
                     }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                 }
                 chargerSections
-                if let feedback { ContactFeedback(text: feedback, isError: true).buscaPilaRowStyle() }
+                if let feedback { ContactFeedback(text: feedback, isError: true).plugiRowStyle() }
                 Button(busy ? "Submitting…" : "Submit proposal") { Task { await submit() } }
                     .font(.body.weight(.semibold))
                     .disabled(busy || catalog.isEmpty)
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
             }
         }
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .navigationTitle("Propose a station")
         .task { await loadCatalog() }
         .sheet(isPresented: $mapOpen) {
@@ -416,11 +416,11 @@ struct NewProposalView: View {
         Group {
             if let catalogError {
                 Section("Connector types") {
-                    ContactFeedback(text: catalogError, isError: true).buscaPilaRowStyle()
-                    Button("Retry") { Task { await loadCatalog() } }.buscaPilaRowStyle()
+                    ContactFeedback(text: catalogError, isError: true).plugiRowStyle()
+                    Button("Retry") { Task { await loadCatalog() } }.plugiRowStyle()
                 }
             } else if catalog.isEmpty {
-                ProgressView("Loading connector types…").buscaPilaRowStyle()
+                ProgressView("Loading connector types…").plugiRowStyle()
             }
             ForEach($chargers) { $charger in
                 Section {
@@ -435,10 +435,10 @@ struct NewProposalView: View {
                                         else { charger.connectorTypes.remove(connector.id) }
                                     }
                                 ))
-                                .buscaPilaRowStyle()
+                                .plugiRowStyle()
                             }
                             .listStyle(.insetGrouped)
-                            .buscaPilaFormStyle()
+                            .plugiFormStyle()
                             .navigationTitle("Connector types")
                         }
                         TextField("Charger latitude (optional)", text: $charger.latitude).keyboardType(.numbersAndPunctuation)
@@ -449,7 +449,7 @@ struct NewProposalView: View {
                             }
                         }
                     }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                 } header: {
                     Text(charger.label.isEmpty ? "Charger" : charger.label)
                 }
@@ -458,7 +458,7 @@ struct NewProposalView: View {
                 chargers.append(ChargerDraft(label: "Charger \(chargers.count + 1)"))
             }
             .disabled(chargers.count >= 32)
-            .buscaPilaRowStyle()
+            .plugiRowStyle()
         }
     }
 

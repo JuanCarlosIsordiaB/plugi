@@ -3,14 +3,14 @@ import GoogleSignIn
 import SwiftUI
 
 @main
-struct BuscaPilaApp: App {
+struct PlugiApp: App {
     @StateObject private var session = AuthSession()
     @StateObject private var favorites = FavoritesStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
-            BuscaPilaHome(session: session)
+            PlugiHome(session: session)
                 .environmentObject(session)
                 .environmentObject(favorites)
                 .task { await session.restore() }
@@ -29,7 +29,7 @@ struct BuscaPilaApp: App {
     }
 }
 
-private struct BuscaPilaHome: View {
+private struct PlugiHome: View {
     @ObservedObject var session: AuthSession
     @State private var messagesOpen = false
     @State private var destination: HomeDestination?
@@ -101,7 +101,7 @@ private struct BuscaPilaHome: View {
                         .foregroundStyle(MapPalette.green)
                         .frame(width: 34, height: 34)
                         .background(MapPalette.lime, in: RoundedRectangle(cornerRadius: 10))
-                    Text("buscaPila")
+                    Text("Plugi")
                         .font(.system(.title2, design: .default).weight(.bold))
                         .tracking(-1)
                         .lineLimit(1)
@@ -110,7 +110,7 @@ private struct BuscaPilaHome: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
             }
-            .accessibilityLabel(messagesOpen ? "Back to map" : "buscaPila home")
+            .accessibilityLabel(messagesOpen ? "Back to map" : "Plugi home")
             Spacer(minLength: 8)
             navigationButton(
                 "Messages",
@@ -298,7 +298,7 @@ private struct AccountHomeView: View {
 }
 
 extension View {
-    func buscaPilaFormStyle() -> some View {
+    func plugiFormStyle() -> some View {
         scrollContentBackground(.hidden)
             .background(MapPalette.paper)
             .foregroundStyle(MapPalette.ink)
@@ -306,7 +306,7 @@ extension View {
             .navigationBarTitleDisplayMode(.inline)
     }
 
-    func buscaPilaRowStyle() -> some View {
+    func plugiRowStyle() -> some View {
         listRowBackground(MapPalette.surface)
     }
 }
