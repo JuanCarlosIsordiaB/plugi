@@ -2,10 +2,12 @@
 
 ## Current state
 
-buscaPila has two independent TypeScript projects and an independent SwiftUI Xcode project in one Git repository.
+buscaPila has three independent TypeScript projects (frontend/, web/, backend/) and an independent SwiftUI Xcode project in one Git repository.
 The Expo React Native app provides a full-screen native map (react-native-maps / Apple Maps on iOS) with a snap-point bottom drawer for station search, filtering, and selection. Station detail shows charger cards with connector type tags and status chips. Auth uses a branded Airbnb-style flow (sign-in, sign-up, 2FA verify). Favorites are stored in a useSyncExternalStore external store that mirrors the iOS FavoritesStore pattern. MapPalette color tokens in src/theme.ts are shared across all screens. The Expo web target is superseded by the native screens. The API exposes GET / returning Hello World!.
 
-The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. The app connects to the existing authentication, charging, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache. An Astro frontend is planned.
+The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. The app connects to the existing authentication, charging, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache.
+
+The Next.js web app (web/, port 3100) mirrors the SwiftUI design in the browser. Its pages call only same-origin `/api/*` route handlers, a backend-for-frontend (BFF) layer. Session route handlers exchange credentials with the API and store the opaque access and refresh tokens in httpOnly cookies, so browser JavaScript never receives them. An allowlisted proxy forwards other calls server-to-server with `Authorization: Bearer`, refreshes when the access cookie is missing or once on `401`, and checks same-origin headers on writes. The BFF forwards a client address in `X-Forwarded-For` only when `BFF_TRUSTED_PROXY_HOPS` identifies a trusted proxy in front of it, and the API uses it only when `TRUST_PROXY` names the BFF hop; otherwise rate limits see the BFF address. Refresh de-duplication assumes a single BFF instance or sticky sessions. The map uses MapLibre GL with OpenFreeMap vector tiles recolored to the MapPalette. Google sign-in uses Google Identity Services when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple sign-in remains native-only. Messages, vehicles, driver contact and station proposals use the same proxy; administrator routes are not proxied.
 PostgreSQL 18 is configured locally with Docker Compose and connected to NestJS through a node-postgres pool. Startup performs SELECT 1, and db:check verifies a real connection. The backend provides first-party authentication, community charging status, station proposal review, vehicle registration, authenticated exact-match vehicle lookup, and private charging messages. The auth module also validates credentials for configured Google and Apple sign-in, issues the same app sessions, and stores identities by provider and subject. Provider enrollment and production deployment are pending.
 
 Timed occupancy reports store their duration and report time in PostgreSQL. Station reads derive availability from the latest report and the database clock. Expo web displays the countdown and refreshes station results at the next expiration while retaining the map view.
@@ -22,6 +24,17 @@ Solid arrows describe implemented relationships. Dashed arrows describe planned 
 flowchart LR
     Scripts[Root npm scripts] --> Mobile[frontend: React Native + Expo]
     Scripts --> API[backend: NestJS]
+    Scripts --> Web[web: Next.js]
+    Web --> WebPages[App Router pages: map, drawer, detail, auth, account, messages, vehicles, contact, proposals]
+    WebPages -->|Same-origin /api/*| BFF[BFF route handlers: session + allowlisted proxy]
+    BFF --> Cookies[httpOnly session cookies]
+    BFF -->|Viewport, details, reports, favorites| Stations
+    BFF -->|Sign-in, sign-up, 2FA, profile, sessions| Auth
+    BFF -->|Vehicles, lookup and private conversations| Contact
+    BFF -->|EV catalog and private profile| VehicleProfile
+    BFF -->|Station proposals| Stations
+    WebPages --> OpenFreeMap[OpenFreeMap vector tiles via MapLibre GL]
+    WebPages -. Pending live verification .-> GIS[Google Identity Services]
     Swift[swift: SwiftUI iPhone app] --> MapKit[Apple MapKit]
     Swift -->|Viewport, details, reports and proposals| Stations
     Swift -->|First-party account and sessions| Auth
@@ -67,7 +80,7 @@ flowchart LR
     Mobile -. Planned vehicle and messaging requests .-> Contact
 ```
 
-This shows logical ownership and calls. The existing API uses port 3000 by default. Local browser requests use an explicit loopback CORS origin, and access and refresh tokens live in browser memory for the life of the page. On request, the browser position centers the map and sorts stations by distance. API and tile requests use the viewed area.
+This shows logical ownership and calls. The existing API uses port 3000 by default and the Next.js web app uses port 3100; the web app reaches the API server-to-server, so it does not depend on API CORS. Local browser requests use an explicit loopback CORS origin, and access and refresh tokens live in browser memory for the life of the page. On request, the browser position centers the map and sorts stations by distance. API and tile requests use the viewed area.
 A physical phone must use the PC's reachable network address rather than localhost. PostgreSQL is bound only to 127.0.0.1 (port 5433 on this workstation). The phone never receives database credentials or connects to PostgreSQL directly. Versioned migrations create the authentication, charging catalog, and vehicle contact schema. See the API contracts for [authentication](api/auth.md), [charging and station proposals](api/charging.md), and [vehicles and messages](api/vehicle-contact.md).
 
 The web contact screen looks up a vehicle by VIN or Mexican plate through the authenticated API. For a unique plate registration, the API issues an expiring opaque token that binds the subsequent message to the requesting account and the same registration. The vehicle contact module uses the auth module's existing token encryption service for this binding.
@@ -90,7 +103,7 @@ flowchart TD
     PolicyNeeded -->|Yes| IOSPolicy[ios_policy: current rules and applicability]
     IOSPolicy --> Route{Coordinator: assign role}
     PolicyNeeded -->|No| Route
-    Route -->|Mobile| Frontend[frontend agent]
+    Route -->|Mobile or web| Frontend[frontend agent]
     Route -->|API| Backend[backend agent]
     Route -->|Cross-app| Contract[Agree on API contract]
     Contract --> Frontend

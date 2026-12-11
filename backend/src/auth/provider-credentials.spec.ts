@@ -52,6 +52,36 @@ describe('provider credential verification', () => {
       );
   });
 
+  it('accepts the native server and web client audiences only', async () => {
+    const web = 'web-client.apps.googleusercontent.com';
+    vi.stubEnv('GOOGLE_WEB_CLIENT_ID', web);
+    const both = new ProviderCredentials(secrets);
+    expect(both.availability().google).toBe(true);
+    await expect(
+      both.google(await fixture.token('google')),
+    ).resolves.toMatchObject({ subject: 'google-subject' });
+    await expect(
+      both.google(await fixture.token('google', { aud: web })),
+    ).resolves.toMatchObject({ subject: 'google-subject' });
+    for (const aud of [
+      'other.apps.googleusercontent.com',
+      [web, 'other.apps.googleusercontent.com'],
+    ])
+      await expect(
+        both.google(await fixture.token('google', { aud })),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+
+    vi.stubEnv('GOOGLE_SERVER_CLIENT_ID', '');
+    const webOnly = new ProviderCredentials(secrets);
+    expect(webOnly.availability().google).toBe(true);
+    await expect(
+      webOnly.google(await fixture.token('google')),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(
+      webOnly.google(await fixture.token('google', { aud: web })),
+    ).resolves.toMatchObject({ subject: 'google-subject' });
+  });
+
   it('only accepts authoritative verified email for registration', async () => {
     for (const claims of [
       { email_verified: false },
@@ -140,6 +170,7 @@ describe('provider credential verification', () => {
   it('reports unavailable configuration and handles provider outages separately from rejected credentials', async () => {
     vi.stubEnv('APPLE_PRIVATE_KEY', 'invalid-key');
     vi.stubEnv('GOOGLE_SERVER_CLIENT_ID', '');
+    vi.stubEnv('GOOGLE_WEB_CLIENT_ID', '');
     const disabled = new ProviderCredentials(secrets);
     expect(disabled.availability()).toEqual({ google: false, apple: false });
     await expect(disabled.google('token')).rejects.toBeInstanceOf(

@@ -2,7 +2,7 @@
 
 ## Project and language
 
-- One Git repository, two independent npm projects: frontend/ (React Native + Expo) and backend/ (NestJS).
+- One Git repository, three independent npm projects: frontend/ (React Native + Expo), web/ (Next.js), and backend/ (NestJS).
 - Also read the AGENTS.md in each affected directory. User instructions take precedence.
 - Reference runtime: Node 24.22.3 LTS. Each app owns its manifest, lockfile, and node_modules.
 - All project artifacts must be in English: code, variables, identifiers, filenames, comments, documentation, commit messages, and new UI text. Preserve the buscaPila brand. Add localization only when requested.
@@ -13,7 +13,7 @@
 Custom definitions live in .codex/agents/frontend.toml, backend.toml, reviewer.toml, model_router.toml, and ios_policy.toml.
 The main agent coordinates requirements, contracts, root files, shared documentation, and integration.
 
-- Automatically classify each implementation task and delegate mobile work to frontend and API work to backend; no separate user request to invoke agents is needed.
+- Automatically classify each implementation task and delegate mobile and web (web/) work to frontend and API work to backend; no separate user request to invoke agents is needed.
 - For changes involving both apps, use both specialists with explicit ownership and coordinate their shared contract first.
 - Answer informational questions directly. The coordinator may handle root-only configuration and small documentation changes directly; do not spawn unrelated roles for those tasks.
 - For cross-app features, agree on the contract first, then parallelize only independent work.
@@ -70,6 +70,7 @@ Do not use npm audit fix --force or suppress alerts to obtain green output; asse
 From root: npm.cmd run typecheck and npm.cmd run lint.
 Backend: npm.cmd run build:backend, npm.cmd run test:backend, and npm.cmd run test:e2e as relevant.
 Frontend: validate bundling or devices when dependencies, configuration, navigation, or native behavior change.
+Web: npm.cmd run build:web when web/ code, dependencies, or configuration change; verify integration through the BFF against a running backend.
 Do not add tests that merely repeat implementation or rerun expensive application checks for text-only changes.
 Report changes, checks, and limits. A JavaScript export is neither a native build nor a device test.
 

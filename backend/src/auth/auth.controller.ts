@@ -20,7 +20,7 @@ import {
   stringField,
 } from './input.js';
 import { AuthLimit, Limit } from './limits.js';
-import { ProviderAuth } from './provider-auth.service.js';
+import { googleAudiences, ProviderAuth } from './provider-auth.service.js';
 import { Sessions } from './session.service.js';
 
 @Controller('api/v1/auth')
@@ -37,13 +37,13 @@ export class AuthController {
   providers() {
     return {
       apple: !!process.env.APPLE_BUNDLE_ID?.trim(),
-      google: !!process.env.GOOGLE_CLIENT_ID?.trim(),
+      google: googleAudiences().length > 0,
     };
   }
 
   @Post('providers/apple')
   @HttpCode(200)
-  @Limit('social-sign-in', 5, 60, 10)
+  @Limit('social-sign-in', 5, 60)
   async providerApple(@Body() input: unknown, @Headers('user-agent') agent?: string) {
     const data = bodyFields(input, ['identityToken', 'authorizationCode', 'nonce', 'name']);
     const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : undefined;
@@ -56,7 +56,7 @@ export class AuthController {
 
   @Post('providers/google')
   @HttpCode(200)
-  @Limit('social-sign-in', 5, 60, 10)
+  @Limit('social-sign-in', 5, 60)
   async providerGoogle(@Body() input: unknown, @Headers('user-agent') agent?: string) {
     const data = bodyFields(input, ['identityToken']);
     const claims = await this.providerAuth.verifyGoogle(

@@ -1,0 +1,74 @@
+.alert {
+  width: min(300px, calc(100vw - 48px));
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(var(--surface-rgb) / 0.96);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+  overflow: hidden;
+}
+
+.alert::backdrop {
+  background: rgb(0 0 0 / 0.3);
+}
+
+.body {
+  padding: 19px 16px 15px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  font: var(--headline);
+}
+
+.message {
+  font: var(--footnote);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 0.5px solid var(--line);
+}
+
+.actions button {
+  min-height: 44px;
+  font: var(--body);
+}
+
+.cancel {
+  color: var(--green);
+  border-right: 0.5px solid var(--line);
+}
+
+.destructive {
+  color: #d70015;
+  font-weight: 600;
+}
+
+/* Stacked actions for choice dialogs (confirmationDialog with several options). */
+.stack {
+  display: flex;
+  flex-direction: column;
+  border-top: 0.5px solid var(--line);
+}
+
+.stack button {
+  min-height: 44px;
+  font: var(--body);
+  color: var(--green);
+}
+
+.stack button + button {
+  border-top: 0.5px solid var(--line);
+}
+
+.stack .cancelStrong {
+  font-weight: 600;
+}

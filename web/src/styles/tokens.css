@@ -1,0 +1,43 @@
+/* buscaPila design tokens, mirrored from MapPalette in swift/buscaPila/StationMapView.swift. */
+:root {
+  color-scheme: light;
+
+  --ink: #1e2822;
+  --green: #254c36;
+  --muted: #586058;
+  --line: #d9dcd1;
+  --wash: #eef0e6;
+  --available: #eaf2d5;
+  --paper: #f8f7f2;
+  --surface: #fffefa;
+  --lime: #d0f476;
+  --occupied: #fcf0d7;
+  --occupied-text: #724a00;
+  --failure: #fff0ec;
+  --failure-text: #743421;
+  --favorite: #ff3b30;
+
+  /* RGB channels for translucent variants. */
+  --ink-rgb: 30 40 34;
+  --green-rgb: 37 76 54;
+  --surface-rgb: 255 254 250;
+  --wash-rgb: 238 240 230;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* iOS Dynamic Type "Large" scale: size / line height. */
+  --title2: 700 22px/28px var(--font);
+  --title3: 600 20px/25px var(--font);
+  --headline: 600 17px/22px var(--font);
+  --body: 400 17px/22px var(--font);
+  --subheadline: 400 15px/20px var(--font);
+  --footnote: 400 13px/18px var(--font);
+  --caption: 400 12px/16px var(--font);
+  --caption2: 400 11px/13px var(--font);
+
+  --focus-ring: 0 0 0 3px rgb(var(--green-rgb) / 0.35);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

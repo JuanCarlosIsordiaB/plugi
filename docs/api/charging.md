@@ -6,7 +6,10 @@ The routes below use the `/api/v1` prefix. Write requests and proposal reads req
 | --- | --- | --- |
 | `GET /connector-types` | Public | `200`, array of `{ id, label }` |
 | `GET /stations` | Public. Optional viewport `south`, `west`, `north`, `east`, optional `limit` from 1 to 200, and optional `includeChargers=true` or `false` | `200`, array of station summaries, with `chargers` when requested |
+| `GET /stations/favorites` | Signed in | `200`, station summaries favorited by the signed-in user, newest first, `Cache-Control: no-store` |
 | `GET /stations/:id` | Public | `200`, station summary with individual chargers |
+| `POST /stations/:id/favorite` | Signed in. UUID v4 `id`, no body | `201` with `{}`; idempotent |
+| `DELETE /stations/:id/favorite` | Signed in. UUID v4 `id` | `204` without body; idempotent |
 | `POST /stations` | Administrator. Station input with optional source metadata and confirmed station ID | `201`, station detail |
 | `POST /stations/:id/chargers/:chargerId/reports` | Signed in. `{ status, durationMinutes? }` | `201` with `{ id, chargerId, status, reportedAt, occupiedUntil }` |
 | `POST /station-proposals` | Signed in. Station input below | `201`, proposal |
@@ -14,6 +17,8 @@ The routes below use the `/api/v1` prefix. Write requests and proposal reads req
 | `GET /station-proposals/:id` | Signed in, proposal author | `200`, proposal |
 | `GET /admin/station-proposals` | Administrator | `200`, pending proposals |
 | `POST /admin/station-proposals/:id/review` | Administrator. `{ decision: "approve" }` or `{ decision: "reject" }` | `200`, reviewed proposal |
+
+Favorites are private to the signed-in account. List items use the station summary shape without `chargers`. A malformed `id` returns `400`, a missing or expired access token returns `401`, and favoriting an unknown station returns `404`.
 
 A station input contains `name`, `address`, numeric `latitude` and `longitude`, and `chargers`. Each charger has a `label`, a `connectorTypes` array of catalog IDs, and optional `latitude` and `longitude` together.
 

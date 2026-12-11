@@ -1,14 +1,22 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
-import { loadBackendEnv, readLocalWebCors } from './environment.js';
+import {
+  loadBackendEnv,
+  readLocalWebCors,
+  readTrustProxy,
+} from './environment.js';
 
 async function bootstrap() {
   loadBackendEnv();
-  const app = await NestFactory.create(AppModule, {
+  const trustProxy = readTrustProxy(process.env);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     abortOnError: false,
     cors: readLocalWebCors(process.env),
   });
+  // Only trusted ingress hops may set the client IP used by per-IP auth limits.
+  if (trustProxy !== undefined) app.set('trust proxy', trustProxy);
   app.enableShutdownHooks();
 
   try {

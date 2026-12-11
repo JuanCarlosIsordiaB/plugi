@@ -1,0 +1,326 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useGeolocation, type Position } from "@/hooks/useGeolocation";
+import { useMediaQuery, useReducedMotion } from "@/hooks/useMediaQuery";
+import { api, errorMessage, isAbort } from "@/lib/client";
+import { cx } from "@/lib/cx";
+import { useFavorites } from "@/lib/favorites";
+import {
+  distanceMeters, groupPins, nextRefreshDelay, showsChargers, stationPins, stationsQuery,
+  type PinGroup, type Station, type Viewport,
+} from "@/lib/stations";
+import { AppHeader } from "./AppHeader";
+import { SearchControls } from "./SearchControls";
+import { StationDetail, type StationReference } from "./StationDetail";
+import { StationDrawer, type Detent } from "./StationDrawer";
+import { StationMap, type MapRegionChange, type StationMapApi } from "./StationMap";
+import { StationResults } from "./StationResults";
+import styles from "./home.module.css";
+
+const INITIAL_VIEWPORT: Viewport = { south: 22.025, west: -101.17, north: 22.275, east: -100.77 };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+interface MapRequest {
+  viewport: Viewport;
+  includeChargers: boolean;
+  revision: number;
+}
+
+function sameViewport(a: Viewport, b: Viewport) {
+  return a.south === b.south && a.west === b.west && a.north === b.north && a.east === b.east;
+}
+
+function normalize(value: string) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("en-US");
+}
+
+/** The map home screen: BuscaPilaHome + StationMapView from the iOS app. */
+export function HomeScreen() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const stationParam = searchParams.get("station");
+  const openStationId = stationParam && UUID.test(stationParam) ? stationParam.toLowerCase() : null;
+
+  const favorites = useFavorites();
+  const reduceMotion = useReducedMotion();
+  const desktop = useMediaQuery("(min-width: 900px)");
+  const mapApi = useRef<StationMapApi>(null);
+
+  const [detent, setDetent] = useState<Detent>(0);
+  const [grip, setGrip] = useState(64);
+  const [containerHeight, setContainerHeight] = useState(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [availableOnly, setAvailableOnly] = useState(false);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [request, setRequest] = useState<MapRequest>({ viewport: INITIAL_VIEWPORT, includeChargers: false, revision: 0 });
+  const [region, setRegion] = useState({ centerLatitude: 22.15, longitudeDelta: 0.4, width: 0 });
+  const [stations, setStations] = useState<Station[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [receivedAt, setReceivedAt] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [groupedIds, setGroupedIds] = useState<ReadonlySet<string> | null>(null);
+  const [scrollRequest, setScrollRequest] = useState(0);
+  const [opened, setOpened] = useState<StationReference | null>(null);
+  const [mapRevision, setMapRevision] = useState(0);
+  const pushedDetail = useRef(false);
+  const hasStations = useRef(false);
+
+  const container = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      if (container.current) setContainerHeight(container.current.clientHeight);
+      if (header.current) setHeaderHeight(header.current.offsetHeight);
+    });
+    if (container.current) observer.observe(container.current);
+    if (header.current) observer.observe(header.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const reload = useCallback(() => setRequest((previous) => ({ ...previous, revision: previous.revision + 1 })), []);
+
+  // Debounced station loading with refreshes scheduled at the next status change (StationMapView.loadStations).
+  useEffect(() => {
+    const controller = new AbortController();
+    let refresh: ReturnType<typeof setTimeout> | undefined;
+    const debounce = setTimeout(() => {
+      setError(null);
+      api<Station[]>(stationsQuery(request.viewport, request.includeChargers), { signal: controller.signal })
+        .then((result) => {
+          hasStations.current = true;
+          setStations(result);
+          setReceivedAt(performance.now());
+          const delay = nextRefreshDelay(result);
+          if (delay !== undefined) refresh = setTimeout(reload, delay * 1000 + 150);
+        })
+        .catch((reason: unknown) => {
+          if (isAbort(reason)) return;
+          setError(errorMessage(reason));
+          if (hasStations.current) refresh = setTimeout(reload, 20_000);
+        });
+    }, 250);
+    return () => {
+      clearTimeout(debounce);
+      clearTimeout(refresh);
+      controller.abort();
+    };
+  }, [request, reload]);
+
+  useEffect(() => {
+    function onVisible() {
+      if (document.visibilityState === "visible") reload();
+    }
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [reload]);
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+  };
+
+  const setDrawer = (next: Detent) => {
+    if (next === 2) closeSearch();
+    setDetent(next);
+  };
+
+  const onLocated = useCallback((position: Position) => {
+    setSearch("");
+    setSelectedId(null);
+    setGroupedIds(null);
+    setSearchOpen(false);
+    mapApi.current?.show([position.longitude, position.latitude], 0.065);
+  }, []);
+  const location = useGeolocation(onLocated);
+
+  const filtered = useMemo(() => {
+    const term = normalize(search.trim());
+    const matches = (stations ?? []).filter((station) =>
+      (!availableOnly || station.counts.available > 0)
+      && (!favoritesOnly || favorites.ids.has(station.id))
+      && (!term || normalize(`${station.name} ${station.address}`).includes(term)));
+    const origin = location.position;
+    if (!origin) return matches;
+    return matches
+      .map((station) => [station, distanceMeters(origin, station)] as const)
+      .sort((a, b) => a[1] - b[1])
+      .map(([station]) => station);
+  }, [stations, search, availableOnly, favoritesOnly, favorites.ids, location.position]);
+
+  const listed = groupedIds ? filtered.filter((station) => groupedIds.has(station.id)) : filtered;
+
+  const groups = useMemo(() => {
+    const pins = filtered.flatMap((station) => stationPins(station, request.includeChargers));
+    return groupPins(pins, region.width, region, request.includeChargers);
+  }, [filtered, region, request.includeChargers]);
+
+  function onRegionChange(change: MapRegionChange) {
+    setRegion({ centerLatitude: change.centerLatitude, longitudeDelta: change.longitudeDelta, width: change.width });
+    const includeChargers = showsChargers(change.longitudeDelta, change.width);
+    if (!sameViewport(request.viewport, change.viewport) || request.includeChargers !== includeChargers) {
+      if (change.moved || request.includeChargers !== includeChargers) setGroupedIds(null);
+      setRequest((previous) => ({ ...previous, viewport: change.viewport, includeChargers }));
+    }
+  }
+
+  function selectGroup(group: PinGroup) {
+    if (group.pins.length > 1 && !request.includeChargers) {
+      mapApi.current?.zoom(group.coordinate, 0.3);
+      return;
+    }
+    closeSearch();
+    const ids = new Set(group.pins.map((pin) => pin.stationId));
+    setGroupedIds(ids.size > 1 ? ids : null);
+    setSelectedId(ids.size === 1 ? [...ids][0] : null);
+    if (detent === 0) setDrawer(1);
+    setScrollRequest((value) => value + 1);
+  }
+
+  function openStation(station: Station) {
+    setSelectedId(station.id);
+    setOpened({ id: station.id, name: station.name, address: station.address, latitude: station.latitude, longitude: station.longitude });
+    closeSearch();
+    pushedDetail.current = true;
+    router.push("/?station=" + station.id, { scroll: false });
+  }
+
+  function closeStation() {
+    if (pushedDetail.current) {
+      pushedDetail.current = false;
+      router.back();
+    } else {
+      router.replace("/", { scroll: false });
+    }
+  }
+
+  const listedReference = openStationId ? stations?.find((station) => station.id === openStationId) : undefined;
+  const initialReference = opened?.id === openStationId ? opened : listedReference
+    ? { id: listedReference.id, name: listedReference.name, address: listedReference.address, latitude: listedReference.latitude, longitude: listedReference.longitude }
+    : undefined;
+
+  const hasFilters = availableOnly || favoritesOnly || search.trim().length > 0;
+  const title = error && stations === null ? "Could not load stations" : groupedIds ? "Selected stations" : "Stations in view";
+
+  const available = Math.max(0, containerHeight - headerHeight);
+  const expanded = Math.max(grip, available - 62);
+  const heights = [grip, grip + (expanded - grip) / 2, expanded] as const;
+  const detailOpen = openStationId !== null;
+  const showSearch = desktop || detent !== 2;
+
+  const detail = detailOpen && (
+    <StationDetail
+      key={openStationId}
+      stationId={openStationId}
+      initial={initialReference}
+      refreshRevision={mapRevision}
+      onBack={closeStation}
+      onReported={() => {
+        setMapRevision((value) => value + 1);
+        reload();
+      }}
+    />
+  );
+
+  return (
+    <div
+      ref={container}
+      className={cx(styles.home, desktop && styles.homeDesktop)}
+      style={{ "--header-h": `${headerHeight}px`, "--drawer-h": `${desktop ? 0 : heights[detent]}px` } as CSSProperties}
+    >
+      <div className={styles.mapLayer} inert={detailOpen && !desktop} aria-hidden={detailOpen && !desktop}>
+        <StationMap
+          ref={mapApi}
+          initialViewport={INITIAL_VIEWPORT}
+          groups={groups}
+          selectedId={selectedId}
+          includeChargers={request.includeChargers}
+          receivedAt={receivedAt}
+          userPosition={location.position}
+          reduceMotion={reduceMotion}
+          onRegionChange={onRegionChange}
+          onSelect={selectGroup}
+        />
+        {showSearch && (
+          <div className={styles.searchLayer}>
+            <SearchControls
+              open={searchOpen}
+              onOpenChange={setSearchOpen}
+              search={search}
+              onSearch={(value) => {
+                setSearch(value);
+                setGroupedIds(null);
+              }}
+              onSubmit={() => {
+                setSearchOpen(false);
+                setDrawer(1);
+              }}
+              availableOnly={availableOnly}
+              onAvailableOnly={() => {
+                setAvailableOnly((value) => !value);
+                setGroupedIds(null);
+                if (detent === 0) setDrawer(1);
+              }}
+              favoritesOnly={favoritesOnly}
+              onFavoritesOnly={() => {
+                setFavoritesOnly((value) => !value);
+                setGroupedIds(null);
+                if (detent === 0) setDrawer(1);
+              }}
+              locating={location.locating}
+              locationMessage={location.message}
+              onLocate={() => {
+                if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+                location.locate();
+              }}
+            />
+          </div>
+        )}
+      </div>
+
+      <div className={styles.drawerLayer} inert={detailOpen && !desktop} hidden={detailOpen && desktop}>
+        <StationDrawer
+          mode={desktop ? "side" : "sheet"}
+          heights={heights}
+          detent={detent}
+          onDetent={setDrawer}
+          onGripHeight={setGrip}
+          title={title}
+          count={stations === null ? null : listed.length}
+          onRefresh={reload}
+          reduceMotion={reduceMotion}
+        >
+          <StationResults
+            stations={stations}
+            listed={listed}
+            error={error}
+            grouped={groupedIds !== null}
+            selectedId={selectedId}
+            scrollRequest={scrollRequest}
+            position={location.position}
+            hasFilters={hasFilters}
+            favoritesOnlyEmpty={favoritesOnly && !availableOnly && search.trim().length === 0}
+            isFavorite={favorites.isFavorite}
+            onShowAll={() => setGroupedIds(null)}
+            onClearFilters={() => {
+              setSearch("");
+              setAvailableOnly(false);
+              setFavoritesOnly(false);
+              setGroupedIds(null);
+            }}
+            onRetry={reload}
+            onOpen={openStation}
+          />
+        </StationDrawer>
+      </div>
+
+      {detail && <div className={cx(styles.detailLayer, desktop && styles.detailLayerSide)}>{detail}</div>}
+
+      <AppHeader ref={header} />
+    </div>
+  );
+}

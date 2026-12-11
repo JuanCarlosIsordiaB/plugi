@@ -79,45 +79,57 @@ export class AuthService {
     return { challengeId };
   }
 
+  /**
+   * Served by AuthController. Returning users are identified by provider and
+   * subject; registration requires a provider-verified email and never links
+   * to an existing account. Two-factor accounts receive a challenge.
+   */
   async signInWithProvider(
     provider: 'apple' | 'google',
     subject: string,
-    email: string,
+    email: string | undefined,
     name: string | undefined,
     agent?: string,
   ) {
     return this.db.transaction(async (client) => {
+      // Serialize initial registration for this provider subject.
+      await client.query(
+        'SELECT pg_advisory_xact_lock(hashtextextended($1,0))',
+        [provider + ':' + subject],
+      );
       const { rows: existing } = await client.query<{ user_id: string }>(
         'SELECT user_id FROM auth_social_identities WHERE provider=$1 AND subject=$2',
         [provider, subject],
       );
-      if (existing.length) {
-        return this.sessions.issue(client, existing[0].user_id, agent);
-      }
-
-      const { rows: byEmail } = await client.query<{ id: string }>(
-        'SELECT id FROM auth_users WHERE email=$1',
-        [email],
-      );
-      let userId: string;
-      let newAccount = false;
-      if (byEmail.length) {
-        userId = byEmail[0].id;
-      } else {
-        userId = randomUUID();
-        const displayName = (name?.trim() || email.split('@')[0]).slice(0, 120);
-        await client.query(
-          `INSERT INTO auth_users(id,name,email,password_hash) VALUES($1,$2,$3,$4)`,
-          [userId, displayName, email, `social:${randomUUID()}`],
+      if (existing[0])
+        return this.completeSignIn(
+          client,
+          await lockUser(client, existing[0].user_id),
+          agent,
         );
-        newAccount = true;
-      }
-      await client.query(
-        'INSERT INTO auth_social_identities(user_id,provider,subject) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',
-        [userId, provider, subject],
+
+      if (!email)
+        throw new UnauthorizedException(
+          'A verified email controlled by the sign-in provider is required to create an account.',
+        );
+      const displayName = (name?.trim() || email.split('@')[0]).slice(0, 120);
+      const { rows: created } = await client.query<UserRow>(
+        `INSERT INTO auth_users(id,name,email,password_hash) VALUES($1,$2,$3,NULL)
+        ON CONFLICT(email) DO NOTHING RETURNING *`,
+        [randomUUID(), displayName, email],
       );
-      const tokens = await this.sessions.issue(client, userId, agent);
-      return newAccount ? { ...tokens, newAccount: true } : tokens;
+      if (!created[0])
+        throw new ConflictException(
+          'Email is already registered. Use your original sign-in method.',
+        );
+      await client.query(
+        'INSERT INTO auth_social_identities(user_id,provider,subject) VALUES($1,$2,$3)',
+        [created[0].id, provider, subject],
+      );
+      return {
+        ...(await this.sessions.issue(client, created[0].id, agent)),
+        newAccount: true,
+      };
     });
   }
 
