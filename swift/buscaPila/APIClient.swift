@@ -30,7 +30,8 @@ struct APIClient: Sendable {
         body: (any Encodable)? = nil,
         query: [URLQueryItem] = [],
         headers: [String: String] = [:],
-        expected: Set<Int>? = nil
+        expected: Set<Int>? = nil,
+        decoder: JSONDecoder = JSONDecoder()
     ) async throws -> Response {
         var url = try StationAPI.baseURL()
         url.append(path: path.trimmingCharacters(in: CharacterSet(charactersIn: "/")))
@@ -52,12 +53,12 @@ struct APIClient: Sendable {
             let error = try? JSONDecoder().decode(ServerError.self, from: data)
             throw APIError.status(status, error?.message ?? "The request could not be completed. Try again.")
         }
-        if Response.self == APIEmpty.self { return try JSONDecoder().decode(Response.self, from: Data("{}".utf8)) }
+        if Response.self == APIEmpty.self { return try decoder.decode(Response.self, from: Data("{}".utf8)) }
         if Response.self == String.self, let value = String(data: data, encoding: .utf8) {
             if let decoded = try? JSONDecoder().decode(Response.self, from: data) { return decoded }
             return try JSONDecoder().decode(Response.self, from: JSONEncoder().encode(value))
         }
-        return try JSONDecoder().decode(Response.self, from: data)
+        return try decoder.decode(Response.self, from: data)
     }
 }
 

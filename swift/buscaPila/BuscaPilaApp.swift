@@ -236,6 +236,15 @@ private struct AccountHomeView: View {
                                 icon: "person.crop.circle", accent: MapPalette.wash, ink: MapPalette.muted)
                 }
                 .padding(.top, 8)
+
+                HStack(spacing: 20) {
+                    Link("Help and support", destination: BuscaPilaLinks.support)
+                    Link("Privacy policy", destination: BuscaPilaLinks.privacy)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(MapPalette.green)
+                .frame(minHeight: 44)
+                .padding(.top, 8)
             }
             .frame(maxWidth: 500)
             .padding(.horizontal, 20)

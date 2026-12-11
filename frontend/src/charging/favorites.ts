@@ -11,6 +11,8 @@ export function useFavoriteIds() {
 }
 export function isFavorite(id: string) { return favIds.has(id); }
 
+export function clearFavorites() { favIds = new Set(); notify(); }
+
 export async function loadFavorites() {
   try {
     const list = await authenticated<{ id: string }[]>('/stations/favorites');

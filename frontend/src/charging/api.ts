@@ -42,6 +42,9 @@ export interface Charger {
   latestReportAt: string | null;
   occupiedUntil: string | null;
   availableByTimer: boolean;
+  /** Published photo count; absent on API versions without charger photos. */
+  photoCount?: number;
+  latestPhotoThumbnailUrl?: string | null;
 }
 export interface StationDetail extends Station {
   chargers: Charger[];
@@ -153,11 +156,19 @@ export async function signOut() {
   await authenticated('/auth/logout', { method: 'POST' });
   if (identity === sessionNumber) { sessionNumber++; setTokens(null); }
 }
-export function submitReport(id: string, charger: string, status: ReportStatus, durationMinutes?: number) {
-  return authenticated<{ id: string; chargerId: string; reportedAt: string; status: ReportStatus; occupiedUntil: string | null }>(
+export function submitReport(id: string, charger: string, status: ReportStatus, durationMinutes?: number, photoId?: string) {
+  return authenticated<{
+    id: string; chargerId: string; reportedAt: string; status: ReportStatus; occupiedUntil: string | null; photoId?: string | null;
+  }>(
     '/stations/' + encodeURIComponent(id) + '/chargers/' + encodeURIComponent(charger) + '/reports',
-    jsonRequest('POST', { status, durationMinutes: status === 'occupied' ? durationMinutes : undefined }),
+    jsonRequest('POST', { status, durationMinutes: status === 'occupied' ? durationMinutes : undefined, photoId }),
   );
+}
+
+/** Drops the in-memory session without calling the API, e.g. after the server revoked every session. */
+export function endSession() {
+  sessionNumber++;
+  setTokens(null);
 }
 
 export function jsonRequest(method: 'POST' | 'PUT', body: object): RequestInit {

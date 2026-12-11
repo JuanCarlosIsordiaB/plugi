@@ -19,6 +19,8 @@ struct StationDetailView: View {
     @State private var refreshAfter: TimeInterval?
     @State private var showAuth = false
     @State private var favoriteError: String?
+    @State private var storyCharger: Charger?
+    @State private var photoCharger: Charger?
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
@@ -95,7 +97,19 @@ struct StationDetailView: View {
             }
             .tint(MapPalette.green)
         }
-        .task(id: DetailsRequest(revision: revision, refreshRevision: refreshRevision)) {
+        .fullScreenCover(item: $storyCharger) { charger in
+            ChargerStoryViewer(session: session, stationID: station.id, charger: charger) { changed in
+                storyCharger = nil
+                if changed { revision += 1 }
+            }
+        }
+        .fullScreenCover(item: $photoCharger) { charger in
+            AddChargerPhotoFlow(session: session, stationID: station.id, charger: charger) { changed in
+                photoCharger = nil
+                if changed { revision += 1 }
+            }
+        }
+        .task(id: DetailsRequest(revision: revision, refreshRevision: refreshRevision, signedIn: session.isSignedIn)) {
             await loadChargers()
         }
         .task(id: refreshAfter) {
@@ -221,6 +235,11 @@ struct StationDetailView: View {
         }
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 8) {
+                if let count = charger.photoCount, count > 0 {
+                    ChargerPhotoRing(thumbnail: charger.latestPhotoThumbnailUrl, count: count) {
+                        storyCharger = charger
+                    }
+                }
                 if charger.mapCoordinate != nil {
                     Text("\(number)")
                         .font(.caption2.bold())
@@ -263,24 +282,34 @@ struct StationDetailView: View {
                 }
             }
 
-            if charger.latestReportAt != nil || onReport != nil {
-                HStack(alignment: .center) {
-                    if let report = charger.latestReportAt {
-                        let mins = max(1, Int(-report.timeIntervalSinceNow / 60))
-                        let label = mins >= 60 ? "\(mins / 60) hr" : "\(mins) min"
-                        Text("Reported \(label) ago")
-                            .font(.caption)
-                            .foregroundStyle(MapPalette.muted)
-                    }
-                    Spacer(minLength: 0)
-                    if let onReport {
-                        Button("Report status") { onReport(station.id, charger) }
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(MapPalette.wash, in: Capsule())
-                            .accessibilityLabel("Report status for \(charger.label)")
-                    }
+            HStack(alignment: .center, spacing: 8) {
+                if let report = charger.latestReportAt {
+                    let mins = max(1, Int(-report.timeIntervalSinceNow / 60))
+                    let label = mins >= 60 ? "\(mins / 60) hr" : "\(mins) min"
+                    Text("Reported \(label) ago")
+                        .font(.caption)
+                        .foregroundStyle(MapPalette.muted)
+                }
+                Spacer(minLength: 0)
+                Button {
+                    if session.isSignedIn { photoCharger = charger } else { showAuth = true }
+                } label: {
+                    Label("Add photo", systemImage: "camera")
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(MapPalette.wash, in: Capsule())
+                .accessibilityLabel("Add photo of \(charger.label)")
+                if let onReport {
+                    Button("Report status") { onReport(station.id, charger) }
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(MapPalette.wash, in: Capsule())
+                        .accessibilityLabel("Report status for \(charger.label)")
                 }
             }
         }
@@ -329,11 +358,26 @@ struct StationDetailView: View {
         .buttonStyle(.plain)
     }
 
+    /// Signed-in viewers get photo counts that exclude authors they blocked.
+    private func fetchDetail() async throws -> StationDetail {
+        guard session.isSignedIn else { return try await api.station(id: station.id) }
+        do {
+            return try await session.authorized("GET", "stations/\(station.id.uuidString.lowercased())",
+                                                decoder: StationAPI.decoder())
+        } catch APIError.status(401, _) {
+            return try await api.station(id: station.id)
+        } catch APIError.status(404, _) {
+            throw StationAPIError.stationUnavailable
+        } catch APIError.status(400, _) {
+            throw StationAPIError.invalidRequest
+        }
+    }
+
     private func loadChargers() async {
         error = nil
         refreshAfter = nil
         do {
-            let updated = try await api.station(id: station.id)
+            let updated = try await fetchDetail()
             try Task.checkCancellation()
             detail = updated
             receivedAt = .now
@@ -349,4 +393,5 @@ struct StationDetailView: View {
 private struct DetailsRequest: Equatable {
     let revision: Int
     let refreshRevision: Int
+    let signedIn: Bool
 }

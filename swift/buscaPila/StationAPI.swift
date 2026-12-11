@@ -63,6 +63,9 @@ struct Charger: Decodable, Identifiable, Sendable {
     let latitude: Double?
     let longitude: Double?
     let availableByTimer: Bool
+    // Present on station detail responses; absent from older servers and list responses.
+    var photoCount: Int? = nil
+    var latestPhotoThumbnailUrl: URL? = nil
 
     var connectors: String {
         if connectorTypes.isEmpty { return "Connector types unavailable" }
@@ -150,17 +153,21 @@ struct StationAPI: Sendable {
         }
         switch response.statusCode {
         case 200:
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .custom { decoder in
-                let value = try decoder.singleValueContainer().decode(String.self)
-                return try Date(value, strategy: .iso8601.year().month().day()
-                    .time(includingFractionalSeconds: true))
-            }
-            return try decoder.decode(Response.self, from: data)
+            return try Self.decoder().decode(Response.self, from: data)
         case 400: throw StationAPIError.invalidRequest
         case 404 where queryItems.isEmpty: throw StationAPIError.stationUnavailable
         default: throw StationAPIError.unexpectedResponse
         }
+    }
+
+    static func decoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let value = try decoder.singleValueContainer().decode(String.self)
+            return try Date(value, strategy: .iso8601.year().month().day()
+                .time(includingFractionalSeconds: true))
+        }
+        return decoder
     }
 
     static func baseURL() throws -> URL {

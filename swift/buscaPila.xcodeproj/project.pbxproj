@@ -23,6 +23,10 @@
 		100000000000000000000023 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000023 /* FavoritesStore.swift */; };
 		100000000000000000000020 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 900000000000000000000002 /* GoogleSignIn */; };
 		100000000000000000000021 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 900000000000000000000003 /* GoogleSignInSwift */; };
+		100000000000000000000024 /* ChargerPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000024 /* ChargerPhotos.swift */; };
+		100000000000000000000025 /* ChargerStories.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000025 /* ChargerStories.swift */; };
+		100000000000000000000026 /* PhotoCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000026 /* PhotoCamera.swift */; };
+		100000000000000000000027 /* AccountSafety.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000027 /* AccountSafety.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -45,6 +49,10 @@
 		200000000000000000000022 /* PrivateVehicle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateVehicle.swift; sourceTree = "<group>"; };
 		200000000000000000000023 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
 		200000000000000000000019 /* buscaPila.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = buscaPila.entitlements; sourceTree = "<group>"; };
+		200000000000000000000024 /* ChargerPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargerPhotos.swift; sourceTree = "<group>"; };
+		200000000000000000000025 /* ChargerStories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargerStories.swift; sourceTree = "<group>"; };
+		200000000000000000000026 /* PhotoCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCamera.swift; sourceTree = "<group>"; };
+		200000000000000000000027 /* AccountSafety.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSafety.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +94,10 @@
 				200000000000000000000018 /* ProviderSignIn.swift */,
 				200000000000000000000022 /* PrivateVehicle.swift */,
 				200000000000000000000023 /* FavoritesStore.swift */,
+				200000000000000000000027 /* AccountSafety.swift */,
+				200000000000000000000026 /* PhotoCamera.swift */,
+				200000000000000000000025 /* ChargerStories.swift */,
+				200000000000000000000024 /* ChargerPhotos.swift */,
 				200000000000000000000019 /* buscaPila.entitlements */,
 				200000000000000000000005 /* Info-Debug.plist */,
 				200000000000000000000006 /* Info.plist */,
@@ -173,6 +185,10 @@
 				100000000000000000000018 /* ProviderSignIn.swift in Sources */,
 				100000000000000000000022 /* PrivateVehicle.swift in Sources */,
 				100000000000000000000023 /* FavoritesStore.swift in Sources */,
+				100000000000000000000027 /* AccountSafety.swift in Sources */,
+				100000000000000000000026 /* PhotoCamera.swift in Sources */,
+				100000000000000000000025 /* ChargerStories.swift in Sources */,
+				100000000000000000000024 /* ChargerPhotos.swift in Sources */,
 				100000000000000000000004 /* StationDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

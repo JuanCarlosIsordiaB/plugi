@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -11,7 +11,11 @@ import {
 } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type Charger, type StationDetail, request, useSignedIn } from './api';
+import { ApiError, type Charger, type StationDetail, request, useSignedIn } from './api';
+import PhotoCapture from './PhotoCapture';
+import { StoryRing, StoryViewer } from './PhotoStories';
+import { PhotoTermsDeclined, usePhotoTermsGate } from './PhotoTerms';
+import { type PreparedImage, photoErrorMessage, uploadChargerPhoto } from './photos';
 import { isFavorite, toggleFavorite, useFavoriteIds } from './favorites';
 import { P } from '../theme';
 
@@ -59,18 +63,50 @@ export default function Station() {
   const [error, setError] = useState<string | null>(null);
   const [favError, setFavError] = useState<string | null>(null);
 
+  const terms = usePhotoTermsGate();
+  const [viewing, setViewing] = useState<Charger | null>(null);
+  const [capturing, setCapturing] = useState<Charger | null>(null);
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [photoMessage, setPhotoMessage] = useState<{ chargerId: string; text: string; error: boolean } | null>(null);
+
   const fav = detail ? isFavorite(detail.id) : false;
 
-  useEffect(() => {
+  // Loads on focus so counts and photo rings refresh after reporting or signing in.
+  const load = useCallback(() => {
     if (!id) return;
-    let cancelled = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading(true);
-    request<StationDetail>(`/stations/${encodeURIComponent(id)}`)
-      .then(d => { if (!cancelled) { setDetail(d); setLoading(false); } })
-      .catch(e => { if (!cancelled) { setError(e.message); setLoading(false); } });
-    return () => { cancelled = true; };
+    const controller = new AbortController();
+    request<StationDetail>(`/stations/${encodeURIComponent(id)}`, { signal: controller.signal })
+      .then(d => { setDetail(d); setError(null); setLoading(false); })
+      .catch(e => { if (!controller.signal.aborted) { setError(e instanceof Error ? e.message : 'The station could not load.'); setLoading(false); } });
+    return () => controller.abort();
   }, [id]);
+  useFocusEffect(load);
+  const reload = () => { load(); };
+
+  const addPhoto = (charger: Charger) => {
+    if (!isSignedIn) { router.push('/login'); return; }
+    setPhotoMessage(null);
+    setCapturing(charger);
+  };
+
+  const upload = async (charger: Charger, image: PreparedImage) => {
+    if (!detail) return;
+    setUploading(charger.id);
+    try {
+      const photo = await terms.run(() => uploadChargerPhoto(detail.id, charger.id, image));
+      const text = photo.status === 'published' ? 'Photo added.'
+        : photo.status === 'held' ? 'Photo uploaded. It will appear after review.'
+          : 'This photo did not pass the content filter and was not published.';
+      setPhotoMessage({ chargerId: charger.id, text, error: photo.status === 'blocked' });
+      reload();
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 401) { router.push('/login'); return; }
+      if (cause instanceof PhotoTermsDeclined) return;
+      setPhotoMessage({ chargerId: charger.id, text: photoErrorMessage(cause), error: true });
+    } finally {
+      setUploading(null);
+    }
+  };
 
   const handleFavorite = async () => {
     if (!detail) return;
@@ -102,7 +138,7 @@ export default function Station() {
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
         <View style={styles.navRight}>
-          <TouchableOpacity style={styles.iconBtn} onPress={() => { setLoading(true); setError(null); request<StationDetail>(`/stations/${id}`).then(d => { setDetail(d); setLoading(false); }).catch(e => { setError(e.message); setLoading(false); }); }}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => { setLoading(true); setError(null); reload(); }} accessibilityRole="button" accessibilityLabel="Refresh station">
             <Ionicons name="refresh" size={18} color={P.ink} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn} onPress={handleFavorite}>
@@ -168,21 +204,60 @@ export default function Station() {
               <Text style={{ color: P.muted, fontSize: 14, marginTop: 8 }}>No chargers listed.</Text>
             ) : (
               detail.chargers.map((charger, i) => (
-                <ChargerCard key={charger.id} charger={charger} number={i + 1} onReport={() => router.push(`/stations/${id}/report?charger=${charger.id}`)} />
+                <ChargerCard
+                  key={charger.id}
+                  charger={charger}
+                  number={i + 1}
+                  uploading={uploading === charger.id}
+                  message={photoMessage?.chargerId === charger.id ? photoMessage : null}
+                  onReport={() => router.push({ pathname: '/stations/[id]/report', params: { id: detail.id, charger: charger.id } })}
+                  onAddPhoto={() => addPhoto(charger)}
+                  onViewPhotos={() => setViewing(charger)}
+                />
               ))
             )}
           </View>
         </ScrollView>
       ) : null}
+
+      {detail && (
+        <StoryViewer
+          visible={!!viewing}
+          stationId={detail.id}
+          charger={viewing}
+          onClose={() => setViewing(null)}
+          onChanged={reload}
+          onRequireSignIn={() => { setViewing(null); router.push('/login'); }}
+        />
+      )}
+      <PhotoCapture
+        visible={!!capturing}
+        onClose={() => setCapturing(null)}
+        onCaptured={image => {
+          const target = capturing;
+          setCapturing(null);
+          if (target) void upload(target, image);
+        }}
+      />
+      {terms.sheet}
     </View>
   );
 }
 
-function ChargerCard({ charger, number, onReport }: { charger: Charger; number: number; onReport: () => void }) {
+function ChargerCard({ charger, number, uploading, message, onReport, onAddPhoto, onViewPhotos }: {
+  charger: Charger;
+  number: number;
+  uploading: boolean;
+  message: { text: string; error: boolean } | null;
+  onReport: () => void;
+  onAddPhoto: () => void;
+  onViewPhotos: () => void;
+}) {
   const c = statusColors(charger.status as Status);
   return (
     <View style={[styles.chargerCard, { borderColor: P.line }]}>
       <View style={styles.chargerTop}>
+        <StoryRing charger={charger} onPress={onViewPhotos} />
         {charger.latitude && (
           <View style={styles.pinBadge}>
             <Text style={styles.pinText}>{number}</Text>
@@ -199,9 +274,24 @@ function ChargerCard({ charger, number, onReport }: { charger: Charger; number: 
           {charger.connectorTypes.map(t => <ConnectorTag key={t} type={t} />)}
         </View>
       )}
-      <TouchableOpacity style={styles.reportBtn} onPress={onReport}>
-        <Text style={styles.reportBtnText}>Report status</Text>
-      </TouchableOpacity>
+      {message && (
+        <Text style={[styles.photoMessage, message.error && styles.photoMessageError]} accessibilityLiveRegion="polite">{message.text}</Text>
+      )}
+      <View style={styles.cardActions}>
+        <TouchableOpacity style={[styles.reportBtn, { flex: 1 }]} onPress={onReport} accessibilityRole="button"
+          accessibilityLabel={'Report status for ' + charger.label}>
+          <Text style={styles.reportBtnText}>Report status</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.reportBtn, styles.photoBtn]} onPress={onAddPhoto} disabled={uploading} accessibilityRole="button"
+          accessibilityLabel={'Add photo of ' + charger.label}>
+          {uploading ? <ActivityIndicator color={P.green} /> : (
+            <>
+              <Ionicons name="camera-outline" size={16} color={P.green} />
+              <Text style={[styles.reportBtnText, { color: P.green }]}>Add photo</Text>
+            </>
+          )}
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -251,6 +341,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
   },
+  cardActions: { flexDirection: 'row', gap: 8 },
+  photoBtn: { flexDirection: 'row', gap: 6, paddingHorizontal: 14, justifyContent: 'center', minWidth: 120 },
+  photoMessage: { fontSize: 13, color: P.green, backgroundColor: P.available, borderRadius: 10, padding: 10, marginBottom: 10 },
+  photoMessageError: { color: P.failureText, backgroundColor: P.failure },
   reportBtnText: { fontSize: 14, fontWeight: '600', color: P.muted },
 
   chip: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },

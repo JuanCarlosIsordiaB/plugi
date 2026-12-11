@@ -33,6 +33,23 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Plugi uses the camera when you choose Add photo to show what a charger looks like.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": false,
+          "cameraPermission": "Plugi uses the camera when you choose Add photo to show what a charger looks like.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

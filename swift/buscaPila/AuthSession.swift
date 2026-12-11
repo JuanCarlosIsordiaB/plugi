@@ -210,7 +210,8 @@ final class AuthSession: ObservableObject {
     }
 
     func authorized<Response: Decodable>(
-        _ method: String, _ path: String, body: (any Encodable)? = nil, query: [URLQueryItem] = []
+        _ method: String, _ path: String, body: (any Encodable)? = nil, query: [URLQueryItem] = [],
+        decoder: JSONDecoder = JSONDecoder()
     ) async throws -> Response {
         guard let original = tokens else { throw expired() }
         let identity = sessionID
@@ -218,7 +219,7 @@ final class AuthSession: ObservableObject {
             try Task.checkCancellation()
             guard identity == sessionID else { throw expired() }
             let result: Response = try await api.send(method, path, body: body, query: query,
-                headers: ["Authorization": "Bearer " + pair.accessToken])
+                headers: ["Authorization": "Bearer " + pair.accessToken], decoder: decoder)
             guard identity == sessionID else { throw expired() }
             return result
         }

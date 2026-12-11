@@ -13,21 +13,37 @@ struct ChargerReportView: View {
     @State private var busy = false
     @State private var feedback: String?
     @State private var showSignIn = false
+    @State private var photo: PreparedPhoto?
+    @State private var uploadedPhotoID: UUID?
+    @State private var capturing = false
+    @State private var uploadProgress: Double?
+    @State private var showTerms = false
+    @State private var completion: String?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 chargerCard
-                statusSection
-                if status == .occupied {
-                    durationSection
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                if let completion {
+                    ContactFeedback(text: completion)
+                    Button("Done") {
+                        onSaved()
+                        dismiss()
+                    }
+                    .buttonStyle(AccountPrimaryButtonStyle())
+                } else {
+                    statusSection
+                    if status == .occupied {
+                        durationSection
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                    photoSection
+                    if let feedback {
+                        ContactFeedback(text: feedback, isError: true)
+                            .padding(.horizontal, 2)
+                    }
+                    submitButton
                 }
-                if let feedback {
-                    ContactFeedback(text: feedback, isError: true)
-                        .padding(.horizontal, 2)
-                }
-                submitButton
             }
             .padding(16)
             .frame(maxWidth: 500)
@@ -46,6 +62,84 @@ struct ChargerReportView: View {
                 if finished { showSignIn = false }
             }
         }
+        .fullScreenCover(isPresented: $capturing) {
+            PhotoCaptureView(onUse: { prepared in
+                photo = prepared
+                uploadedPhotoID = nil
+                capturing = false
+            }, onCancel: { capturing = false })
+        }
+        .sheet(isPresented: $showTerms) {
+            PhotoTermsSheet {
+                try await ChargerPhotoAPI.acceptTerms(session: session)
+                Task { await submit() }
+            }
+        }
+    }
+
+    private var photoSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Photo (optional)")
+                .font(.headline)
+            if let photo {
+                HStack(spacing: 12) {
+                    Image(uiImage: photo.preview)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 72, height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .accessibilityLabel("Selected charger photo")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(uploadedPhotoID == nil ? "Photo ready to share" : "Photo uploaded")
+                            .font(.subheadline.weight(.semibold))
+                        HStack(spacing: 14) {
+                            Button("Retake") { openCamera() }
+                            Button("Remove", role: .destructive) {
+                                self.photo = nil
+                                uploadedPhotoID = nil
+                            }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .disabled(busy)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .background(MapPalette.surface, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(MapPalette.line))
+            } else {
+                Button { openCamera() } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "camera.fill")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(MapPalette.green)
+                            .frame(width: 44, height: 44)
+                            .background(MapPalette.lime, in: RoundedRectangle(cornerRadius: 12))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Add photo")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(MapPalette.ink)
+                            Text("Show other drivers what this charger looks like.")
+                                .font(.caption)
+                                .foregroundStyle(MapPalette.muted)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(12)
+                    .background(MapPalette.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14)
+                        .strokeBorder(MapPalette.line, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
+                    .contentShape(RoundedRectangle(cornerRadius: 14))
+                }
+                .buttonStyle(.plain)
+                .disabled(busy)
+            }
+        }
+    }
+
+    private func openCamera() {
+        if session.isSignedIn { capturing = true } else { showSignIn = true }
     }
 
     private var chargerCard: some View {
@@ -116,7 +210,7 @@ struct ChargerReportView: View {
         } label: {
             HStack(spacing: 8) {
                 if busy { ProgressView().tint(.white).scaleEffect(0.85) }
-                Text(busy ? "Submitting…" : "Submit report")
+                Text(submitLabel)
             }
             .font(.body.weight(.semibold))
             .foregroundStyle(.white)
@@ -129,7 +223,14 @@ struct ChargerReportView: View {
         .disabled(busy)
     }
 
+    private var submitLabel: String {
+        guard busy else { return "Submit report" }
+        guard let uploadProgress else { return "Submitting…" }
+        return uploadProgress < 1 ? "Uploading photo… \(Int(uploadProgress * 100))%" : "Checking photo…"
+    }
+
     private func submit() async {
+        guard !busy else { return }
         let minutes = status == .occupied ? Int(duration) : nil
         if status == .occupied && !(1...720).contains(minutes ?? 0) {
             feedback = "Enter a duration from 1 to 720 minutes."
@@ -142,11 +243,34 @@ struct ChargerReportView: View {
         busy = true
         feedback = nil
         defer { busy = false }
+        var heldForReview = false
         do {
+            if let photo, uploadedPhotoID == nil {
+                uploadProgress = 0
+                defer { uploadProgress = nil }
+                let uploaded = try await ChargerPhotoAPI.upload(photo.jpeg, session: session, station: stationID,
+                                                                charger: charger.id) { uploadProgress = $0 }
+                if uploaded.status == "blocked" {
+                    self.photo = nil
+                    feedback = photoOutcomeMessage(uploaded).text + " Submit again to send your report without it."
+                    return
+                }
+                uploadedPhotoID = uploaded.id
+                heldForReview = uploaded.status != "published"
+            }
             let path = "stations/\(stationID.uuidString.lowercased())/chargers/\(charger.id.uuidString.lowercased())/reports"
-            let _: APIEmpty = try await session.authorized("POST", path, body: ReportInput(status: status.rawValue, durationMinutes: minutes))
-            onSaved()
-            dismiss()
+            let input = ReportInput(status: status.rawValue, durationMinutes: minutes,
+                                    photoId: photo == nil ? nil : uploadedPhotoID?.uuidString.lowercased())
+            let _: APIEmpty = try await session.authorized("POST", path, body: input)
+            if heldForReview {
+                completion = "Report submitted. Your photo is waiting for review and appears for others after it is approved."
+            } else {
+                onSaved()
+                dismiss()
+            }
+        } catch let error as PhotoUploadError where error.termsRequired {
+            feedback = error.localizedDescription
+            showTerms = true
         } catch {
             feedback = error.localizedDescription
         }
@@ -199,6 +323,7 @@ private struct ReportStatusCard: View {
 private struct ReportInput: Encodable {
     let status: String
     let durationMinutes: Int?
+    let photoId: String?
 }
 
 struct ProposalsView: View {

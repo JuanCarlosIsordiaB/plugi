@@ -236,6 +236,7 @@ export default function Explore() {
               )}
             </View>
             <View style={styles.gripActions}>
+              <GripButton icon="person-circle-outline" onPress={() => router.push('/login')} />
               <GripButton icon="refresh" onPress={() => loadStations()} />
               <GripButton icon="chevron-down" onPress={() => {
                 const idx = SNAPS.indexOf(Math.round(drawerHValue.current));
