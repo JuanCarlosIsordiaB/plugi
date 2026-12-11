@@ -9,7 +9,11 @@ struct ContactVehicle: Decodable, Identifiable {
     let plateRegion: String?
 
     /// The plate, or the VIN ending for VIN-only registrations.
-    var title: String { plate ?? vin.map(vinEnding) ?? "Vehicle" }
+    var title: LocalizedStringKey {
+        if let plate { return "\(plate)" }
+        if let vin { return vinEnding(vin) }
+        return "Vehicle"
+    }
 
     var jurisdiction: String {
         guard plate != nil else { return "" }
@@ -17,7 +21,7 @@ struct ContactVehicle: Decodable, Identifiable {
     }
 }
 
-func vinEnding(_ vin: String) -> String { "VIN ending in \(vin.suffix(4))" }
+func vinEnding(_ vin: String) -> LocalizedStringKey { "VIN ending in \(String(vin.suffix(4)))" }
 
 /// A normalized identifier offered for one-tap driver contact registration.
 struct ContactIdentifier: Equatable {
@@ -26,7 +30,7 @@ struct ContactIdentifier: Equatable {
 
     /// "Plate ABC•••" or "VIN ending in 1234" for confirmation copy.
     /// Shows at most half of a short plate so the mask never reveals the whole value.
-    var masked: String { kind == .plate ? "Plate \(value.prefix(min(3, (value.count + 1) / 2)))•••" : vinEnding(value) }
+    var masked: LocalizedStringKey { kind == .plate ? "Plate \(String(value.prefix(min(3, (value.count + 1) / 2))))•••" : vinEnding(value) }
 
     /// The private EV's identifier, or nil when it has none or a registration already uses the same normalized value.
     static func optIn(from vehicle: PrivateVehicle?, registered: [ContactVehicle]) -> ContactIdentifier? {
@@ -71,9 +75,9 @@ struct ContactThread: Decodable { let id: UUID; let messages: [ContactMessage] }
 enum VehicleIdentifier: String, CaseIterable {
     case plate, vin
 
-    var label: String { self == .plate ? "License plate" : "VIN" }
+    var label: LocalizedStringKey { self == .plate ? "License plate" : "VIN" }
 
-    var hint: String {
+    var hint: LocalizedStringKey {
         self == .plate
             ? "Use 1 to 12 letters or numbers. Spaces and hyphens are allowed."
             : "Enter the 17-character VIN. The letters I, O and Q are excluded."
@@ -103,7 +107,7 @@ struct ContactIdentifierField: View {
 }
 
 struct ContactMessageField: View {
-    let label: String
+    let label: LocalizedStringKey
     @Binding var value: String
     var body: some View {
         TextField(label, text: $value)
@@ -120,13 +124,26 @@ struct ContactMessageField: View {
 }
 
 struct ContactFeedback: View {
-    let text: String
-    var isError = false
+    let message: RequestMessage
+    var isError: Bool
+
+    init(text: LocalizedStringKey, isError: Bool = false) {
+        self.init(text: .localized(text), isError: isError)
+    }
+
+    init(text: RequestMessage, isError: Bool = false) {
+        message = text
+        self.isError = isError
+    }
 
     var body: some View {
-        Label(text, systemImage: isError ? "exclamationmark.circle" : "info.circle")
-            .font(.subheadline)
-            .foregroundStyle(isError ? Color.red : MapPalette.green)
+        Label {
+            RequestMessageText(message: message)
+        } icon: {
+            Image(systemName: isError ? "exclamationmark.circle" : "info.circle")
+        }
+        .font(.subheadline)
+        .foregroundStyle(isError ? Color.red : MapPalette.green)
     }
 }
 
@@ -135,6 +152,6 @@ func contactDate(_ raw: String) -> Date? {
         ?? (try? Date(raw, strategy: .iso8601))
 }
 
-func contactTimestamp(_ raw: String) -> String {
-    contactDate(raw)?.formatted(date: .abbreviated, time: .shortened) ?? raw
+func contactTimestamp(_ raw: String, locale: Locale) -> String {
+    contactDate(raw)?.formatted(.dateTime.year().month(.abbreviated).day().hour().minute().locale(locale)) ?? raw
 }

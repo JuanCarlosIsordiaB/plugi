@@ -4,15 +4,17 @@ import SwiftUI
 
 @main
 struct PlugiApp: App {
+    @AppStorage("plugi.language") private var language = AppLanguage.spanish
     @StateObject private var session = AuthSession()
     @StateObject private var favorites = FavoritesStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
-            PlugiHome(session: session)
+            PlugiHome(session: session, language: $language)
                 .environmentObject(session)
                 .environmentObject(favorites)
+                .environment(\.locale, language.locale)
                 .task { await session.restore() }
                 .task(id: session.isSignedIn) { await favorites.load(session: session) }
                 .onOpenURL { url in
@@ -31,7 +33,9 @@ struct PlugiApp: App {
 
 private struct PlugiHome: View {
     @ObservedObject var session: AuthSession
+    @Binding var language: AppLanguage
     @State private var messagesOpen = false
+    @State private var settingsOpen = false
     @State private var destination: HomeDestination?
     @State private var mapRevision = 0
     @State private var headerHeight: CGFloat = 0
@@ -125,6 +129,7 @@ private struct PlugiHome: View {
                 if messagesOpen { session.finishVehicleSetup() }
                 destination = .account
             }
+            .accessibilityIdentifier("account.open")
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 10)
@@ -152,7 +157,7 @@ private struct PlugiHome: View {
         .padding(.bottom, 8)
     }
 
-    private func navigationButton(_ title: String, icon: String, selected: Bool, action: @escaping () -> Void) -> some View {
+    private func navigationButton(_ title: LocalizedStringKey, icon: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 20, weight: .medium))
@@ -172,12 +177,78 @@ private struct PlugiHome: View {
         case .report(let station, let charger):
             ChargerReportView(session: session, stationID: station, charger: charger) { mapRevision += 1 }
         case .account:
-            AccountAccess(session: session) {
-                AccountHomeView(session: session)
+            AccountAccess(session: session, onOpenSettings: { settingsOpen = true }) {
+                AccountHomeView(session: session, onOpenSettings: { settingsOpen = true })
+            }
+            .sheet(isPresented: $settingsOpen) {
+                SettingsView(language: $language)
+                    .environment(\.locale, language.locale)
+                    .tint(MapPalette.green)
+                    .presentationDetents([.medium, .large])
             }
         case .proposal:
             AccountAccess(session: session) {
                 NewProposalView(session: session)
+            }
+        }
+    }
+}
+
+struct AccountSettingsButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text("Settings")
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(MapPalette.green)
+        .accessibilityIdentifier("settings.open")
+    }
+}
+
+private struct SettingsView: View {
+    @Binding var language: AppLanguage
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Language") {
+                    ForEach(AppLanguage.allCases, id: \.self) { option in
+                        Button {
+                            language = option
+                        } label: {
+                            HStack {
+                                Text(verbatim: option.name)
+                                Spacer()
+                                if language == option {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(MapPalette.green)
+                                        .accessibilityHidden(true)
+                                }
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(language == option ? .isSelected : [])
+                        .accessibilityIdentifier("language.\(option.rawValue)")
+                        .plugiRowStyle()
+                    }
+                }
+            }
+            .navigationTitle("Settings")
+            .plugiFormStyle()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                        .accessibilityIdentifier("settings.close")
+                }
             }
         }
     }
@@ -204,6 +275,7 @@ private enum HomeDestination: Identifiable {
 
 private struct AccountHomeView: View {
     @ObservedObject var session: AuthSession
+    let onOpenSettings: () -> Void
 
     var body: some View {
         ScrollView {
@@ -236,6 +308,8 @@ private struct AccountHomeView: View {
                                 icon: "person.crop.circle", accent: MapPalette.wash, ink: MapPalette.muted)
                 }
                 .padding(.top, 8)
+
+                AccountSettingsButton(action: onOpenSettings)
             }
             .frame(maxWidth: 500)
             .padding(.horizontal, 20)
@@ -249,7 +323,7 @@ private struct AccountHomeView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func actionLabel(_ title: String, subtitle: String, icon: String, accent: Color, ink: Color) -> some View {
+    private func actionLabel(_ title: LocalizedStringKey, subtitle: LocalizedStringKey, icon: String, accent: Color, ink: Color) -> some View {
         let shape = RoundedRectangle(cornerRadius: 18)
         return HStack(spacing: 12) {
             Image(systemName: icon)
@@ -308,5 +382,55 @@ extension View {
 
     func plugiRowStyle() -> some View {
         listRowBackground(MapPalette.surface)
+    }
+}
+
+
+private enum AppLanguage: String, CaseIterable {
+    case spanish = "es"
+    case english = "en"
+
+    var locale: Locale {
+        switch self {
+        case .english: Locale(identifier: "en_US")
+        case .spanish: Locale(identifier: "es_MX")
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .english: "English"
+        case .spanish: "Español"
+        }
+    }
+}
+
+func appLocalizationBundle(for locale: Locale, in bundle: Bundle = .main) -> Bundle? {
+    guard let languageCode = locale.language.languageCode?.identifier,
+          let url = bundle.url(forResource: languageCode, withExtension: "lproj") else { return nil }
+    return Bundle(url: url)
+}
+
+/// Resolves copy for editable defaults when a binding needs a plain string.
+func appString(_ value: String.LocalizationValue, locale: Locale, in bundle: Bundle = .main) -> String {
+    String(localized: value, bundle: appLocalizationBundle(for: locale, in: bundle) ?? bundle, locale: locale)
+}
+
+enum RequestMessage {
+    case localized(LocalizedStringKey)
+    case server(String)
+}
+
+struct RequestMessageText: View {
+    let message: RequestMessage
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        switch message {
+        case .localized(let key):
+            Text(key)
+        case .server(let description):
+            Text(verbatim: localizedAPIError(description, locale: locale))
+        }
     }
 }

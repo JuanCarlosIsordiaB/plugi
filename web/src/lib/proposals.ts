@@ -1,5 +1,7 @@
 // Station proposal shapes from backend/src/stations (station-input.ts and station-proposals.service.ts).
 
+import { copy, type Language } from "./i18n/messages";
+
 export interface ConnectorType {
   id: string;
   label: string;
@@ -37,8 +39,10 @@ export const NAME_LIMIT = 120;
 export const ADDRESS_LIMIT = 300;
 export const LABEL_LIMIT = 80;
 
-export function statusLabel(status: string): string {
-  if (status === "pending") return "Pending review";
+export function statusLabel(status: string, language: Language): string {
+  if (status === "pending") return copy(language, "Pending review");
+  if (status === "approved") return copy(language, "Approved");
+  if (status === "rejected") return copy(language, "Rejected");
   return status ? status[0].toUpperCase() + status.slice(1) : status;
 }
 
@@ -46,13 +50,6 @@ export function statusTone(status: string): "available" | "failure" | "occupied"
   if (status === "approved") return "available";
   if (status === "rejected") return "failure";
   return "occupied";
-}
-
-const dateTime = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
-
-export function dateLabel(raw: string): string {
-  const time = Date.parse(raw);
-  return Number.isFinite(time) ? dateTime.format(new Date(time)) : raw;
 }
 
 /** Parses a typed coordinate. Returns null when it is empty, not a number, or outside ±bound. */

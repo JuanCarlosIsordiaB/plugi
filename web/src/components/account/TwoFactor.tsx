@@ -1,10 +1,11 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { ShieldCheck, ShieldOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Group, GroupRow, RowIcon } from "@/components/ui/Group";
 import { CapsuleButton, ErrorBox, FieldInput, PrimaryButton, Progress } from "@/components/ui/controls";
-import { api, errorMessage } from "@/lib/client";
+import { api, errorFeedback, type FeedbackMessage } from "@/lib/client";
 import { cx } from "@/lib/cx";
 import { validAuthCode } from "@/lib/passwords";
 import { useProfile } from "./useProfile";
@@ -17,11 +18,12 @@ interface Setup {
 
 /** Port of AuthenticatorSettings: set up, verify, or disable TOTP. */
 export function TwoFactor() {
+  const { t } = useLanguage();
   const { profile, setProfile, error: loadError, reload } = useProfile();
   const [setup, setSetup] = useState<Setup | null>(null);
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FeedbackMessage | null>(null);
 
   if (!profile) {
     if (loadError) {
@@ -29,7 +31,7 @@ export function TwoFactor() {
         <div className={styles.list}>
           <div className={styles.stack}>
             <ErrorBox>{loadError}</ErrorBox>
-            <CapsuleButton tone="tonal" onClick={reload}>Retry</CapsuleButton>
+            <CapsuleButton tone="tonal" onClick={reload}>{t("Retry")}</CapsuleButton>
           </div>
         </div>
       );
@@ -45,7 +47,7 @@ export function TwoFactor() {
     try {
       await action();
     } catch (reason) {
-      setError(errorMessage(reason));
+      setError(errorFeedback(reason));
     } finally {
       setPending(false);
     }
@@ -76,22 +78,22 @@ export function TwoFactor() {
       <Group>
         <GroupRow>
           <RowIcon accent={enabled}>{enabled ? <ShieldCheck size={18} strokeWidth={2.2} /> : <ShieldOff size={18} strokeWidth={2.2} />}</RowIcon>
-          <span>Authenticator</span>
-          <span className={cx(styles.statusPill, enabled ? styles.statusOn : styles.statusOff)}>{enabled ? "Enabled" : "Disabled"}</span>
+          <span>{t("Authenticator")}</span>
+          <span className={cx(styles.statusPill, enabled ? styles.statusOn : styles.statusOff)}>{enabled ? t("Enabled") : t("Disabled")}</span>
         </GroupRow>
       </Group>
 
       {setup && (
-        <Group header="Add Plugi to your authenticator">
+        <Group header={t("Add Plugi to your authenticator")}>
           <div className={styles.setup}>
             {qrIsImage && (
               <div className={styles.qr}>
                 {/* A server-generated data URL; next/image adds nothing for inline images. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={setup.qrCode} alt="Authenticator setup QR code" width={220} height={220} />
+                <img src={setup.qrCode} alt={t("Authenticator setup QR code")} width={220} height={220} />
               </div>
             )}
-            <p className={styles.setupHint}>Use this setup key if you cannot scan the code.</p>
+            <p className={styles.setupHint}>{t("Use this setup key if you cannot scan the code.")}</p>
             <span className={styles.secret}>{setup.secret}</span>
           </div>
         </Group>
@@ -102,7 +104,7 @@ export function TwoFactor() {
           <>
             <FieldInput
               id="totp-code"
-              label="Six-digit authenticator code"
+              label={t("Six-digit authenticator code")}
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]*"
@@ -114,18 +116,18 @@ export function TwoFactor() {
             />
             {enabled ? (
               <CapsuleButton tone="danger" type="submit" disabled={!validAuthCode(code)} pending={pending}>
-                Disable two-factor authentication
+                {t("Disable two-factor authentication")}
               </CapsuleButton>
             ) : (
               <PrimaryButton type="submit" disabled={!validAuthCode(code)} pending={pending}>
-                Verify and enable
+                {t("Verify and enable")}
               </PrimaryButton>
             )}
           </>
         ) : (
           <PrimaryButton onClick={startSetup} pending={pending}>
             <ShieldCheck size={18} strokeWidth={2.2} aria-hidden />
-            Set up authenticator
+            {t("Set up authenticator")}
           </PrimaryButton>
         )}
         {error && <ErrorBox>{error}</ErrorBox>}

@@ -16,6 +16,10 @@ At lower zoom levels, the web map groups nearby stations and labels each group w
 
 New iPhone accounts can skip vehicle setup or save a private make and model with an optional plate or VIN. The backend serves a local EV catalog snapshot and stores the profile separately from driver contact registration. Saved identifiers never participate in the driver-contact lookup. See the [vehicle catalog and profile contract](api/vehicle-catalog.md).
 
+### Interface language
+
+Each client defaults to Spanish when there is no valid saved choice. Language selection lives under Account → Settings → Language. Guests can open Settings from the sign-in form without signing in. Switching languages updates the current view and saves the choice locally under `plugi.language` (`en` or `es`). Next.js and Expo web use browser storage per origin. Expo native uses an app-private file through Expo FileSystem. SwiftUI uses AppStorage and the locale environment. Each app owns its translations. The preference stays on the device and is independent of the signed-in account. Station names, addresses, messages, and API status codes retain their original values.
+
 ## System diagram
 
 Solid arrows describe implemented relationships. Dashed arrows describe planned connections.
@@ -26,6 +30,7 @@ flowchart LR
     Scripts --> API[backend: NestJS]
     Scripts --> Web[web: Next.js]
     Web --> WebPages[App Router pages: map, drawer, detail, auth, account, messages, vehicles, contact, proposals]
+    WebPages --> WebLanguage[EN/ES preference: localStorage]
     WebPages -->|Same-origin /api/*| BFF[BFF route handlers: session + allowlisted proxy]
     BFF --> Cookies[httpOnly session cookies]
     BFF -->|Viewport, details, reports, favorites| Stations
@@ -41,8 +46,10 @@ flowchart LR
     Swift -->|Vehicles and private conversations| Contact
     Swift -->|EV selection and private profile| VehicleProfile[AccountVehicleModule]
     Swift --> Keychain[Keychain token storage]
+    Swift --> SwiftLanguage[EN/ES preference: AppStorage]
     ForegroundLocation[Foreground location permission] -->|User-requested position| Swift
     Mobile --> Router[Expo Router: src/app]
+    Mobile --> ExpoLanguage[EN/ES preference: Expo FileSystem on native, localStorage on web]
     Router --> Explore[Explore: native map + snap drawer]
     Router --> StationDetail[Station detail: charger cards]
     Router --> AuthScreen[Auth: sign-in / sign-up / 2FA]

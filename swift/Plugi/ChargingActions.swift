@@ -2,6 +2,7 @@ import MapKit
 import SwiftUI
 
 struct ChargerReportView: View {
+    @Environment(\.locale) private var locale
     @ObservedObject var session: AuthSession
     let stationID: UUID
     let charger: Charger
@@ -11,7 +12,7 @@ struct ChargerReportView: View {
     @State private var status: ChargerStatus = .available
     @State private var duration = "30"
     @State private var busy = false
-    @State private var feedback: String?
+    @State private var feedback: RequestMessage?
     @State private var showSignIn = false
 
     var body: some View {
@@ -52,7 +53,7 @@ struct ChargerReportView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(charger.label)
                 .font(.headline)
-            Text(charger.connectors)
+            Text(charger.connectors(locale: locale))
                 .font(.subheadline)
                 .foregroundStyle(MapPalette.muted)
             MapStatusChip(title: charger.status.title, status: charger.status)
@@ -77,12 +78,14 @@ struct ChargerReportView: View {
         }
     }
 
+    private let durationOptions: [(Int, LocalizedStringKey)] = [(15, "15 min"), (30, "30 min"), (60, "1 hr"), (120, "2 hr")]
+
     private var durationSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Estimated time remaining")
                 .font(.headline)
             HStack(spacing: 8) {
-                ForEach([(15, "15 min"), (30, "30 min"), (60, "1 hr"), (120, "2 hr")], id: \.0) { minutes, label in
+                ForEach(durationOptions, id: \.0) { minutes, label in
                     let selected = duration == String(minutes)
                     Button(label) { duration = String(minutes) }
                         .font(.subheadline.weight(.semibold))
@@ -132,7 +135,7 @@ struct ChargerReportView: View {
     private func submit() async {
         let minutes = status == .occupied ? Int(duration) : nil
         if status == .occupied && !(1...720).contains(minutes ?? 0) {
-            feedback = "Enter a duration from 1 to 720 minutes."
+            feedback = .localized("Enter a duration from 1 to 720 minutes.")
             return
         }
         guard session.isSignedIn else {
@@ -148,7 +151,7 @@ struct ChargerReportView: View {
             onSaved()
             dismiss()
         } catch {
-            feedback = error.localizedDescription
+            feedback = authMessage(error)
         }
     }
 }
@@ -202,9 +205,10 @@ private struct ReportInput: Encodable {
 }
 
 struct ProposalsView: View {
+    @Environment(\.locale) private var locale
     @ObservedObject var session: AuthSession
     @State private var proposals: [ProposalRecord]?
-    @State private var feedback: String?
+    @State private var feedback: RequestMessage?
 
     var body: some View {
         ScrollView {
@@ -251,10 +255,10 @@ struct ProposalsView: View {
                             Section(proposal.station.name) {
                                 Group {
                                     Text(proposal.station.address)
-                                    LabeledContent("Review status", value: proposal.statusLabel)
-                                    LabeledContent("Submitted", value: proposal.dateLabel(proposal.createdAt))
+                                    LabeledContent("Review status") { Text(proposal.statusLabel) }
+                                    LabeledContent("Submitted", value: proposal.dateLabel(proposal.createdAt, locale: locale))
                                     if let reviewed = proposal.reviewedAt {
-                                        LabeledContent("Reviewed", value: proposal.dateLabel(reviewed))
+                                        LabeledContent("Reviewed", value: proposal.dateLabel(reviewed, locale: locale))
                                     }
                                     LabeledContent("Coordinates", value: "\(proposal.station.latitude), \(proposal.station.longitude)")
                                     if proposal.status == "approved", let stationID = proposal.stationId {
@@ -272,7 +276,7 @@ struct ProposalsView: View {
                                 ForEach(Array(proposal.station.chargers.enumerated()), id: \.offset) { _, charger in
                                     VStack(alignment: .leading) {
                                         Text(charger.label).font(.headline)
-                                        Text(charger.connectorTypes.joined(separator: ", "))
+                                        Text(charger.connectorTypes.map { Charger.connectorLabel($0, locale: locale) }.joined(separator: ", "))
                                             .font(.subheadline)
                                             .foregroundStyle(MapPalette.muted)
                                     }
@@ -312,7 +316,7 @@ struct ProposalsView: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(status.fill, in: Capsule())
-                    Text("Submitted \(proposal.dateLabel(proposal.createdAt))")
+                    Text("Submitted \(proposal.dateLabel(proposal.createdAt, locale: locale))")
                         .font(.caption)
                         .foregroundStyle(MapPalette.muted)
                 }
@@ -332,7 +336,7 @@ struct ProposalsView: View {
             proposals = try await session.authorized("GET", "station-proposals")
             feedback = nil
         } catch {
-            if !Task.isCancelled { feedback = error.localizedDescription }
+            if !Task.isCancelled { feedback = authMessage(error) }
         }
     }
 }
@@ -357,6 +361,7 @@ private struct PublishedStationView: View {
 }
 
 struct NewProposalView: View {
+    @Environment(\.locale) private var locale
     @ObservedObject var session: AuthSession
     var onSaved: () async -> Void = {}
 
@@ -365,13 +370,13 @@ struct NewProposalView: View {
     @State private var address = ""
     @State private var latitude = ""
     @State private var longitude = ""
-    @State private var chargers = [ChargerDraft(label: "Charger 1")]
+    @State private var chargers: [ChargerDraft] = []
     @State private var catalog: [ProposalConnector] = []
-    @State private var catalogError: String?
+    @State private var catalogError: RequestMessage?
     @State private var mapOpen = false
     @State private var busy = false
     @State private var saved = false
-    @State private var feedback: String?
+    @State private var feedback: RequestMessage?
 
     var body: some View {
         Form {
@@ -406,6 +411,9 @@ struct NewProposalView: View {
         }
         .plugiFormStyle()
         .navigationTitle("Propose a station")
+        .onAppear {
+            if chargers.isEmpty { addCharger() }
+        }
         .task { await loadCatalog() }
         .sheet(isPresented: $mapOpen) {
             ProposalLocationView(latitude: $latitude, longitude: $longitude)
@@ -428,7 +436,7 @@ struct NewProposalView: View {
                         TextField("Charger label", text: $charger.label)
                         NavigationLink("Connector types (\(charger.connectorTypes.count))") {
                             List(catalog) { connector in
-                                Toggle(connector.label, isOn: Binding(
+                                Toggle(Charger.connectorLabel(connector.id, locale: locale, fallback: connector.label), isOn: Binding(
                                     get: { charger.connectorTypes.contains(connector.id) },
                                     set: { selected in
                                         if selected { charger.connectorTypes.insert(connector.id) }
@@ -451,23 +459,27 @@ struct NewProposalView: View {
                     }
                     .plugiRowStyle()
                 } header: {
-                    Text(charger.label.isEmpty ? "Charger" : charger.label)
+                    Text(charger.label.isEmpty ? "Charger" : "\(charger.label)")
                 }
             }
             Button("Add charger", systemImage: "plus") {
-                chargers.append(ChargerDraft(label: "Charger \(chargers.count + 1)"))
+                addCharger()
             }
             .disabled(chargers.count >= 32)
             .plugiRowStyle()
         }
     }
 
+    private func addCharger() {
+        chargers.append(ChargerDraft(label: appString("Charger \(chargers.count + 1)", locale: locale)))
+    }
+
     private func loadCatalog() async {
         do {
             catalog = try await APIClient().send("GET", "connector-types", expected: [200])
-            catalogError = catalog.isEmpty ? "No connector types available." : nil
+            catalogError = catalog.isEmpty ? .localized("No connector types available.") : nil
         } catch {
-            if !Task.isCancelled { catalogError = error.localizedDescription }
+            if !Task.isCancelled { catalogError = authMessage(error) }
         }
     }
 
@@ -477,7 +489,7 @@ struct NewProposalView: View {
         guard (1...120).contains(stationName.utf16.count), (1...300).contains(stationAddress.utf16.count),
               let lat = Double(latitude), (-90...90).contains(lat),
               let lon = Double(longitude), (-180...180).contains(lon) else {
-            feedback = "Enter a station name, address, and valid coordinates."
+            feedback = .localized("Enter a station name, address, and valid coordinates.")
             return
         }
         var entries: [ProposalCharger] = []
@@ -489,7 +501,7 @@ struct NewProposalView: View {
             guard (1...80).contains(label.utf16.count), (1...16).contains(charger.connectorTypes.count),
                   noCoordinates || (lat.map { (-90...90).contains($0) } == true &&
                                     lon.map { (-180...180).contains($0) } == true) else {
-                feedback = "Enter a label and connector types for each charger. Provide both coordinates if you set a charger location."
+                feedback = .localized("Enter a label and connector types for each charger. Provide both coordinates if you set a charger location.")
                 return
             }
             entries.append(ProposalCharger(label: label, connectorTypes: charger.connectorTypes.sorted(), latitude: lat, longitude: lon))
@@ -503,7 +515,7 @@ struct NewProposalView: View {
             saved = true
             await onSaved()
         } catch {
-            feedback = error.localizedDescription
+            feedback = authMessage(error)
         }
     }
 }
@@ -572,12 +584,19 @@ private struct ProposalRecord: Identifiable, Decodable {
     let createdAt: String
     let reviewedAt: String?
 
-    var statusLabel: String { status == "pending" ? "Pending review" : status.capitalized }
+    var statusLabel: LocalizedStringKey {
+        switch status {
+        case "pending": "Pending review"
+        case "approved": "Approved"
+        case "rejected": "Rejected"
+        default: "\(status.capitalized)"
+        }
+    }
 
-    func dateLabel(_ value: String) -> String {
+    func dateLabel(_ value: String, locale: Locale) -> String {
         let format = Date.ISO8601FormatStyle.iso8601.year().month().day().time(includingFractionalSeconds: true)
         guard let date = try? Date(value, strategy: format) else { return value }
-        return date.formatted(date: .abbreviated, time: .shortened)
+        return date.formatted(.dateTime.year().month(.abbreviated).day().hour().minute().locale(locale))
     }
 }
 

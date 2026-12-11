@@ -75,3 +75,13 @@ private struct ServerError: Decodable {
         }
     }
 }
+
+func localizedAPIError(_ description: String, locale: Locale, in bundle: Bundle = .main) -> String {
+    guard locale.language.languageCode?.identifier == "es" else { return description }
+    let fallback = appString("The request could not be completed. Please try again.", locale: locale, in: bundle)
+    guard let spanish = appLocalizationBundle(for: locale, in: bundle) else { return fallback }
+    let messages = description.split(separator: "\n").map { detail in
+        spanish.localizedString(forKey: String(detail), value: fallback, table: "APIErrors")
+    }
+    return messages.isEmpty ? fallback : messages.joined(separator: "\n")
+}

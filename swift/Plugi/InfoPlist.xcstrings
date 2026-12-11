@@ -1,0 +1,22 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocationWhenInUseUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugi uses your location when you tap Use my location to show nearby charging stations."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugi usa tu ubicación cuando tocas Usar mi ubicación para mostrarte estaciones de recarga cercanas."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

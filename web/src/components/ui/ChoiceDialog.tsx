@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useEffect, useId, useRef } from "react";
 import styles from "./confirm.module.css";
 
@@ -14,6 +15,7 @@ interface ChoiceDialogProps<T extends string> {
 
 /** Web counterpart of a SwiftUI confirmationDialog with several options and Cancel. */
 export function ChoiceDialog<T extends string>({ open, title, message, choices, onChoose, onCancel }: ChoiceDialogProps<T>) {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
 
@@ -43,7 +45,7 @@ export function ChoiceDialog<T extends string>({ open, title, message, choices, 
         {choices.map((choice) => (
           <button key={choice.value} type="button" onClick={() => onChoose(choice.value)}>{choice.label}</button>
         ))}
-        <button type="button" className={styles.cancelStrong} onClick={onCancel} autoFocus>Cancel</button>
+        <button type="button" className={styles.cancelStrong} onClick={onCancel} autoFocus>{t("Cancel")}</button>
       </div>
     </dialog>
   );

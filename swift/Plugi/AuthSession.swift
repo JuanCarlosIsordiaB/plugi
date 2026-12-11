@@ -108,7 +108,7 @@ final class AuthSession: ObservableObject {
     @Published private(set) var isSignedIn = false
     @Published private(set) var sessionID = UUID()
     @Published private(set) var offersVehicleSetup = false
-    @Published private(set) var restoreError: String?
+    @Published private(set) var restoreError: RequestMessage?
     @Published var blockedConversationIDs = Set<UUID>()
 
     private let keychain = AuthKeychain()
@@ -335,8 +335,17 @@ func validRecoveryToken(_ value: String) -> Bool {
     value.utf8.count == 64 && value.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
 }
 
-func authMessage(_ error: Error) -> String {
-    if error is URLError { return "Cannot reach Plugi. Check your connection and try again." }
-    if let error = error as? LocalizedError, let message = error.errorDescription { return message }
-    return "The request could not be completed. Please try again."
+func authMessage(_ error: Error) -> RequestMessage {
+    switch error {
+    case is URLError:
+        .localized("Cannot reach Plugi. Check your connection and try again.")
+    case is AuthStorageError:
+        .localized("Could not access your saved sign-in. Unlock your device and try again.")
+    case APIError.invalidResponse:
+        .localized("The Plugi server returned an unexpected response.")
+    case APIError.status(_, let message):
+        .server(message)
+    default:
+        .localized("The request could not be completed. Please try again.")
+    }
 }

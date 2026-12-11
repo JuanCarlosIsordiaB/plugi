@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import styles from "./auth.module.css";
 
@@ -62,9 +63,11 @@ interface GoogleButtonProps {
  * exchanges with POST /auth/providers/google; it never reaches the API from the browser directly.
  */
 export function GoogleButton({ clientId, disabled, onCredential, onError }: GoogleButtonProps) {
+  const { t, language } = useLanguage();
   const container = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onCredential, onError });
   const [failed, setFailed] = useState(false);
+  const [identity, setIdentity] = useState<GoogleIdentity | null>(null);
 
   useEffect(() => {
     callbacks.current = { onCredential, onError };
@@ -87,16 +90,7 @@ export function GoogleButton({ clientId, disabled, onCredential, onError }: Goog
             else callbacks.current.onError("Google sign-in did not return a credential. Try again.");
           },
         });
-        element.replaceChildren();
-        google.accounts.id.renderButton(element, {
-          type: "standard",
-          theme: "outline",
-          size: "large",
-          shape: "pill",
-          text: "continue_with",
-          logo_alignment: "center",
-          width: Math.min(400, Math.max(200, Math.floor(element.clientWidth))),
-        });
+        setIdentity(google);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -106,8 +100,24 @@ export function GoogleButton({ clientId, disabled, onCredential, onError }: Goog
     };
   }, [clientId]);
 
+  useEffect(() => {
+    const element = container.current;
+    if (!element || !identity) return;
+    element.replaceChildren();
+    identity.accounts.id.renderButton(element, {
+      type: "standard",
+      theme: "outline",
+      size: "large",
+      shape: "pill",
+      text: "continue_with",
+      logo_alignment: "center",
+      locale: language,
+      width: Math.min(400, Math.max(200, Math.floor(element.clientWidth))),
+    });
+  }, [identity, language]);
+
   if (failed) {
-    return <p className={styles.instructions}>Google sign-in is unavailable right now. Use your email and password instead.</p>;
+    return <p className={styles.instructions}>{t("Google sign-in is unavailable right now. Use your email and password instead.")}</p>;
   }
   return (
     <div className={styles.googleWrap} aria-disabled={disabled || undefined} inert={disabled}>

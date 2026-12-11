@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 struct StationViewport: Equatable, Sendable {
     let south: Double
@@ -64,16 +65,21 @@ struct Charger: Decodable, Identifiable, Sendable {
     let longitude: Double?
     let availableByTimer: Bool
 
-    var connectors: String {
-        if connectorTypes.isEmpty { return "Connector types unavailable" }
-        return connectorTypes.map { Self.connectorLabels[$0] ?? $0 }.joined(separator: ", ")
+    func connectors(locale: Locale) -> String {
+        if connectorTypes.isEmpty { return appString("Connector types unavailable", locale: locale) }
+        return connectorTypes.map { Self.connectorLabel($0, locale: locale) }.joined(separator: ", ")
     }
 
-    var connectorShortLabels: [String] {
-        connectorTypes.map { Self.shortLabels[$0] ?? Self.connectorLabels[$0] ?? $0 }
+    func connectorShortLabels(locale: Locale) -> [String] {
+        connectorTypes.map { Self.connectorLabel($0, locale: locale, short: true) }
     }
 
-    private static let shortLabels: [String: String] = [
+    static func connectorLabel(_ code: String, locale: Locale, short: Bool = false, fallback: String? = nil) -> String {
+        let label = short ? shortLabels[code] ?? connectorLabels[code] : connectorLabels[code]
+        return label.map { appString($0, locale: locale) } ?? fallback ?? code
+    }
+
+    private static let shortLabels: [String: String.LocalizationValue] = [
         "j1772": "J1772",
         "type_2": "Type 2",
         "ccs1": "CCS1",
@@ -86,7 +92,7 @@ struct Charger: Decodable, Identifiable, Sendable {
         "nema_14_50": "14-50",
     ]
 
-    private static let connectorLabels = [
+    private static let connectorLabels: [String: String.LocalizationValue] = [
         "j1772": "Type 1 (J1772)",
         "type_2": "Type 2 (Mennekes)",
         "ccs1": "CCS Combo 1",
@@ -104,7 +110,7 @@ enum ChargerStatus: String, Decodable, Sendable {
     case available, occupied, unreported
     case outOfService = "out_of_service"
 
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .available: "Available"
         case .occupied: "Occupied"
@@ -188,7 +194,7 @@ enum StationAPIError: Error {
     case stationUnavailable
     case unexpectedResponse
 
-    static func message(for error: Error) -> String {
+    static func message(for error: Error) -> LocalizedStringKey {
         switch error {
         case StationAPIError.missingConfiguration: "The Plugi server URL is missing or invalid."
         case StationAPIError.invalidRequest: "The Plugi server could not use this request."

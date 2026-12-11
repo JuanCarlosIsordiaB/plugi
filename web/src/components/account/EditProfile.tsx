@@ -1,9 +1,10 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { CapsuleButton, ErrorBox, FieldInput, PrimaryButton, Progress } from "@/components/ui/controls";
-import { api, errorMessage } from "@/lib/client";
+import { api, errorFeedback, type FeedbackMessage } from "@/lib/client";
 import type { AccountProfile } from "@/lib/session";
 import { useSession } from "@/lib/session";
 import { useProfile } from "./useProfile";
@@ -32,6 +33,7 @@ function valuesOf(profile: AccountProfile): Values {
 
 /** Port of EditProfileView: sends only changed, trimmed fields with PUT /account/profile. */
 export function EditProfile() {
+  const { t } = useLanguage();
   const { profile, error, reload } = useProfile();
   if (profile) return <EditProfileForm key={profile.id} original={valuesOf(profile)} />;
   if (error) {
@@ -39,7 +41,7 @@ export function EditProfile() {
       <div className={styles.list}>
         <div className={styles.stack}>
           <ErrorBox>{error}</ErrorBox>
-          <CapsuleButton tone="tonal" onClick={reload}>Retry</CapsuleButton>
+          <CapsuleButton tone="tonal" onClick={reload}>{t("Retry")}</CapsuleButton>
         </div>
       </div>
     );
@@ -48,11 +50,12 @@ export function EditProfile() {
 }
 
 function EditProfileForm({ original }: { original: Values }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const { refresh } = useSession();
   const [draft, setDraft] = useState<Values>(original);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FeedbackMessage | null>(null);
 
   const changes: Partial<Values> = {};
   for (const { key } of FIELDS) {
@@ -72,7 +75,7 @@ function EditProfileForm({ original }: { original: Values }) {
       void refresh();
       router.push("/account/profile");
     } catch (reason) {
-      setError(errorMessage(reason));
+      setError(errorFeedback(reason));
       setPending(false);
     }
   }
@@ -84,7 +87,7 @@ function EditProfileForm({ original }: { original: Values }) {
           <FieldInput
             key={key}
             id={"profile-" + key}
-            label={label}
+            label={t(label)}
             type={key === "avatar" ? "url" : "text"}
             inputMode={key === "avatar" ? "url" : undefined}
             autoCapitalize={key === "avatar" ? "none" : "words"}
@@ -97,10 +100,10 @@ function EditProfileForm({ original }: { original: Values }) {
             onChange={(event) => setDraft((previous) => ({ ...previous, [key]: event.target.value }))}
           />
         ))}
-        {blank && <p className={styles.hint} role="status">Each changed field needs a value.</p>}
+        {blank && <p className={styles.hint} role="status">{t("Each changed field needs a value.")}</p>}
       </div>
       {error && <ErrorBox>{error}</ErrorBox>}
-      <PrimaryButton type="submit" disabled={!changed || blank} pending={pending} pendingLabel="Saving…">Save profile</PrimaryButton>
+      <PrimaryButton type="submit" disabled={!changed || blank} pending={pending} pendingLabel="Saving…">{t("Save profile")}</PrimaryButton>
     </form>
   );
 }

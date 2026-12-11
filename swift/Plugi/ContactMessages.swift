@@ -11,7 +11,7 @@ struct InboxView: View {
     @State private var items: [ContactConversation]?
     @State private var cursor: UUID?
     @State private var loading = false
-    @State private var failure: String?
+    @State private var failure: RequestMessage?
     @State private var failedCursor: UUID?
     @State private var composing = false
 
@@ -114,7 +114,7 @@ struct InboxView: View {
             cursor = page.conversations.count == 50 ? page.conversations.last?.id : nil
         } catch {
             if !Task.isCancelled {
-                failure = error.localizedDescription
+                failure = authMessage(error)
                 failedCursor = before
             }
         }
@@ -146,7 +146,7 @@ private struct ConversationRow: View {
                     Text(inboxTimestamp)
                         .font(.caption)
                         .foregroundStyle(MapPalette.muted)
-                        .accessibilityLabel(Text(verbatim: contactTimestamp(item.updatedAt)))
+                        .accessibilityLabel(Text(verbatim: contactTimestamp(item.updatedAt, locale: locale)))
                 }
 
                 if let preview = item.latestMessage {
@@ -172,19 +172,21 @@ private struct ConversationRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var senderLabel: String {
+    @Environment(\.locale) private var locale
+
+    private var senderLabel: LocalizedStringKey {
         guard let preview = item.latestMessage else { return "Charging conversation" }
         return preview.mine ? "You" : "Other driver"
     }
 
-    private var inboxTimestamp: String {
-        guard let date = contactDate(item.updatedAt) else { return item.updatedAt }
+    private var inboxTimestamp: LocalizedStringKey {
+        guard let date = contactDate(item.updatedAt) else { return "\(item.updatedAt)" }
         let calendar = Calendar.current
         if calendar.isDateInToday(date) {
-            return date.formatted(date: .omitted, time: .shortened)
+            return "\(date.formatted(.dateTime.hour().minute().locale(locale)))"
         }
         if calendar.isDateInYesterday(date) { return "Yesterday" }
-        return date.formatted(date: .abbreviated, time: .omitted)
+        return "\(date.formatted(.dateTime.year().month(.abbreviated).day().locale(locale)))"
     }
 }
 
@@ -196,8 +198,8 @@ private struct ContactThreadView: View {
     @State private var failedCursor: UUID?
     @State private var loading = false
     @State private var mutating = false
-    @State private var loadError: String?
-    @State private var actionError: String?
+    @State private var loadError: RequestMessage?
+    @State private var actionError: RequestMessage?
     @State private var draft = ""
     @State private var confirmBlock = false
     @State private var mutation: Task<Void, Never>?
@@ -335,7 +337,7 @@ private struct ContactThreadView: View {
             cursor = page.messages.count == 100 ? page.messages.first?.id : nil
         } catch {
             if !Task.isCancelled {
-                loadError = error.localizedDescription
+                loadError = authMessage(error)
                 failedCursor = before
             }
         }
@@ -354,7 +356,7 @@ private struct ContactThreadView: View {
             editing = false
             messages?.append(sent)
         } catch {
-            actionError = error.localizedDescription
+            actionError = authMessage(error)
         }
     }
 
@@ -369,7 +371,7 @@ private struct ContactThreadView: View {
             draft = ""
             editing = false
         } catch {
-            actionError = error.localizedDescription
+            actionError = authMessage(error)
         }
     }
 }
@@ -380,7 +382,8 @@ private struct ContactBubble: View {
     @State private var reporting = false
     @State private var confirming = false
     @State private var reported = false
-    @State private var errorText: String?
+    @Environment(\.locale) private var locale
+    @State private var errorText: RequestMessage?
 
     var body: some View {
         HStack {
@@ -393,7 +396,7 @@ private struct ContactBubble: View {
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
                     .privacySensitive()
-                Text(contactTimestamp(message.createdAt)).font(.caption).foregroundStyle(MapPalette.muted)
+                Text(contactTimestamp(message.createdAt, locale: locale)).font(.caption).foregroundStyle(MapPalette.muted)
                 if !message.mine {
                     if reported {
                         Text("Message reported.").font(.caption)
@@ -404,8 +407,8 @@ private struct ContactBubble: View {
                             .buttonStyle(.borderless)
                             .disabled(reporting)
                             .confirmationDialog("Report this message", isPresented: $confirming, titleVisibility: .visible) {
-                                ForEach(["abuse", "spam", "other"], id: \.self) { reason in
-                                    Button(reason.capitalized) { Task { await report(reason: reason) } }
+                                ForEach(reportReasons, id: \.code) { reason in
+                                    Button(reason.title) { Task { await report(reason: reason.code) } }
                                 }
                                 Button("Cancel", role: .cancel) {}
                             } message: { Text("Select a reason to submit your report for review.") }
@@ -424,6 +427,10 @@ private struct ContactBubble: View {
         }
     }
 
+    private let reportReasons: [(code: String, title: LocalizedStringKey)] = [
+        ("abuse", "Abuse"), ("spam", "Spam"), ("other", "Other")
+    ]
+
     private func report(reason: String) async {
         guard !reporting, !reported, !message.mine else { return }
         reporting = true
@@ -434,7 +441,7 @@ private struct ContactBubble: View {
                 body: ["reason": reason])
             reported = true
         } catch {
-            errorText = error.localizedDescription
+            errorText = authMessage(error)
         }
     }
 }

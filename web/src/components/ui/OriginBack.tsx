@@ -2,11 +2,12 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import type { CopyKey } from "@/lib/i18n/messages";
 import { BackButton } from "./SheetPage";
 
 export interface BackTarget {
   href: string;
-  label: string;
+  label: CopyKey;
 }
 
 function BackLink({ href, label }: BackTarget) {

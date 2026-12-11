@@ -14,9 +14,9 @@ struct VehiclesView: View {
     @State private var vin = ""
     @State private var reading = false
     @State private var saving = false
-    @State private var loadError: String?
-    @State private var actionError: String?
-    @State private var notice: String?
+    @State private var loadError: RequestMessage?
+    @State private var actionError: RequestMessage?
+    @State private var notice: LocalizedStringKey?
 
     var body: some View {
         Form {
@@ -58,7 +58,7 @@ struct VehiclesView: View {
                                     Text(vinEnding(vin)).foregroundStyle(MapPalette.muted)
                                 }
                                 Button("Remove vehicle", role: .destructive) { removal = vehicle }
-                                    .accessibilityLabel("Remove vehicle \(vehicle.title)")
+                                    .accessibilityLabel("Remove vehicle \(Text(vehicle.title))")
                             }
                             .font(.subheadline)
                             .padding(.vertical, 6)
@@ -66,7 +66,7 @@ struct VehiclesView: View {
                         }
                         if let optIn {
                             VStack(alignment: .leading, spacing: 6) {
-                                Text("Your private EV profile has \(optIn.masked).")
+                                Text("Your private EV profile has \(Text(optIn.masked)).")
                                     .foregroundStyle(MapPalette.muted)
                                 Button("Let drivers contact me about this EV") { offer = optIn }
                             }
@@ -89,7 +89,7 @@ struct VehiclesView: View {
                 Button("Cancel", role: .cancel) {}
                 Button("Allow contact") { Task { await add([identifier.kind.rawValue: identifier.value]) } }
             } message: { identifier in
-                Text("\(identifier.masked) will be registered for driver contact. Other drivers who know it will be able to message you about charging. Your make and model stay private. Confirm only if you own this vehicle. You can remove it anytime under Vehicles registered for driver contact.")
+                Text("\(Text(identifier.masked)) will be registered for driver contact. Other drivers who know it will be able to message you about charging. Your make and model stay private. Confirm only if you own this vehicle. You can remove it anytime under Vehicles registered for driver contact.")
             }
             Section {
                 Group {
@@ -141,7 +141,7 @@ struct VehiclesView: View {
             let response: ContactVehicleList = try await session.authorized("GET", "/vehicles")
             vehicles = response.vehicles
         } catch {
-            if !Task.isCancelled { loadError = error.localizedDescription }
+            if !Task.isCancelled { loadError = authMessage(error) }
         }
     }
 
@@ -185,7 +185,7 @@ struct VehiclesView: View {
             notice = "Vehicle added."
             added = true
         } catch {
-            actionError = error.localizedDescription
+            actionError = authMessage(error)
         }
         saving = false
         if vehicles == nil, added { await load() }
@@ -203,7 +203,7 @@ struct VehiclesView: View {
             vehicles?.removeAll { $0.id == vehicle.id }
             notice = "Vehicle removed."
         } catch {
-            actionError = error.localizedDescription
+            actionError = authMessage(error)
         }
     }
 }
@@ -212,9 +212,9 @@ private enum ContactRecipient {
     case vin(String)
     case plate(String, token: String, expires: Date)
 
-    var description: String {
+    var description: LocalizedStringKey {
         switch self {
-        case .vin(let vin): "VIN ending in \(vin.suffix(4))"
+        case .vin(let vin): vinEnding(vin)
         case .plate(let plate, _, _): "Plate \(plate)"
         }
     }
@@ -228,13 +228,20 @@ struct DriverContactView: View {
     @State private var method = VehicleIdentifier.plate
     @State private var identifier = ""
     @State private var recipient: ContactRecipient?
-    @State private var draft = Self.suggestedMessage
+    @State private var draft: String?
     @State private var working = false
     @State private var accepted = false
-    @State private var notice: String?
-    @State private var failure: String?
+    @State private var notice: LocalizedStringKey?
+    @State private var failure: RequestMessage?
     @State private var action: Task<Void, Never>?
-    private static let suggestedMessage = "Hello! How much longer will you be charging?"
+    @Environment(\.locale) private var locale
+
+    private var messageDraft: Binding<String> {
+        Binding(
+            get: { draft ?? appString("Hello! How much longer will you be charging?", locale: locale) },
+            set: { draft = $0 }
+        )
+    }
 
     var body: some View {
         ScrollView {
@@ -301,7 +308,7 @@ struct DriverContactView: View {
             panelTitle("Write a charging message", icon: "bubble.left")
             Text(recipient.description).font(.subheadline.weight(.semibold)).privacySensitive()
             VStack(alignment: .leading, spacing: 8) {
-                ContactMessageField(label: "Message", value: $draft)
+                ContactMessageField(label: "Message", value: messageDraft)
             }
             .padding(12)
             .background(MapPalette.paper, in: RoundedRectangle(cornerRadius: 12))
@@ -309,7 +316,7 @@ struct DriverContactView: View {
                 action = Task { await send(recipient) }
             }
             .buttonStyle(AccountPrimaryButtonStyle())
-            .disabled(!ContactMessageField.valid(draft))
+            .disabled(!ContactMessageField.valid(messageDraft.wrappedValue))
             Button("Choose another vehicle") { reset() }
                 .frame(minHeight: 44)
         }
@@ -333,13 +340,13 @@ struct DriverContactView: View {
         }
     }
 
-    private func panelTitle(_ title: String, icon: String) -> some View {
+    private func panelTitle(_ title: LocalizedStringKey, icon: String) -> some View {
         Label(title, systemImage: icon)
             .font(.title2.bold())
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func identifierChoice(_ choice: VehicleIdentifier, title: String, icon: String) -> some View {
+    private func identifierChoice(_ choice: VehicleIdentifier, title: LocalizedStringKey, icon: String) -> some View {
         let selected = choice == method
         return Button {
             method = choice
@@ -366,7 +373,7 @@ struct DriverContactView: View {
         recipient = nil
         accepted = false
         identifier = ""
-        draft = Self.suggestedMessage
+        draft = nil
         clearFeedback()
     }
 
@@ -389,17 +396,17 @@ struct DriverContactView: View {
             } else if let token = match.contactToken, !token.isEmpty {
                 recipient = .plate(value, token: token, expires: expiry)
             } else {
-                failure = "Plate lookup is temporarily unavailable. Try again or use the VIN."
+                failure = .localized("Plate lookup is temporarily unavailable. Try again or use the VIN.")
             }
         } catch {
-            failure = error.localizedDescription
+            failure = authMessage(error)
         }
     }
 
     private func send(_ target: ContactRecipient) async {
-        guard !working, ContactMessageField.valid(draft) else { return }
+        guard !working, ContactMessageField.valid(messageDraft.wrappedValue) else { return }
         clearFeedback()
-        var payload = ["message": draft.trimmingCharacters(in: .whitespacesAndNewlines)]
+        var payload = ["message": messageDraft.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)]
         switch target {
         case .vin(let vin):
             payload["vin"] = vin
@@ -419,7 +426,7 @@ struct DriverContactView: View {
             reset()
             accepted = true
         } catch {
-            failure = error.localizedDescription
+            failure = authMessage(error)
         }
     }
 }

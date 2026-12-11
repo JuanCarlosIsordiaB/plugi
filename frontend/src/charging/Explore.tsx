@@ -1,3 +1,4 @@
+import { errorMessage, type Translate, useLanguage } from '../i18n/language';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
@@ -49,11 +50,11 @@ function markerColor(counts: Station['counts']): string {
   return P.muted;
 }
 
-function availLabel(counts: Station['counts']): string {
-  if (counts.available > 0) return `${counts.available} available`;
-  if (counts.occupied > 0) return 'Occupied';
-  if (counts.out_of_service > 0) return 'Out of service';
-  return 'No reports';
+function availLabel(t: Translate, counts: Station['counts']): string {
+  if (counts.available > 0) return t(counts.available === 1 ? '1 available' : '{count} available', { count: counts.available });
+  if (counts.occupied > 0) return t('Occupied');
+  if (counts.out_of_service > 0) return t('Out of service');
+  return t('No reports');
 }
 
 function availColors(counts: Station['counts']): { text: string; bg: string } {
@@ -64,13 +65,14 @@ function availColors(counts: Station['counts']): { text: string; bg: string } {
 }
 
 export default function Explore() {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const isSignedIn = useSignedIn();
   useFavoriteIds();
 
   const [stations, setStations] = useState<Station[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [search, setSearch] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -78,7 +80,7 @@ export default function Explore() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [region, setRegion] = useState<Region>(INITIAL_REGION);
   const mapRef = useRef<MapView>(null);
-  const searchRef = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const searchRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const [drawerH] = useState(() => new Animated.Value(SNAP_COLLAPSED));
   const drawerHValue = useRef(SNAP_COLLAPSED);
@@ -128,7 +130,7 @@ export default function Explore() {
       );
       setStations(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load stations');
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -153,7 +155,7 @@ export default function Explore() {
 
   const hasFilters = availableOnly || favoritesOnly || search.trim().length > 0;
 
-  const topOffset = insets.top + 10;
+  const topOffset = 10;
 
   return (
     <View style={styles.root}>
@@ -184,12 +186,12 @@ export default function Explore() {
       <View style={[styles.searchWrap, { top: topOffset, right: 14 }]}>
         <TouchableOpacity
           style={[styles.searchBar, filterOpen && styles.searchBarOpen]}
-          onPress={() => { setFilterOpen(o => !o); (searchRef.current as any)?.focus(); }}
+          onPress={() => { setFilterOpen(o => !o); searchRef.current?.focus(); }}
           activeOpacity={0.85}
         >
           <Ionicons name="search" size={16} color={filterOpen ? P.ink : P.muted} />
           <Text style={[styles.searchLabel, { color: filterOpen ? P.ink : P.muted }]}>
-            {search.trim() || 'Search'}
+            {search.trim() || t("Search")}
           </Text>
           {hasFilters && <View style={styles.filterDot} />}
         </TouchableOpacity>
@@ -199,7 +201,7 @@ export default function Explore() {
             <TextInput
               ref={searchRef}
               style={styles.filterInput}
-              placeholder="Station name or address"
+              placeholder={t("Station name or address")}
               placeholderTextColor={P.muted}
               value={search}
               onChangeText={setSearch}
@@ -208,13 +210,13 @@ export default function Explore() {
               autoFocus
             />
             <FilterRow
-              label="Available chargers"
+              label={t("Available chargers")}
               icon="checkmark-circle"
               active={availableOnly}
               onToggle={() => { setAvailableOnly(v => !v); if (drawerHValue.current === SNAP_COLLAPSED) snapTo(SNAP_MID); }}
             />
             <FilterRow
-              label="Saved stations"
+              label={t("Saved stations")}
               icon="heart"
               active={favoritesOnly}
               onToggle={() => { setFavoritesOnly(v => !v); if (drawerHValue.current === SNAP_COLLAPSED) snapTo(SNAP_MID); }}
@@ -241,7 +243,7 @@ export default function Explore() {
           <View style={styles.gripRow}>
             <View style={styles.gripLeft}>
               <Text style={styles.gripTitle}>
-                {error && !stations.length ? 'Could not load stations' : 'Stations in view'}
+                {error && !stations.length ? t("Could not load stations") : t("Stations in view")}
               </Text>
               {filtered.length > 0 && (
                 <View style={styles.countBadge}>
@@ -250,8 +252,8 @@ export default function Explore() {
               )}
             </View>
             <View style={styles.gripActions}>
-              <GripButton icon="refresh" onPress={() => loadStations()} />
-              <GripButton icon="chevron-down" onPress={() => {
+              <GripButton label={t("Refresh stations")} icon="refresh" onPress={() => loadStations()} />
+              <GripButton label={t("Collapse station list")} icon="chevron-down" onPress={() => {
                 const idx = SNAPS.indexOf(Math.round(drawerHValue.current));
                 if (idx > 0) snapTo(SNAPS[idx - 1]);
                 else snapTo(SNAP_COLLAPSED);
@@ -259,7 +261,7 @@ export default function Explore() {
               {drawerSnap === SNAP_COLLAPSED && (
                 <TouchableOpacity style={styles.showListBtn} onPress={() => snapTo(SNAP_MID)}>
                   <Ionicons name="chevron-up" size={12} color={P.ink} />
-                  <Text style={styles.showListText}>Show list</Text>
+                  <Text style={styles.showListText}>{t("Show list")}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -275,7 +277,7 @@ export default function Explore() {
           {loading ? (
             <ActivityIndicator color={P.green} style={{ marginTop: 24 }} />
           ) : error && !stations.length ? (
-            <ErrorRow message={error} onRetry={() => loadStations()} />
+            <ErrorRow message={errorMessage(t, error)} onRetry={() => loadStations()} />
           ) : filtered.length === 0 ? (
             <EmptyRow hasFilters={hasFilters} onClear={() => { setSearch(''); setAvailableOnly(false); setFavoritesOnly(false); }} />
           ) : (
@@ -302,6 +304,7 @@ export default function Explore() {
 }
 
 function StationRow({ station: s, selected, onPress }: { station: Station; selected: boolean; onPress: () => void }) {
+  const { t } = useLanguage();
   const favIds = useFavoriteIds();
   const fav = favIds.has(s.id);
   const colors = availColors(s.counts);
@@ -318,7 +321,7 @@ function StationRow({ station: s, selected, onPress }: { station: Station; selec
       </View>
       <View style={styles.rowRight}>
         <View style={[styles.chip, { backgroundColor: colors.bg }]}>
-          <Text style={[styles.chipText, { color: colors.text }]}>{availLabel(s.counts)}</Text>
+          <Text style={[styles.chipText, { color: colors.text }]}>{availLabel(t, s.counts)}</Text>
         </View>
         {fav && <Ionicons name="heart" size={18} color="rgb(220,38,38)" style={{ marginTop: 4 }} />}
       </View>
@@ -339,38 +342,40 @@ function FilterRow({ label, icon, active, onToggle, activeColor }: { label: stri
   );
 }
 
-function GripButton({ icon, onPress }: { icon: string; onPress: () => void }) {
+function GripButton({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) {
   return (
-    <TouchableOpacity style={styles.gripBtn} onPress={onPress}>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} style={styles.gripBtn} onPress={onPress}>
       <Ionicons name={icon as any} size={13} color={P.green} />
     </TouchableOpacity>
   );
 }
 
 function ErrorRow({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const { t } = useLanguage();
   return (
     <View style={[styles.msgBox, { backgroundColor: P.failure }]}>
       <Text style={{ color: P.failureText, fontSize: 14 }}>{message}</Text>
       <TouchableOpacity onPress={onRetry} style={{ marginTop: 8 }}>
-        <Text style={{ color: P.failureText, fontWeight: '600' }}>Retry</Text>
+        <Text style={{ color: P.failureText, fontWeight: '600' }}>{t("Retry")}</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 function EmptyRow({ hasFilters, onClear }: { hasFilters: boolean; onClear: () => void }) {
+  const { t } = useLanguage();
   return (
     <View style={styles.msgBox}>
       <Image source={stationSearch} style={styles.emptyIllustration} resizeMode="contain" />
       <Text style={{ fontWeight: '700', fontSize: 15, color: P.ink, marginBottom: 4 }}>
-        {hasFilters ? 'No matching stations' : 'No stations in this area'}
+        {hasFilters ? t("No matching stations") : t("No stations in this area")}
       </Text>
       <Text style={{ fontSize: 14, color: P.muted }}>
-        {hasFilters ? 'Try different filters or clear them.' : 'Move the map to explore another area.'}
+        {hasFilters ? t("Try different filters or clear them.") : t("Move the map to explore another area.")}
       </Text>
       {hasFilters && (
         <TouchableOpacity onPress={onClear} style={{ marginTop: 10 }}>
-          <Text style={{ color: P.green, fontWeight: '600' }}>Clear filters</Text>
+          <Text style={{ color: P.green, fontWeight: '600' }}>{t("Clear filters")}</Text>
         </TouchableOpacity>
       )}
     </View>

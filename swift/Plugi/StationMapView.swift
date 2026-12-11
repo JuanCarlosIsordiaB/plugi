@@ -20,6 +20,7 @@ struct StationMapView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.locale) private var locale
     @Environment(\.openURL) private var openURL
     @StateObject private var location = MapLocation()
     @FocusState private var searchFocused: Bool
@@ -34,7 +35,7 @@ struct StationMapView: View {
     @State private var region = Self.initialRegion
     @State private var request = MapRequest(viewport: Self.initialViewport)
     @State private var stations: [Station]?
-    @State private var error: String?
+    @State private var error: LocalizedStringKey?
     @State private var receivedAt = ContinuousClock.now
     @State private var refreshDelay: TimeInterval?
     @State private var selectedID: UUID?
@@ -57,7 +58,7 @@ struct StationMapView: View {
             .map { $0.0 }
     }
 
-    private var drawerTitle: String {
+    private var drawerTitle: LocalizedStringKey {
         if error != nil, stations == nil { return "Could not load stations" }
         return groupedIDs == nil ? "Stations in view" : "Selected stations"
     }
@@ -151,8 +152,8 @@ struct StationMapView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(group.title)
-                    .accessibilityValue(estimate.map {
-                        "Next occupied estimate ends at \($0.deadline.formatted(date: .abbreviated, time: .shortened))"
+                    .accessibilityValue(estimate.map { estimate -> LocalizedStringKey in
+                        "Next occupied estimate ends at \(estimate.deadline.formatted(.dateTime.year().month(.abbreviated).day().hour().minute().locale(locale)))"
                     } ?? "")
                     .accessibilityHint(group.pins.count > 1 && !request.includeChargers
                         ? "Zooms in on these chargers" : "Shows stations in the list")
@@ -342,7 +343,7 @@ struct StationMapView: View {
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(0.75)
             if let stationCount {
-                Text(stationCount.formatted())
+                Text(stationCount.formatted(.number.locale(locale)))
                     .font(.caption.weight(.bold).monospacedDigit())
                     .fixedSize()
                     .padding(.horizontal, 8)
@@ -353,7 +354,9 @@ struct StationMapView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isHeader)
         .accessibilityLabel(drawerTitle)
-        .accessibilityValue(stationCount.map { "\($0) stations, \(drawerDetent.title)" } ?? drawerDetent.title)
+        .accessibilityValue(stationCount.map { count -> LocalizedStringKey in
+            count == 1 ? "1 station, \(Text(drawerDetent.title))" : "\(count) stations, \(Text(drawerDetent.title))"
+        } ?? drawerDetent.title)
     }
 
     @ViewBuilder
@@ -384,7 +387,7 @@ struct StationMapView: View {
         }
     }
 
-    private func drawerButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+    private func drawerButton(_ title: LocalizedStringKey, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 13, weight: .semibold))
@@ -505,7 +508,6 @@ struct StationMapView: View {
             (MapPalette.occupiedText, MapPalette.occupied)
         case .unreported: (MapPalette.muted, MapPalette.wash)
         }
-        let prefix = request.includeChargers ? "Next in " : status == .available ? "1 more in " : "1 available in "
         let shape = RoundedRectangle(cornerRadius: 11)
 
         return HStack(spacing: 6) {
@@ -532,7 +534,8 @@ struct StationMapView: View {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
                         let seconds = estimate.secondsRemaining(since: receivedAt)
                         if seconds > 0 {
-                            Text(prefix + String(format: "%02d:%02d", seconds / 60, seconds % 60))
+                            let time = String(format: "%02d:%02d", seconds / 60, seconds % 60)
+                            Text(request.includeChargers ? "Next in \(time)" : status == .available ? "1 more in \(time)" : "1 available in \(time)")
                                 .font(.caption2.weight(.semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(selected ? MapPalette.lime : MapPalette.occupiedText)
@@ -618,7 +621,7 @@ private struct MapRequest: Equatable {
 private enum MapDrawerDetent: Int, CaseIterable {
     case collapsed, mid, expanded
 
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .collapsed: "Collapsed"
         case .mid: "Half open"
@@ -664,7 +667,7 @@ private struct StationResultRow: View {
                     .foregroundStyle(MapPalette.muted)
                     .lineLimit(1)
                 let count = station.counts.total
-                Text("\(count) \(count == 1 ? "charger" : "chargers")")
+                Text(count == 1 ? "1 charger" : "\(count) chargers")
                     .font(.caption)
                     .foregroundStyle(MapPalette.muted)
             }
@@ -706,17 +709,19 @@ private struct StationResultRow: View {
             .background(colors.fill, in: Capsule())
     }
 
+    @Environment(\.locale) private var locale
+
     private func distanceText(_ distance: CLLocationDistance) -> some View {
         Text(Measurement(value: distance / 1_000, unit: UnitLength.kilometers)
             .formatted(.measurement(width: .abbreviated,
-                                    numberFormatStyle: .number.precision(.fractionLength(0...1)))))
+                                    numberFormatStyle: .number.precision(.fractionLength(0...1))).locale(locale)))
             .font(.caption)
             .foregroundStyle(MapPalette.muted)
     }
 }
 
 struct MapStatusChip: View {
-    let title: String
+    let title: LocalizedStringKey
     let status: ChargerStatus
 
     var body: some View {
@@ -745,7 +750,7 @@ enum MapPalette {
     static let failureText = Color(red: 116 / 255, green: 52 / 255, blue: 33 / 255)
 }
 
-func mapError(_ message: String, retry: (() -> Void)? = nil) -> some View {
+func mapError(_ message: LocalizedStringKey, retry: (() -> Void)? = nil) -> some View {
     VStack(alignment: .leading, spacing: 4) {
         Text(message)
         if let retry {
@@ -765,8 +770,8 @@ func mapError(_ message: String, retry: (() -> Void)? = nil) -> some View {
 private struct MapPin: Identifiable {
     let id: UUID
     let stationID: UUID
-    let label: String
-    let caption: String
+    let label: LocalizedStringKey
+    let caption: LocalizedStringKey
     let coordinate: CLLocationCoordinate2D
     let counts: ChargerCounts
     let estimate: MapEstimate?
@@ -776,9 +781,9 @@ private struct MapPinGroup: Identifiable {
     var pins: [MapPin]
     var id: UUID { pins[0].id }
     var coordinate: CLLocationCoordinate2D { pins[0].coordinate }
-    var title: String { pins.count == 1 ? pins[0].label : "\(caption), \(availabilityLabel)" }
-    var caption: String { pins.count == 1 ? pins[0].caption : "\(count) \(count == 1 ? "charger" : "chargers")" }
-    var availabilityLabel: String { counts.availabilityLabel }
+    var title: LocalizedStringKey { pins.count == 1 ? pins[0].label : "\(Text(caption)), \(Text(availabilityLabel))" }
+    var caption: LocalizedStringKey { pins.count == 1 ? pins[0].caption : (count == 1 ? "1 charger" : "\(count) chargers") }
+    var availabilityLabel: LocalizedStringKey { counts.availabilityLabel }
     var estimate: MapEstimate? { pins.compactMap(\.estimate).min { $0.remainingAtReceipt < $1.remainingAtReceipt } }
 
     private var count: Int { counts.total }
@@ -810,7 +815,7 @@ private extension Station {
     var location: CLLocation { CLLocation(latitude: latitude, longitude: longitude) }
 
     func pins(showChargers: Bool) -> [MapPin] {
-        let fallback = MapPin(id: id, stationID: id, label: "\(name), \(counts.availabilityLabel)",
+        let fallback = MapPin(id: id, stationID: id, label: "\(name), \(Text(counts.availabilityLabel))",
                               caption: counts.availabilityLabel, coordinate: location.coordinate,
                               counts: counts, estimate: MapEstimate(nextStatusChangeAt, asOf: statusAsOf))
         guard showChargers, let chargers else { return [fallback] }
@@ -821,8 +826,8 @@ private extension Station {
                 unmapped.append(charger)
                 continue
             }
-            mapped.append(MapPin(id: charger.id, stationID: id, label: "\(name), \(charger.label), \(charger.status.title)",
-                                 caption: "\(index + 1) · \(charger.status.title)", coordinate: coordinate,
+            mapped.append(MapPin(id: charger.id, stationID: id, label: "\(name), \(charger.label), \(Text(charger.status.title))",
+                                 caption: "\(index + 1) · \(Text(charger.status.title))", coordinate: coordinate,
                                  counts: ChargerCounts(chargers: [charger]),
                                  estimate: MapEstimate(charger.occupiedUntil, asOf: statusAsOf)))
         }
@@ -831,8 +836,8 @@ private extension Station {
             let count = unmapped.count
             let remaining = ChargerCounts(chargers: unmapped)
             let deadline = unmapped.compactMap(\.occupiedUntil).min()
-            let caption = "\(count) \(count == 1 ? "charger" : "chargers") · \(remaining.availabilityLabel)"
-            mapped.append(MapPin(id: id, stationID: id, label: "\(name), \(caption)",
+            let caption: LocalizedStringKey = count == 1 ? "1 charger · \(Text(remaining.availabilityLabel))" : "\(count) chargers · \(Text(remaining.availabilityLabel))"
+            mapped.append(MapPin(id: id, stationID: id, label: "\(name), \(Text(caption))",
                                  caption: caption, coordinate: location.coordinate, counts: remaining,
                                  estimate: MapEstimate(deadline, asOf: statusAsOf)))
         }
@@ -856,7 +861,7 @@ private struct MapEstimate {
         return Int(max(0, (remainingAtReceipt - seconds).rounded(.up)))
     }
 
-    func cardLabel(secondsRemaining: Int) -> String {
+    func cardLabel(secondsRemaining: Int) -> LocalizedStringKey {
         if secondsRemaining == 0 { return "Estimate ended" }
         if secondsRemaining < 60 { return "Next estimate: \(secondsRemaining) sec remaining" }
         return "Next estimate: About \((secondsRemaining + 59) / 60) min remaining"
@@ -896,9 +901,9 @@ extension ChargerCounts {
         return .unreported
     }
 
-    var availabilityLabel: String {
+    var availabilityLabel: LocalizedStringKey {
         switch markerStatus {
-        case .available: return "\(available) available"
+        case .available: return available == 1 ? "1 available" : "\(available) available"
         case .occupied: return "Occupied"
         case .outOfService: return "Out of service"
         case .unreported:
@@ -945,7 +950,7 @@ private extension StationViewport {
 private final class MapLocation: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var position: CLLocation?
     @Published private(set) var locating = false
-    @Published private(set) var message: String?
+    @Published private(set) var message: LocalizedStringKey?
     @Published private(set) var settingsAvailable = false
 
     private lazy var manager: CLLocationManager = {
@@ -1023,7 +1028,7 @@ private final class MapLocation: NSObject, ObservableObject, CLLocationManagerDe
         }
     }
 
-    private func finish(_ message: String? = nil) {
+    private func finish(_ message: LocalizedStringKey? = nil) {
         timeout?.cancel()
         timeout = nil
         locating = false

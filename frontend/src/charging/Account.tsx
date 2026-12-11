@@ -1,46 +1,56 @@
+import { errorMessage, useLanguage } from '../i18n/language';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { signOut, useSignedIn } from './api';
 import Auth from './Auth';
+import SettingsButton from '../i18n/SettingsButton';
 import { P } from '../theme';
 
 export default function Account() {
-  const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const isSignedIn = useSignedIn();
   const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState<unknown>(null);
 
-  if (!isSignedIn) return <Auth onDone={() => router.back()} />;
+  function returnToPreviousScreen() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={styles.root}>
       <View style={styles.navBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" onPress={returnToPreviousScreen} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={16} color={P.green} />
-          <Text style={styles.backText}>Back</Text>
+          <Text style={styles.backText}>{t("Back")}</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.divider} />
 
-      <View style={styles.body}>
+      {isSignedIn ? <View style={styles.body}>
         <View style={styles.brandMark}>
           <Ionicons name="person" size={28} color={P.surface} />
         </View>
-        <Text style={styles.title}>Your account</Text>
+        <Text style={styles.title}>{t("Your account")}</Text>
 
+        <SettingsButton />
         <TouchableOpacity
           style={styles.signOutBtn}
           onPress={async () => {
             setSigningOut(true);
-            try { await signOut(); } finally { setSigningOut(false); }
+            setError(null);
+            try { await signOut(); }
+            catch (cause) { setError(cause); }
+            finally { setSigningOut(false); }
           }}
           disabled={signingOut}
         >
-          <Text style={styles.signOutText}>{signingOut ? 'Signing out…' : 'Sign out'}</Text>
+          <Text style={styles.signOutText}>{signingOut ? t("Signing out…") : t("Sign out")}</Text>
         </TouchableOpacity>
-      </View>
+        {error != null && <Text accessibilityRole="alert" style={styles.error}>{errorMessage(t, error)}</Text>}
+      </View> : <Auth onDone={returnToPreviousScreen} />}
     </View>
   );
 }
@@ -51,15 +61,16 @@ const styles = StyleSheet.create({
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44 },
   backText: { fontSize: 14, fontWeight: '600', color: P.green },
   divider: { height: 0.5, backgroundColor: P.line },
-  body: { flex: 1, alignItems: 'center', paddingTop: 48, paddingHorizontal: 28 },
+  body: { flex: 1, alignItems: 'center', gap: 12, paddingTop: 48, paddingHorizontal: 28 },
   brandMark: {
     width: 68, height: 68, borderRadius: 34, backgroundColor: P.green,
-    alignItems: 'center', justifyContent: 'center', marginBottom: 18,
+    alignItems: 'center', justifyContent: 'center',
   },
-  title: { fontSize: 22, fontWeight: '800', color: P.ink, marginBottom: 32 },
+  title: { fontSize: 22, fontWeight: '800', color: P.ink, marginBottom: 8 },
   signOutBtn: {
     borderRadius: 999, borderWidth: 1, borderColor: P.line,
     paddingVertical: 14, paddingHorizontal: 32, alignItems: 'center',
   },
+  error: { color: P.failureText, marginTop: 16 },
   signOutText: { fontSize: 16, fontWeight: '600', color: P.muted },
 });

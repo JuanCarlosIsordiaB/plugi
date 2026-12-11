@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { Circle, CircleCheck, Heart, ListFilter, LocateFixed, Search } from "lucide-react";
 import { useId, useRef } from "react";
 import { cx } from "@/lib/cx";
@@ -22,6 +23,7 @@ interface SearchControlsProps {
 
 /** Search pill and filter panel from StationMapView.searchControls. */
 export function SearchControls(props: SearchControlsProps) {
+  const { t, feedback } = useLanguage();
   const { open, onOpenChange, search, onSearch, onSubmit, availableOnly, onAvailableOnly, favoritesOnly, onFavoritesOnly, locating, locationMessage, onLocate } = props;
   const panelId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -37,8 +39,8 @@ export function SearchControls(props: SearchControlsProps) {
         aria-controls={panelId}
       >
         <Search size={16} strokeWidth={2.8} aria-hidden />
-        <span>{activeFilters ? "Search & filters" : "Search stations"}</span>
-        {activeFilters && <ListFilter size={17} strokeWidth={2.4} className={styles.searchActive} aria-label="Filters active" />}
+        <span>{activeFilters ? t("Search & filters") : t("Search stations")}</span>
+        {activeFilters && <ListFilter size={17} strokeWidth={2.4} className={styles.searchActive} aria-label={t("Filters active")} />}
       </button>
 
       {open && (
@@ -51,7 +53,7 @@ export function SearchControls(props: SearchControlsProps) {
               onSubmit();
             }}
           >
-            <label className="visually-hidden" htmlFor={panelId + "-input"}>Station name or address</label>
+            <label className="visually-hidden" htmlFor={panelId + "-input"}>{t("Station name or address")}</label>
             <input
               ref={input}
               id={panelId + "-input"}
@@ -60,7 +62,7 @@ export function SearchControls(props: SearchControlsProps) {
               enterKeyHint="search"
               autoCapitalize="none"
               autoCorrect="off"
-              placeholder="Station name or address"
+              placeholder={t("Station name or address")}
               value={search}
               onChange={(event) => onSearch(event.target.value)}
               onKeyDown={(event) => {
@@ -68,11 +70,11 @@ export function SearchControls(props: SearchControlsProps) {
               }}
               aria-describedby={panelId + "-hint"}
             />
-            <span id={panelId + "-hint"} className="visually-hidden">Searches the visible area</span>
+            <span id={panelId + "-hint"} className="visually-hidden">{t("Searches the visible area")}</span>
           </form>
           <button type="button" className={styles.filterOption} onClick={onAvailableOnly} aria-pressed={availableOnly}>
             {availableOnly ? <CircleCheck size={20} strokeWidth={2.2} fill="var(--green)" color="var(--paper)" aria-hidden /> : <Circle size={20} strokeWidth={2} aria-hidden />}
-            <span>Available chargers</span>
+            <span>{t("Available chargers")}</span>
           </button>
           <button
             type="button"
@@ -81,13 +83,13 @@ export function SearchControls(props: SearchControlsProps) {
             aria-pressed={favoritesOnly}
           >
             <Heart size={20} strokeWidth={2} fill={favoritesOnly ? "currentColor" : "none"} aria-hidden />
-            <span>Saved stations</span>
+            <span>{t("Saved stations")}</span>
           </button>
           <button type="button" className={styles.filterOption} onClick={onLocate} disabled={locating}>
             <LocateFixed size={20} strokeWidth={2} aria-hidden />
-            <span>{locating ? "Locating…" : "Use my location"}</span>
+            <span>{locating ? t("Locating…") : t("Use my location")}</span>
           </button>
-          {locationMessage && <p className={styles.filterMessage} role="status">{locationMessage}</p>}
+          {locationMessage && <p className={styles.filterMessage} role="status">{feedback(locationMessage)}</p>}
         </div>
       )}
     </div>

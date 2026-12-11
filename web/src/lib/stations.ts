@@ -1,5 +1,7 @@
 // Station models and status rules ported from swift/Plugi/StationAPI.swift and StationMapView.swift.
 
+import { copy, feedbackCopy, localeFor, type CopyKey, type Language } from "./i18n/messages";
+
 export type ChargerStatus = "available" | "occupied" | "out_of_service" | "unreported";
 
 export interface ChargerCounts {
@@ -59,7 +61,7 @@ export function stationsQuery(viewport: Viewport, includeChargers: boolean): str
   return "stations?" + params.toString();
 }
 
-export const STATUS_TITLES: Record<ChargerStatus, string> = {
+export const STATUS_TITLES: Record<ChargerStatus, CopyKey> = {
   available: "Available",
   occupied: "Occupied",
   out_of_service: "Out of service",
@@ -93,17 +95,18 @@ const CONNECTOR_LABELS: Record<string, string> = {
 };
 
 /** Display name for a connector type ID, falling back to the ID. */
-export function connectorLabel(type: string): string {
-  return CONNECTOR_LABELS[type] ?? type;
+export function connectorLabel(type: string, language: Language, fallback = type): string {
+  const label = CONNECTOR_LABELS[type];
+  return label ? feedbackCopy(language, label) : fallback;
 }
 
-export function connectorsText(charger: Charger): string {
-  if (charger.connectorTypes.length === 0) return "Connector types unavailable";
-  return charger.connectorTypes.map((type) => CONNECTOR_LABELS[type] ?? type).join(", ");
+export function connectorsText(charger: Charger, language: Language): string {
+  if (charger.connectorTypes.length === 0) return copy(language, "Connector types unavailable");
+  return charger.connectorTypes.map((type) => connectorLabel(type, language)).join(", ");
 }
 
-export function connectorShortLabels(charger: Charger): string[] {
-  return charger.connectorTypes.map((type) => SHORT_LABELS[type] ?? CONNECTOR_LABELS[type] ?? type);
+export function connectorShortLabels(charger: Charger, language: Language): string[] {
+  return charger.connectorTypes.map((type) => feedbackCopy(language, SHORT_LABELS[type] ?? connectorLabel(type, language)));
 }
 
 export function totalChargers(counts: ChargerCounts): number {
@@ -134,14 +137,14 @@ export function markerStatus(counts: ChargerCounts): ChargerStatus {
   return "unreported";
 }
 
-export function availabilityLabel(counts: ChargerCounts): string {
+export function availabilityLabel(counts: ChargerCounts, language: Language): string {
   switch (markerStatus(counts)) {
-    case "available": return `${counts.available} available`;
-    case "occupied": return "Occupied";
-    case "out_of_service": return "Out of service";
+    case "available": return copy(language, counts.available === 1 ? "1 available" : "{0} available", counts.available);
+    case "occupied": return copy(language, "Occupied");
+    case "out_of_service": return copy(language, "Out of service");
     case "unreported":
-      if (counts.occupied > 0 || counts.out_of_service > 0) return "0 available";
-      return counts.unreported > 0 ? "No reports" : "No chargers";
+      if (counts.occupied > 0 || counts.out_of_service > 0) return copy(language, "{0} available", 0);
+      return copy(language, counts.unreported > 0 ? "No reports" : "No chargers");
   }
 }
 
@@ -212,12 +215,12 @@ export interface MapPin {
   estimate?: Estimate;
 }
 
-export function stationPins(station: Station, showChargers: boolean): MapPin[] {
+export function stationPins(station: Station, showChargers: boolean, language: Language): MapPin[] {
   const fallback: MapPin = {
     id: station.id,
     stationId: station.id,
-    label: `${station.name}, ${availabilityLabel(station.counts)}`,
-    caption: availabilityLabel(station.counts),
+    label: `${station.name}, ${availabilityLabel(station.counts, language)}`,
+    caption: availabilityLabel(station.counts, language),
     coordinate: [station.longitude, station.latitude],
     counts: station.counts,
     estimate: makeEstimate(station.nextStatusChangeAt, station.statusAsOf),
@@ -231,7 +234,7 @@ export function stationPins(station: Station, showChargers: boolean): MapPin[] {
       unmapped.push(charger);
       return;
     }
-    const title = STATUS_TITLES[charger.status];
+    const title = copy(language, STATUS_TITLES[charger.status]);
     mapped.push({
       id: charger.id,
       stationId: station.id,
@@ -246,7 +249,7 @@ export function stationPins(station: Station, showChargers: boolean): MapPin[] {
   if (unmapped.length > 0) {
     const remaining = countChargers(unmapped);
     const deadlines = unmapped.map((charger) => charger.occupiedUntil).filter((value): value is string => !!value).sort();
-    const caption = `${unmapped.length} ${unmapped.length === 1 ? "charger" : "chargers"} · ${availabilityLabel(remaining)}`;
+    const caption = `${chargerCount(unmapped.length, language)} · ${availabilityLabel(remaining, language)}`;
     mapped.push({
       id: station.id,
       stationId: station.id,
@@ -281,10 +284,10 @@ export function wrapLongitude(longitude: number): number {
   return longitude;
 }
 
-function finishGroup(pins: MapPin[]): PinGroup {
+function finishGroup(pins: MapPin[], language: Language): PinGroup {
   const counts = combineCounts(pins.map((pin) => pin.counts));
   const total = totalChargers(counts);
-  const caption = pins.length === 1 ? pins[0].caption : `${total} ${total === 1 ? "charger" : "chargers"}`;
+  const caption = pins.length === 1 ? pins[0].caption : chargerCount(total, language);
   const estimates = pins.map((pin) => pin.estimate).filter((value): value is Estimate => !!value);
   estimates.sort((a, b) => a.remainingAtReceipt - b.remainingAtReceipt);
   return {
@@ -293,13 +296,13 @@ function finishGroup(pins: MapPin[]): PinGroup {
     coordinate: pins[0].coordinate,
     counts,
     caption,
-    title: pins.length === 1 ? pins[0].label : `${caption}, ${availabilityLabel(counts)}`,
+    title: pins.length === 1 ? pins[0].label : `${caption}, ${availabilityLabel(counts, language)}`,
     estimate: estimates[0],
   };
 }
 
 /** Greedy grouping: a pin joins the first group within 74 (106 with chargers) × 54 screen points. */
-export function groupPins(pins: readonly MapPin[], width: number, region: MapRegion, showChargers: boolean): PinGroup[] {
+export function groupPins(pins: readonly MapPin[], width: number, region: MapRegion, showChargers: boolean, language: Language): PinGroup[] {
   if (width <= 0 || region.longitudeDelta <= 0) return [];
   const scale = width / region.longitudeDelta;
   const latitudeFactor = Math.max(0.15, Math.cos((region.centerLatitude * Math.PI) / 180));
@@ -316,7 +319,7 @@ export function groupPins(pins: readonly MapPin[], width: number, region: MapReg
     if (group) group.push(pin);
     else groups.push([pin]);
   }
-  return groups.map(finishGroup);
+  return groups.map((pins) => finishGroup(pins, language));
 }
 
 /** Matches the iOS rule: chargers appear once the visible longitude span reaches street level. */
@@ -333,8 +336,15 @@ export function distanceMeters(from: { latitude: number; longitude: number }, to
   return 2 * radius * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-const kilometers = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+export function chargerCount(count: number, language: Language): string {
+  return copy(language, count === 1 ? "{0} charger" : "{0} chargers", count);
+}
 
-export function formatDistance(meters: number): string {
-  return `${kilometers.format(meters / 1000)} km`;
+const kilometers = {
+  en: new Intl.NumberFormat(localeFor("en"), { maximumFractionDigits: 1 }),
+  es: new Intl.NumberFormat(localeFor("es"), { maximumFractionDigits: 1 }),
+};
+
+export function formatDistance(meters: number, language: Language): string {
+  return `${kilometers[language].format(meters / 1000)} km`;
 }
