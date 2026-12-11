@@ -30,14 +30,30 @@ function plate(data: Record<string, unknown>) {
     ),
   };
 }
-export function registration(input: unknown) {
+type RegisteredPlate =
+  | { plate: string; plateCountry: string; plateRegion: string }
+  | { plate: null; plateCountry: null; plateRegion: null };
+export type Registration = { vin: string | null } & RegisteredPlate;
+
+// Accepts a VIN, a plate (compact Mexican or region-qualified), or both.
+// Omitted identifiers are stored as NULL; the plate trio is all-or-nothing.
+export function registration(input: unknown): Registration {
   const data = bodyFields(input, ['vin', ...plateKeys]);
   const jurisdictionOmitted =
     data.plateCountry === undefined && data.plateRegion === undefined;
-  const identifier = jurisdictionOmitted
-    ? { plate: plateNumber(data.plate), plateCountry: 'MX', plateRegion: '' }
-    : plate(data);
-  return { vin: vin(data.vin), ...identifier };
+  if (data.plate === undefined && data.vin === undefined)
+    throw new BadRequestException('Provide a plate or VIN.');
+  const identifier: RegisteredPlate =
+    data.plate === undefined && jurisdictionOmitted
+      ? { plate: null, plateCountry: null, plateRegion: null }
+      : jurisdictionOmitted
+        ? {
+            plate: plateNumber(data.plate),
+            plateCountry: 'MX',
+            plateRegion: '',
+          }
+        : plate(data);
+  return { vin: data.vin === undefined ? null : vin(data.vin), ...identifier };
 }
 export function messageBody(value: unknown) {
   const text = stringField(value, 'message', 500);

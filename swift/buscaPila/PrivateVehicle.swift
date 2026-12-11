@@ -40,6 +40,8 @@ private let vehiclePrivacyNotice = "These details are stored privately in your a
 
 struct PrivateVehicleSection: View {
     @ObservedObject var session: AuthSession
+    /// Reports the loaded or removed profile so the contact section can offer its identifier.
+    let onLoad: (PrivateVehicle?) -> Void
     let onEdit: (PrivateVehicle?) -> Void
     @State private var profile: VehicleProfileReply?
     @State private var loadError: String?
@@ -89,6 +91,7 @@ struct PrivateVehicleSection: View {
                 let response: VehicleProfileReply = try await session.authorized("GET", "/account/vehicle")
                 try Task.checkCancellation()
                 profile = response
+                onLoad(response.vehicle)
             } catch where !Task.isCancelled {
                 loadError = authMessage(error)
             } catch { }
@@ -99,6 +102,7 @@ struct PrivateVehicleSection: View {
         removal.run {
             let _: APIEmpty = try await session.authorized("DELETE", "/account/vehicle")
             profile = VehicleProfileReply(vehicle: nil)
+            onLoad(nil)
         }
     }
 }

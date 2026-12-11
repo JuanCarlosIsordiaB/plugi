@@ -1,12 +1,13 @@
 // Shapes and rules for vehicles and driver messaging, ported from ContactModels.swift and PrivateVehicle.swift.
 // The server validates every field again; these checks only keep obviously invalid requests from being sent.
 
+/** A driver-contact registration. Plate fields are all null or all set; at least one of vin and plate is set. */
 export interface ContactVehicle {
   id: string;
-  vin: string;
-  plate: string;
-  plateCountry: string;
-  plateRegion: string;
+  vin: string | null;
+  plate: string | null;
+  plateCountry: string | null;
+  plateRegion: string | null;
 }
 
 export interface ContactLookup {
@@ -69,6 +70,45 @@ export function normalizeIdentifier(kind: IdentifierKind, input: string): string
   const value = raw.toUpperCase().replace(/[ -]/g, "");
   const pattern = kind === "plate" ? /^[A-Z0-9]{1,12}$/ : /^[A-HJ-NPR-Z0-9]{17}$/;
   return pattern.test(value) ? value : null;
+}
+
+export function vinEnding(vin: string): string {
+  return "VIN ending in " + vin.slice(-4);
+}
+
+/** Row title for a registration: its plate, or the VIN ending for VIN-only rows. */
+export function contactVehicleTitle(vehicle: ContactVehicle): string {
+  if (vehicle.plate) return vehicle.plate;
+  return vehicle.vin ? vinEnding(vehicle.vin) : "Vehicle";
+}
+
+export interface ContactIdentifier {
+  kind: IdentifierKind;
+  value: string;
+}
+
+/** Partially hides an identifier for confirmation copy: "Plate ABC•••" or "VIN ending in 1234". */
+export function maskedIdentifier({ kind, value }: ContactIdentifier): string {
+  // Show at most half of a short plate so the mask never reveals the whole value.
+  return kind === "plate" ? "Plate " + value.slice(0, Math.min(3, Math.ceil(value.length / 2))) + "•••" : vinEnding(value);
+}
+
+/**
+ * The private EV's identifier that can be offered for one-tap driver contact registration, or null when the
+ * profile has no identifier or a registration already uses the same normalized value.
+ */
+export function contactOptIn(vehicle: PrivateVehicle | null, registered: readonly ContactVehicle[]): ContactIdentifier | null {
+  const kind: IdentifierKind | null = vehicle?.plate ? "plate" : vehicle?.vin ? "vin" : null;
+  if (!kind || !vehicle) return null;
+  const value = normalizeIdentifier(kind, vehicle[kind] ?? "");
+  if (!value) return null;
+  // Private plates are Mexican, so only Mexican registrations can make a plate offer redundant.
+  const taken = registered.some((item) => {
+    if (kind === "plate" && item.plateCountry !== "MX") return false;
+    const existing = item[kind];
+    return existing !== null && normalizeIdentifier(kind, existing) === value;
+  });
+  return taken ? null : { kind, value };
 }
 
 /** String length is UTF-16 units, matching the server's length checks. */

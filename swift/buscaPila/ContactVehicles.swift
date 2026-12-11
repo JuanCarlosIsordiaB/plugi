@@ -5,6 +5,9 @@ struct VehiclesView: View {
     @State private var editingPrivateVehicle = false
     @State private var selectedPrivateVehicle: PrivateVehicle?
     @State private var privateProfileRevision = 0
+    @State private var privateProfileLoaded = false
+    @State private var privateVehicle: PrivateVehicle?
+    @State private var offer: ContactIdentifier?
     @State private var vehicles: [ContactVehicle]?
     @State private var removal: ContactVehicle?
     @State private var plate = ""
@@ -29,7 +32,10 @@ struct VehiclesView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
 
-            PrivateVehicleSection(session: session) { vehicle in
+            PrivateVehicleSection(session: session, onLoad: { vehicle in
+                privateVehicle = vehicle
+                privateProfileLoaded = true
+            }) { vehicle in
                 selectedPrivateVehicle = vehicle
                 editingPrivateVehicle = true
             }
@@ -44,13 +50,25 @@ struct VehiclesView: View {
                         }
                         ForEach(vehicles) { vehicle in
                             VStack(alignment: .leading, spacing: 6) {
-                                Label(vehicle.plate, systemImage: "car.side")
+                                Label(vehicle.title, systemImage: "car.side")
                                     .font(.headline)
                                     .foregroundStyle(MapPalette.green)
-                                Text([vehicle.plateRegion, vehicle.plateCountry].filter { !$0.isEmpty }.joined(separator: ", "))
-                                Text("VIN ending in \(vehicle.vin.suffix(4))").foregroundStyle(MapPalette.muted)
+                                if !vehicle.jurisdiction.isEmpty { Text(vehicle.jurisdiction) }
+                                if vehicle.plate != nil, let vin = vehicle.vin {
+                                    Text(vinEnding(vin)).foregroundStyle(MapPalette.muted)
+                                }
                                 Button("Remove vehicle", role: .destructive) { removal = vehicle }
-                                    .accessibilityLabel("Remove vehicle \(vehicle.plate)")
+                                    .accessibilityLabel("Remove vehicle \(vehicle.title)")
+                            }
+                            .font(.subheadline)
+                            .padding(.vertical, 6)
+                            .privacySensitive()
+                        }
+                        if let optIn {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Your private EV profile has \(optIn.masked).")
+                                    .foregroundStyle(MapPalette.muted)
+                                Button("Let drivers contact me about this EV") { offer = optIn }
                             }
                             .font(.subheadline)
                             .padding(.vertical, 6)
@@ -67,19 +85,25 @@ struct VehiclesView: View {
                 .buscaPilaRowStyle()
             }
             .disabled(saving || reading)
+            .alert("Let drivers contact you about this EV?", isPresented: Binding(get: { offer != nil }, set: { if !$0 { offer = nil } }), presenting: offer) { identifier in
+                Button("Cancel", role: .cancel) {}
+                Button("Allow contact") { Task { await add([identifier.kind.rawValue: identifier.value]) } }
+            } message: { identifier in
+                Text("\(identifier.masked) will be registered for driver contact. Other drivers who know it will be able to message you about charging. Your make and model stay private. Confirm only if you own this vehicle. You can remove it anytime under Vehicles registered for driver contact.")
+            }
             Section {
                 Group {
                     ContactIdentifierField(kind: .plate, value: $plate)
                     ContactIdentifierField(kind: .vin, value: $vin)
                         Button(saving ? "Saving…" : "Add vehicle", systemImage: "plus") { Task { await register() } }
                             .buttonStyle(AccountPrimaryButtonStyle())
-                            .disabled(VehicleIdentifier.plate.normalized(plate) == nil || VehicleIdentifier.vin.normalized(vin) == nil)
+                            .disabled(!formReady)
                 }
                 .buscaPilaRowStyle()
             } header: {
                 Text("Register for driver contact")
             } footer: {
-                Text("Register a vehicle you own with a Mexican-issued plate. Ownership is self-declared. Other drivers can contact you about charging using its plate or VIN.")
+                Text("A Mexican-issued plate or a VIN is enough; you can enter both. Register only a vehicle you own. Ownership is self-declared. Other drivers can contact you about charging using the identifier you register.")
             }
             .disabled(saving || reading)
             if let actionError { ContactFeedback(text: actionError, isError: true).buscaPilaRowStyle() }
@@ -90,7 +114,10 @@ struct VehiclesView: View {
         }
         .onChange(of: editingPrivateVehicle) { _, editing in
             // A write may reach the server even when its response never reaches the editor.
-            if !editing { privateProfileRevision += 1 }
+            if !editing {
+                privateProfileLoaded = false
+                privateProfileRevision += 1
+            }
         }
         .navigationTitle("My vehicles")
         .buscaPilaFormStyle()
@@ -118,23 +145,51 @@ struct VehiclesView: View {
         }
     }
 
+    /// Either identifier is enough, but a filled-in field must be valid.
+    private var formReady: Bool {
+        let plateValue = VehicleIdentifier.plate.normalized(plate)
+        let vinValue = VehicleIdentifier.vin.normalized(vin)
+        let plateInvalid = !plate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && plateValue == nil
+        let vinInvalid = !vin.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && vinValue == nil
+        return (plateValue != nil || vinValue != nil) && !plateInvalid && !vinInvalid
+    }
+
+    /// Shown once both lists have loaded; nothing is registered from the private profile without confirmation.
+    private var optIn: ContactIdentifier? {
+        guard privateProfileLoaded, let vehicles else { return nil }
+        return ContactIdentifier.optIn(from: privateVehicle, registered: vehicles)
+    }
+
     private func register() async {
-        guard !saving, !reading, let plateValue = VehicleIdentifier.plate.normalized(plate),
-              let vinValue = VehicleIdentifier.vin.normalized(vin) else { return }
+        guard formReady else { return }
+        var body: [String: String] = [:]
+        if let plateValue = VehicleIdentifier.plate.normalized(plate) { body["plate"] = plateValue }
+        if let vinValue = VehicleIdentifier.vin.normalized(vin) { body["vin"] = vinValue }
+        if await add(body) {
+            plate = ""
+            vin = ""
+        }
+    }
+
+    /// Sends only the identifiers provided. Returns true when the registration was created.
+    @discardableResult
+    private func add(_ body: [String: String]) async -> Bool {
+        guard !saving, !reading else { return false }
         saving = true
         actionError = nil
         notice = nil
+        var added = false
         do {
-            let vehicle: ContactVehicle = try await session.authorized("POST", "/vehicles", body: ["plate": plateValue, "vin": vinValue])
+            let vehicle: ContactVehicle = try await session.authorized("POST", "/vehicles", body: body)
             vehicles?.append(vehicle)
-            plate = ""
-            vin = ""
             notice = "Vehicle added."
+            added = true
         } catch {
             actionError = error.localizedDescription
         }
         saving = false
-        if vehicles == nil, notice != nil { await load() }
+        if vehicles == nil, added { await load() }
+        return added
     }
 
     private func remove(_ vehicle: ContactVehicle) async {
