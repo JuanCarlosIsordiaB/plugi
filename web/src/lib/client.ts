@@ -7,14 +7,14 @@ export class ApiError extends Error {
   }
 }
 
-export const NETWORK_MESSAGE = "Cannot reach buscaPila. Check your connection and try again.";
+export const NETWORK_MESSAGE = "Cannot reach Plugi. Check your connection and try again.";
 
 function fallbackMessage(status: number): string {
   if (status === 401) return "Sign in again to continue.";
   if (status === 403) return "You don't have access to this action.";
   if (status === 404) return "This item is no longer available.";
   if (status === 429) return "Too many attempts. Wait a moment and try again.";
-  if (status >= 500) return "The buscaPila server is unavailable. Try again shortly.";
+  if (status >= 500) return "The Plugi server is unavailable. Try again shortly.";
   return "The request could not be completed. Try again.";
 }
 
@@ -78,7 +78,7 @@ export function isAbort(error: unknown): boolean {
 }
 
 // Placeholder origin for resolving return paths; any result on another origin is rejected.
-const RETURN_BASE = "https://return.buscapila.invalid";
+const RETURN_BASE = "https://return.plugi.invalid";
 
 /**
  * Accepts only same-origin paths as post-sign-in destinations. Rejects control characters, whitespace

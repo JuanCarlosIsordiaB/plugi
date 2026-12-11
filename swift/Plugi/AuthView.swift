@@ -226,7 +226,7 @@ struct AuthView: View {
             .padding(.bottom, 44)
             .frame(maxWidth: .infinity)
         }
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .scrollDismissesKeyboard(.interactively)
         .task(id: lookupAttempt) {
             providerLookupFailed = false

@@ -2,7 +2,7 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { SignJWT, type JWTPayload } from 'jose';
 
 export const testGoogleId = 'test-client.apps.googleusercontent.com';
-export const testAppleId = 'test.app.buscapila';
+export const testAppleId = 'test.app.plugi';
 export const testAppleIssuer = 'https://appleid.apple.com';
 export const testGoogleIssuer = 'https://accounts.google.com';
 

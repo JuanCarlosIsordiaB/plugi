@@ -1,4 +1,4 @@
-# buscaPila for iPhone
+# Plugi for iPhone
 
 The native client uses SwiftUI and MapKit. It opens on San Luis Potosí. Search and filter the visible stations, drag the results drawer, or select a pin to see chargers and community reports. Use My Location requests foreground access after a tap.
 
@@ -9,14 +9,14 @@ After a new account is confirmed by email or created with an enabled provider, t
 ## Run in the simulator
 
 1. Start the local PostgreSQL database and NestJS API using the [repository setup instructions](../README.md). Use the database containing the six San Luis Potosí test stations to see them on the map.
-2. Open `swift/buscaPila.xcodeproj` in Xcode 16 or later and allow Swift Package Manager to resolve the Google Sign-In SDK.
-3. Select the `buscaPila` scheme and an iPhone simulator running iOS 17 or later, then press Run. On Xcode 27 the simulator appears in Device Hub.
+2. Open `swift/Plugi.xcodeproj` in Xcode 16 or later and allow Swift Package Manager to resolve the Google Sign-In SDK.
+3. Select the `Plugi` scheme and an iPhone simulator running iOS 17 or later, then press Run. On Xcode 27 the simulator appears in Device Hub.
 
 Debug builds default to `http://localhost:3000/api/v1`. The app connects to the [charging API](../docs/api/charging.md), [authentication API](../docs/api/auth.md), and [vehicle contact API](../docs/api/vehicle-contact.md). An existing local test account can exercise connected views without sending verification email.
 
 ## Use a different backend
 
-Set the `BUSCAPILA_API_BASE_URL` build setting on the app target to a base URL ending in `/api/v1`. Debug builds allow HTTP for `localhost` and HTTPS for other hosts. On a physical iPhone, configure a reachable HTTPS backend and select a signing team in Xcode.
+Set the `PLUGI_API_BASE_URL` build setting on the app target to a base URL ending in `/api/v1`. Debug builds allow HTTP for `localhost` and HTTPS for other hosts. On a physical iPhone, configure a reachable HTTPS backend and select a signing team in Xcode.
 
 Release builds require an explicitly configured HTTPS URL. The URL is stored in the built app, so supply only the public API address.
 
@@ -30,18 +30,18 @@ Both the sign-in and create-account screens read `GET /auth/providers` from the 
 
 | Build setting | Value |
 | --- | --- |
-| `BUSCAPILA_GOOGLE_IOS_CLIENT_ID` | iOS OAuth client ID |
-| `BUSCAPILA_GOOGLE_REVERSED_CLIENT_ID` | Reversed iOS OAuth client ID from the Google configuration |
-| `BUSCAPILA_GOOGLE_SERVER_CLIENT_ID` | Web application client ID matching the backend's `GOOGLE_SERVER_CLIENT_ID` |
+| `PLUGI_GOOGLE_IOS_CLIENT_ID` | iOS OAuth client ID |
+| `PLUGI_GOOGLE_REVERSED_CLIENT_ID` | Reversed iOS OAuth client ID from the Google configuration |
+| `PLUGI_GOOGLE_SERVER_CLIENT_ID` | Web application client ID matching the backend's `GOOGLE_SERVER_CLIENT_ID` |
 
-Provider sign-in returns a buscaPila session or the existing authenticator challenge. For Apple sessions, the app checks the credential on restore, foreground entry, and revocation notifications. If Apple confirms revocation, the app clears the local session and attempts to sign out that session on the backend.
+Provider sign-in returns a Plugi session or the existing authenticator challenge. For Apple sessions, the app checks the credential on restore, foreground entry, and revocation notifications. If Apple confirms revocation, the app clears the local session and attempts to sign out that session on the backend.
 
 ## Simulator build
 
 From the repository root:
 
 ```sh
-xcodebuild -project swift/buscaPila.xcodeproj -scheme buscaPila -configuration Debug \
+xcodebuild -project swift/Plugi.xcodeproj -scheme Plugi -configuration Debug \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath swift/DerivedData build
 ```

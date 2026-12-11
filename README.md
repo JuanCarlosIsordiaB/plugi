@@ -1,11 +1,11 @@
-# buscaPila
+# Plugi
 
 Expo frontend, SwiftUI iPhone app, and NestJS API in one Git repository. The web and SwiftUI clients share the charging catalog, reports and proposals, first-party accounts, and private vehicle contact. The iPhone app uses a native MapKit map with the web app palette and station drawer.
 
 Repository: [JuanCarlosIsordiaB/plugi](https://github.com/JuanCarlosIsordiaB/plugi), branch `main`. The repository is public; local environment files and generated output are excluded from version control.
 
 ```text
-buscaPila/
+plugi/
 |-- .codex/agents/       # Specialized agent definitions
 |-- frontend/           # Mobile app, independent npm project
 |-- backend/            # API, independent npm project
@@ -43,6 +43,12 @@ From the repository root:
 npm.cmd run setup
 ```
 
+## Upgrading to Plugi
+
+- Before starting an existing web deployment, move the server-side API URL to `PLUGI_API_URL`. Without this setting, the BFF uses `http://localhost:3000/api/v1`.
+- Update Expo links to use `plugi://`. The native Swift project uses `com.plugi.ios`. A different bundle ID creates a separate installation with its own Keychain session. Confirm the intended App Store record and configure the Apple and Google clients before distribution.
+- Move any Xcode build overrides to the [Plugi build settings](swift/README.md). Match the backend's `APPLE_BUNDLE_ID` to the signed app.
+
 ## PostgreSQL local development
 
 The NestJS backend uses a node-postgres connection pool. PostgreSQL 18 runs locally through Docker Compose.
@@ -65,6 +71,7 @@ Use npm.cmd run db:status to inspect the service and npm.cmd run db:stop to stop
 Data lives in the project's postgres_data named volume. Do not use docker compose down -v unless you intend
 to permanently delete the local database. Changing initialization credentials in .env does not change
 credentials in an already initialized PostgreSQL volume.
+For an existing installation, set `COMPOSE_PROJECT_NAME` in `backend/.env` to the original Compose project name before running the database commands. Keep the existing database name and user. A different project name selects a separate volume.
 
 This workstation uses PGPORT=5433 because another service already occupies 5432. The example uses 5432 for fresh setups. The host port is bound to 127.0.0.1 only. If 5432 is occupied, choose another PGPORT before starting the service.
 This is a local-development setup, not a production deployment: the initialization account is privileged.
@@ -133,7 +140,7 @@ Permissions are inherited from the session. The coordinator selects a task-speci
 The coordinator agrees on contracts, assigns non-overlapping files, integrates results, and maintains shared docs.
 The reviewer's no-edit rule is an instruction, not a separate filesystem sandbox.
 
-Open buscaPila as the Codex project and start a new chat so the client can discover the new files.
+Open Plugi as the Codex project and start a new chat so the client can discover the new files.
 Implementation tasks are routed automatically by the coordinator: mobile work to frontend, API work to backend, and cross-app work to both. Substantial functional changes receive an independent reviewer pass. No separate request to invoke a role is needed. Saving definitions alone does not launch background processes. If named custom roles are unavailable,
 the coordinator can provide the TOML instructions explicitly to an available agent.
 

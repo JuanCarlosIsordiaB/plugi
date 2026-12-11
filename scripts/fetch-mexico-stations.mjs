@@ -1,9 +1,9 @@
 // Read-only collector for public EV charging stations in Mexico from open data sources.
 // Sources: Open Charge Map (CC BY 4.0, needs OCM_API_KEY) and OpenStreetMap via Overpass (ODbL).
-// Writes data/mexico-stations.json and data/mexico-stations-review.json. It never calls the buscaPila API.
+// Writes data/mexico-stations.json and data/mexico-stations-review.json. It never calls the Plugi API.
 import { writeFile } from 'node:fs/promises';
 
-const userAgent = 'buscaPila-catalog/0.1';
+const userAgent = 'Plugi-catalog/0.1';
 const mergeDistance = 30;
 const reviewDistance = 100;
 const mexicoBounds = { minLat: 14, maxLat: 33, minLng: -119, maxLng: -86 };
@@ -21,7 +21,7 @@ const sources = {
   },
 };
 
-// Raw label patterns mapped to buscaPila connector codes (backend/migrations/002_charging_stations.sql).
+// Raw label patterns mapped to Plugi connector codes (backend/migrations/002_charging_stations.sql).
 const connectorPatterns = [
   [/ccs.*(type ?1|combo ?1|sae)|type1_combo|combo 1/i, 'ccs1'],
   [/ccs.*(type ?2|combo ?2)|type2_combo|combo 2/i, 'ccs2'],

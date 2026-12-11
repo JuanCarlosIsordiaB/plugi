@@ -6,7 +6,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		100000000000000000000001 /* BuscaPilaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* BuscaPilaApp.swift */; };
+		100000000000000000000001 /* PlugiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* PlugiApp.swift */; };
 		100000000000000000000002 /* StationAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* StationAPI.swift */; };
 		100000000000000000000003 /* StationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* StationMapView.swift */; };
 		100000000000000000000004 /* StationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000004 /* StationDetailView.swift */; };
@@ -26,13 +26,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		200000000000000000000001 /* BuscaPilaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuscaPilaApp.swift; sourceTree = "<group>"; };
+		200000000000000000000001 /* PlugiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlugiApp.swift; sourceTree = "<group>"; };
 		200000000000000000000002 /* StationAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationAPI.swift; sourceTree = "<group>"; };
 		200000000000000000000003 /* StationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationMapView.swift; sourceTree = "<group>"; };
 		200000000000000000000004 /* StationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDetailView.swift; sourceTree = "<group>"; };
 		200000000000000000000005 /* Info-Debug.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Debug.plist"; sourceTree = "<group>"; };
 		200000000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		200000000000000000000007 /* buscaPila.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = buscaPila.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000007 /* Plugi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Plugi.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		200000000000000000000010 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		200000000000000000000011 /* ChargingActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingActions.swift; sourceTree = "<group>"; };
 		200000000000000000000012 /* AuthSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSession.swift; sourceTree = "<group>"; };
@@ -44,7 +44,7 @@
 		200000000000000000000018 /* ProviderSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderSignIn.swift; sourceTree = "<group>"; };
 		200000000000000000000022 /* PrivateVehicle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateVehicle.swift; sourceTree = "<group>"; };
 		200000000000000000000023 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
-		200000000000000000000019 /* buscaPila.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = buscaPila.entitlements; sourceTree = "<group>"; };
+		200000000000000000000019 /* Plugi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Plugi.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -63,15 +63,15 @@
 		400000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				400000000000000000000002 /* buscaPila */,
+				400000000000000000000002 /* Plugi */,
 				400000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		400000000000000000000002 /* buscaPila */ = {
+		400000000000000000000002 /* Plugi */ = {
 			isa = PBXGroup;
 			children = (
-				200000000000000000000001 /* BuscaPilaApp.swift */,
+				200000000000000000000001 /* PlugiApp.swift */,
 				200000000000000000000002 /* StationAPI.swift */,
 				200000000000000000000003 /* StationMapView.swift */,
 				200000000000000000000004 /* StationDetailView.swift */,
@@ -86,25 +86,25 @@
 				200000000000000000000018 /* ProviderSignIn.swift */,
 				200000000000000000000022 /* PrivateVehicle.swift */,
 				200000000000000000000023 /* FavoritesStore.swift */,
-				200000000000000000000019 /* buscaPila.entitlements */,
+				200000000000000000000019 /* Plugi.entitlements */,
 				200000000000000000000005 /* Info-Debug.plist */,
 				200000000000000000000006 /* Info.plist */,
 			);
-			path = buscaPila;
+			path = Plugi;
 			sourceTree = "<group>";
 		};
 		400000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
-			children = (200000000000000000000007 /* buscaPila.app */);
+			children = (200000000000000000000007 /* Plugi.app */);
 			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		500000000000000000000001 /* buscaPila */ = {
+		500000000000000000000001 /* Plugi */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 700000000000000000000002 /* Build configuration list for PBXNativeTarget "buscaPila" */;
+			buildConfigurationList = 700000000000000000000002 /* Build configuration list for PBXNativeTarget "Plugi" */;
 			buildPhases = (
 				300000000000000000000001 /* Sources */,
 				300000000000000000000002 /* Frameworks */,
@@ -112,13 +112,13 @@
 			);
 			buildRules = ();
 			dependencies = ();
-			name = buscaPila;
+			name = Plugi;
 			packageProductDependencies = (
 				900000000000000000000002 /* GoogleSignIn */,
 				900000000000000000000003 /* GoogleSignInSwift */,
 			);
-			productName = buscaPila;
-			productReference = 200000000000000000000007 /* buscaPila.app */;
+			productName = Plugi;
+			productReference = 200000000000000000000007 /* Plugi.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -131,7 +131,7 @@
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1500;
 			};
-			buildConfigurationList = 700000000000000000000001 /* Build configuration list for PBXProject "buscaPila" */;
+			buildConfigurationList = 700000000000000000000001 /* Build configuration list for PBXProject "Plugi" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -141,7 +141,7 @@
 			productRefGroup = 400000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (500000000000000000000001 /* buscaPila */);
+			targets = (500000000000000000000001 /* Plugi */);
 		};
 /* End PBXProject section */
 
@@ -159,7 +159,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				100000000000000000000001 /* BuscaPilaApp.swift in Sources */,
+				100000000000000000000001 /* PlugiApp.swift in Sources */,
 				100000000000000000000002 /* StationAPI.swift in Sources */,
 				100000000000000000000003 /* StationMapView.swift in Sources */,
 				100000000000000000000010 /* APIClient.swift in Sources */,
@@ -225,19 +225,19 @@
 		800000000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUSCAPILA_API_BASE_URL = "http://localhost:3000/api/v1";
-				BUSCAPILA_GOOGLE_IOS_CLIENT_ID = "";
-				BUSCAPILA_GOOGLE_SERVER_CLIENT_ID = "";
-				BUSCAPILA_GOOGLE_REVERSED_CLIENT_ID = "$(PRODUCT_BUNDLE_IDENTIFIER).google-disabled";
-				CODE_SIGN_ENTITLEMENTS = buscaPila/buscaPila.entitlements;
+				PLUGI_API_BASE_URL = "http://localhost:3000/api/v1";
+				PLUGI_GOOGLE_IOS_CLIENT_ID = "";
+				PLUGI_GOOGLE_SERVER_CLIENT_ID = "";
+				PLUGI_GOOGLE_REVERSED_CLIENT_ID = "$(PRODUCT_BUNDLE_IDENTIFIER).google-disabled";
+				CODE_SIGN_ENTITLEMENTS = Plugi/Plugi.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "buscaPila/Info-Debug.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = buscaPila;
+				INFOPLIST_FILE = "Plugi/Info-Debug.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Plugi;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.buscapila.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.plugi.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -248,19 +248,19 @@
 		800000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUSCAPILA_API_BASE_URL = "";
-				BUSCAPILA_GOOGLE_IOS_CLIENT_ID = "";
-				BUSCAPILA_GOOGLE_SERVER_CLIENT_ID = "";
-				BUSCAPILA_GOOGLE_REVERSED_CLIENT_ID = "$(PRODUCT_BUNDLE_IDENTIFIER).google-disabled";
-				CODE_SIGN_ENTITLEMENTS = buscaPila/buscaPila.entitlements;
+				PLUGI_API_BASE_URL = "";
+				PLUGI_GOOGLE_IOS_CLIENT_ID = "";
+				PLUGI_GOOGLE_SERVER_CLIENT_ID = "";
+				PLUGI_GOOGLE_REVERSED_CLIENT_ID = "$(PRODUCT_BUNDLE_IDENTIFIER).google-disabled";
+				CODE_SIGN_ENTITLEMENTS = Plugi/Plugi.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "buscaPila/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = buscaPila;
+				INFOPLIST_FILE = "Plugi/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Plugi;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.buscapila.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.plugi.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -271,7 +271,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		700000000000000000000001 /* Build configuration list for PBXProject "buscaPila" */ = {
+		700000000000000000000001 /* Build configuration list for PBXProject "Plugi" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				800000000000000000000001 /* Debug */,
@@ -280,7 +280,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		700000000000000000000002 /* Build configuration list for PBXNativeTarget "buscaPila" */ = {
+		700000000000000000000002 /* Build configuration list for PBXNativeTarget "Plugi" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				800000000000000000000003 /* Debug */,

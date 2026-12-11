@@ -14,17 +14,17 @@ interface AppHeaderProps {
   active?: "messages";
 }
 
-/** Floating glass header from BuscaPilaHome.header. */
+/** Floating glass header from PlugiHome.header. */
 export function AppHeader({ ref, active }: AppHeaderProps) {
   const { status } = useSession();
   const messagesOpen = active === "messages";
   return (
     <header ref={ref} className={styles.header}>
       <div className={styles.headerBar}>
-        <Link href="/" className={styles.brand} aria-label={messagesOpen ? "Back to map" : "buscaPila home"}>
+        <Link href="/" className={styles.brand} aria-label={messagesOpen ? "Back to map" : "Plugi home"}>
           {messagesOpen && <ChevronLeft size={18} strokeWidth={2.6} className={styles.brandBack} aria-hidden />}
           <Image className={styles.brandMark} src="/mascot/mascot.png" alt="" width={34} height={34} unoptimized />
-          <span className={styles.brandName}>buscaPila</span>
+          <span className={styles.brandName}>Plugi</span>
         </Link>
         {status === "signedIn" && (
           <nav className={styles.headerNav} aria-label="Main">

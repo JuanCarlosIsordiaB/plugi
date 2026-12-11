@@ -1,6 +1,6 @@
-# buscaPila web
+# Plugi web
 
-Next.js web client for buscaPila. It mirrors the native SwiftUI app in `swift/buscaPila/` and talks to the
+Next.js web client for Plugi. It mirrors the native SwiftUI app in `swift/Plugi/` and talks to the
 NestJS API in `backend/` through a backend-for-frontend (BFF) layer.
 
 ## Requirements

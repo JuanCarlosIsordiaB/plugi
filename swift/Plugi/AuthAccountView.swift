@@ -40,7 +40,7 @@ private struct SignedInAccount: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 12)
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                 }
                 Section("Settings") {
                     NavigationLink {
@@ -48,14 +48,14 @@ private struct SignedInAccount: View {
                     } label: {
                         settingsLabel("Edit profile", icon: "person")
                     }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                     if profile.canChangePassword ?? true {
                         NavigationLink {
                             ChangePasswordView(session: session)
                         } label: {
                             settingsLabel("Change password", icon: "key")
                         }
-                        .buscaPilaRowStyle()
+                        .plugiRowStyle()
                     }
                     NavigationLink {
                         AuthenticatorSettings(session: session, enabled: profile.twoFactorEnabled) {
@@ -64,35 +64,35 @@ private struct SignedInAccount: View {
                     } label: {
                         settingsLabel("Two-factor authentication", icon: "lock.shield")
                     }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                     NavigationLink {
                         ActiveSessionsView(session: session)
                     } label: {
                         settingsLabel("Active sessions", icon: "iphone")
                     }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                 }
             } else if loading {
-                ProgressView("Loading profile…").buscaPilaRowStyle()
+                ProgressView("Loading profile…").plugiRowStyle()
             } else if let loadError {
                 Section {
-                    Text(loadError).foregroundStyle(MapPalette.failureText).buscaPilaRowStyle()
+                    Text(loadError).foregroundStyle(MapPalette.failureText).plugiRowStyle()
                     Button("Retry") { Task { await load() } }
-                        .buscaPilaRowStyle()
+                        .plugiRowStyle()
                 }
             }
             Section {
-                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).buscaPilaRowStyle() }
+                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
                 Button("Sign out", role: .destructive) {
                     action.run { try await session.signOut() }
                 }
                 .disabled(action.pending)
-                .buscaPilaRowStyle()
-                if action.pending { ProgressView("Signing out…").buscaPilaRowStyle() }
+                .plugiRowStyle()
+                if action.pending { ProgressView("Signing out…").plugiRowStyle() }
             }
         }
         .listStyle(.insetGrouped)
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .navigationTitle("Profile and security")
         .task { await load() }
         .refreshable { await load() }
@@ -177,13 +177,13 @@ private struct EditProfileView: View {
                             .textInputAutocapitalization(field == .avatar ? .never : .words)
                             .autocorrectionDisabled(field == .avatar)
                     }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                 }
             } footer: {
                 if changes.values.contains("") { Text("Each changed field needs a value.") }
             }
             Section {
-                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).buscaPilaRowStyle() }
+                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
                 Button("Save profile") {
                     action.run {
                         let updated: AccountProfile = try await session.authorized("PUT", "/account/profile", body: changes)
@@ -195,10 +195,10 @@ private struct EditProfileView: View {
                 .disabled(action.pending || changes.isEmpty || changes.values.contains(""))
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
-                if action.pending { ProgressView("Saving…").buscaPilaRowStyle() }
+                if action.pending { ProgressView("Saving…").plugiRowStyle() }
             }
         }
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .navigationTitle("Edit profile")
         .scrollDismissesKeyboard(.interactively)
     }
@@ -216,16 +216,16 @@ private struct ChangePasswordView: View {
                 AccountField(title: "Current password") {
                     SecureField("Current password", text: $current).textContentType(.password)
                 }
-                .buscaPilaRowStyle()
+                .plugiRowStyle()
                 AccountField(title: "New password") {
                     SecureField("New password", text: $next).textContentType(.newPassword)
                 }
-                .buscaPilaRowStyle()
+                .plugiRowStyle()
             } footer: {
                 Text(passwordRequirements + " Changing your password signs you out of all sessions.")
             }
             Section {
-                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).buscaPilaRowStyle() }
+                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
                 Button("Change password") {
                     action.run {
                         let _: APIEmpty = try await session.authorized("PUT", "/account/profile/password",
@@ -237,10 +237,10 @@ private struct ChangePasswordView: View {
                 .disabled(action.pending || current.isEmpty || !validNewPassword(next))
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
-                if action.pending { ProgressView("Updating password…").buscaPilaRowStyle() }
+                if action.pending { ProgressView("Updating password…").plugiRowStyle() }
             }
         }
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Change password")
     }
@@ -269,22 +269,22 @@ private struct AuthenticatorSettings: View {
         Form {
             Section {
                 LabeledContent("Authenticator", value: enabled ? "Enabled" : "Disabled")
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
             }
             if let setup {
-                Section("Add buscaPila to your authenticator") {
+                Section("Add Plugi to your authenticator") {
                     if let image = setup.image {
                         Image(uiImage: image).interpolation(.none).resizable().scaledToFit()
                             .frame(maxWidth: 220).accessibilityLabel("Authenticator setup QR code")
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                            .buscaPilaRowStyle()
+                            .plugiRowStyle()
                     }
                     Text("Use this setup key if you cannot scan the code.")
                         .foregroundStyle(MapPalette.muted)
-                        .buscaPilaRowStyle()
+                        .plugiRowStyle()
                     Text(setup.secret).font(.body.monospaced()).textSelection(.enabled).privacySensitive()
-                        .buscaPilaRowStyle()
+                        .plugiRowStyle()
                 }
             }
             Section {
@@ -294,7 +294,7 @@ private struct AuthenticatorSettings: View {
                             .textContentType(.oneTimeCode)
                             .keyboardType(.numberPad)
                     }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                     Button(enabled ? "Disable two-factor authentication" : "Verify and enable", role: enabled ? .destructive : nil) {
                         action.run {
                             let path = enabled ? "/account/2fa/disable/" : "/account/2fa/verify/"
@@ -306,19 +306,19 @@ private struct AuthenticatorSettings: View {
                         }
                     }
                     .disabled(!validAuthCode(code) || action.pending)
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                 } else {
                     Button("Set up authenticator") {
                         action.run { setup = try await session.authorized("POST", "/account/2fa/enable") }
                     }
                     .disabled(action.pending)
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
                 }
-                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).buscaPilaRowStyle() }
-                if action.pending { ProgressView("Please wait…").buscaPilaRowStyle() }
+                if let message = action.error { Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }
+                if action.pending { ProgressView("Please wait…").plugiRowStyle() }
             }
         }
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Two-factor authentication")
     }
@@ -366,25 +366,25 @@ private struct ActiveSessionsView: View {
                                 .frame(minHeight: 44)
                         }
                         .padding(.vertical, 4)
-                        .buscaPilaRowStyle()
+                        .plugiRowStyle()
                     }
                 }
-                if sessions.isEmpty { Text("No active sessions.").buscaPilaRowStyle() }
+                if sessions.isEmpty { Text("No active sessions.").plugiRowStyle() }
                 else {
                     Button("Sign out all sessions", role: .destructive) { revokeTarget = .all }
-                        .buscaPilaRowStyle()
+                        .plugiRowStyle()
                 }
             }
             if let message = action.error {
-                Text(message).foregroundStyle(MapPalette.failureText).buscaPilaRowStyle()
+                Text(message).foregroundStyle(MapPalette.failureText).plugiRowStyle()
                 Button("Reload sessions") { load() }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
             }
-            if action.pending { ProgressView("Please wait…").buscaPilaRowStyle() }
+            if action.pending { ProgressView("Please wait…").plugiRowStyle() }
         }
         .disabled(action.pending)
         .listStyle(.insetGrouped)
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .navigationTitle("Active sessions")
         .task { load() }
         .alert(item: $revokeTarget) { target in

@@ -82,7 +82,7 @@ export function TwoFactor() {
       </Group>
 
       {setup && (
-        <Group header="Add buscaPila to your authenticator">
+        <Group header="Add Plugi to your authenticator">
           <div className={styles.setup}>
             {qrIsImage && (
               <div className={styles.qr}>

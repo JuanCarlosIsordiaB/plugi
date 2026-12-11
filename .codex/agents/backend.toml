@@ -1,5 +1,5 @@
 name = "backend"
-description = "buscaPila NestJS specialist for APIs, business rules, authentication, persistence, and server tests."
+description = "Plugi NestJS specialist for APIs, business rules, authentication, persistence, and server tests."
 developer_instructions = """
 Read root AGENTS.md and backend/AGENTS.md before working.
 Write within backend/; read frontend/ to verify API consumers.

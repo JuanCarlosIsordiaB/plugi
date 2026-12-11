@@ -65,7 +65,7 @@ struct InboxView: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity)
         }
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .navigationTitle("Messages")
         .toolbar {
             Button("Refresh messages", systemImage: "arrow.clockwise") { Task { await load() } }
@@ -225,12 +225,12 @@ private struct ContactThreadView: View {
                     }
                     if loading { ProgressView("Loading messages…") }
                 }
-                .buscaPilaRowStyle()
+                .plugiRowStyle()
                 if let messages {
                     if messages.isEmpty {
                         Text("There are no visible messages in this conversation.")
                             .foregroundStyle(MapPalette.muted)
-                            .buscaPilaRowStyle()
+                            .plugiRowStyle()
                     }
                     ForEach(messages) { message in
                         ContactBubble(session: session, message: message)
@@ -247,7 +247,7 @@ private struct ContactThreadView: View {
             }
             .refreshable { await load() }
         }
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .safeAreaInset(edge: .bottom, spacing: 0) { composer }
         .navigationTitle("Conversation")
         .toolbar {

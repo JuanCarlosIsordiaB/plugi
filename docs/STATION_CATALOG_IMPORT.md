@@ -95,7 +95,7 @@ Example station fields as stored in PostgreSQL and returned by the API after cla
 ]
 ```
 
-Use the existing connector catalog to map provider labels to buscaPila codes. When identified equipment has no label, generate a label such as `Charger 1`. The current model stores connector types per charger. Connector counts and power in kW are outside this proposal.
+Use the existing connector catalog to map provider labels to Plugi codes. When identified equipment has no label, generate a label such as `Charger 1`. The current model stores connector types per charger. Connector counts and power in kW are outside this proposal.
 
 ## Import behavior
 
@@ -114,7 +114,7 @@ Use the existing connector catalog to map provider labels to buscaPila codes. Wh
 
 ## San Luis Potosí pilot
 
-Prepare a JSON batch with `region` set to `MX-SLP` and a `stations` array. Each station uses the existing station input fields with an added `source` object containing `provider`, `externalId`, and `sourceUrl`. To link a confirmed match to a station already in buscaPila, include its UUID as `existingStationId`. Select entries actually located in San Luis Potosí before preparing the batch.
+Prepare a JSON batch with `region` set to `MX-SLP` and a `stations` array. Each station uses the existing station input fields with an added `source` object containing `provider`, `externalId`, and `sourceUrl`. To link a confirmed match to a station already in Plugi, include its UUID as `existingStationId`. Select entries actually located in San Luis Potosí before preparing the batch.
 
 This synthetic example shows the batch with station classifications and a proposed exact rate. When `pricing_type` is `paid`, include `price` if the rate is known. Omit `price` when the rate is unknown. The example means 8 MXN per kilowatt-hour. Before running the POST command, omit `access_type`, `pricing_type`, and `price` from the submitted file. Access and pricing categories can be applied in PostgreSQL after import. Exact rates would require a schema and API change.
 

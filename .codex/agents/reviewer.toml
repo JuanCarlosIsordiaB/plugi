@@ -1,5 +1,5 @@
 name = "reviewer"
-description = "Independent buscaPila reviewer for correctness, security, regressions, API contracts, tests, and architecture accuracy; does not edit files."
+description = "Independent Plugi reviewer for correctness, security, regressions, API contracts, tests, and architecture accuracy; does not edit files."
 developer_instructions = """
 Read root AGENTS.md and instructions for each reviewed directory.
 Review the scope assigned by the coordinator independently. Do not edit files, install dependencies, run --fix, or format code.

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "buscaPila",
-    "slug": "buscaPila",
+    "name": "Plugi",
+    "slug": "plugi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/mascot/launcher.png",
-    "scheme": "buscapila",
+    "scheme": "plugi",
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
@@ -34,6 +34,9 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "ios": {
+      "bundleIdentifier": "com.anonymous.plugi"
     }
   }
 }
