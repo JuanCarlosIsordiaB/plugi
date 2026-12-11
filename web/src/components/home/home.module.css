@@ -589,7 +589,10 @@
 }
 
 .resultHeart {
-  color: rgb(255 59 48 / 0.75);
+  display: block;
+  align-self: center;
+  margin-top: 1px;
+  color: rgb(255 59 48);
 }
 
 .footnote {
@@ -657,6 +660,56 @@
     user-select: auto;
     -webkit-user-select: auto;
   }
+
+  /* Hidden desktop panel: slide it off to the left and move the search controls into its place. */
+  .drawerLayerHidden {
+    transform: translateX(calc(-100% - 24px));
+    visibility: hidden;
+  }
+
+  .searchLayerPanelHidden {
+    left: 0;
+  }
+
+  .drawerLayer.panelAnimates {
+    transition: transform 0.28s var(--ease), visibility 0s linear 0s;
+  }
+
+  .drawerLayerHidden.panelAnimates {
+    transition: transform 0.28s var(--ease), visibility 0s linear 0.28s;
+  }
+
+  .searchLayer.panelAnimates {
+    transition: left 0.28s var(--ease);
+  }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  .drawerLayer.panelAnimates,
+  .drawerLayerHidden.panelAnimates,
+  .searchLayer.panelAnimates {
+    transition: none;
+  }
+}
+
+/* "Show list" capsule that reopens the hidden desktop panel, stacked above the search controls. */
+.showPanel {
+  margin-bottom: 8px;
+  pointer-events: auto;
+}
+
+.showPanel > span {
+  min-height: 40px;
+  box-shadow: 0 4px 18px rgb(var(--ink-rgb) / 0.16);
+}
+
+.showPanelCount {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--paper);
+  font: var(--caption);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Station detail (StationDetailView) */

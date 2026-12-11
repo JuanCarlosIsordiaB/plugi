@@ -1,9 +1,11 @@
 "use client";
 
+import { PanelLeftOpen } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useGeolocation, type Position } from "@/hooks/useGeolocation";
 import { useMediaQuery, useReducedMotion } from "@/hooks/useMediaQuery";
+import { useStoredFlag } from "@/hooks/useStoredFlag";
 import { api, errorMessage, isAbort } from "@/lib/client";
 import { cx } from "@/lib/cx";
 import { useFavorites } from "@/lib/favorites";
@@ -20,6 +22,8 @@ import { StationResults } from "./StationResults";
 import styles from "./home.module.css";
 
 const INITIAL_VIEWPORT: Viewport = { south: 22.025, west: -101.17, north: 22.275, east: -100.77 };
+const PANEL_ID = "station-panel";
+const PANEL_HIDDEN_KEY = "bp.desktopPanelHidden";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface MapRequest {
@@ -47,6 +51,12 @@ export function HomeScreen() {
   const reduceMotion = useReducedMotion();
   const desktop = useMediaQuery("(min-width: 900px)");
   const mapApi = useRef<StationMapApi>(null);
+  const [panelHiddenPreference, setPanelHiddenPreference] = useStoredFlag(PANEL_HIDDEN_KEY);
+  // Only animate after a user toggle, so a stored "hidden" preference does not slide the panel away on load.
+  const [panelAnimates, setPanelAnimates] = useState(false);
+  const panelFocus = useRef<"show" | "hide" | null>(null);
+  const hidePanelButton = useRef<HTMLButtonElement>(null);
+  const showPanelButton = useRef<HTMLButtonElement>(null);
 
   const [detent, setDetent] = useState<Detent>(0);
   const [grip, setGrip] = useState(64);
@@ -124,6 +134,12 @@ export function HomeScreen() {
     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
   };
 
+  function setPanelHidden(hidden: boolean, moveFocus: boolean) {
+    setPanelAnimates(true);
+    panelFocus.current = moveFocus ? (hidden ? "hide" : "show") : null;
+    setPanelHiddenPreference(hidden);
+  }
+
   const setDrawer = (next: Detent) => {
     if (next === 2) closeSearch();
     setDetent(next);
@@ -177,6 +193,7 @@ export function HomeScreen() {
     const ids = new Set(group.pins.map((pin) => pin.stationId));
     setGroupedIds(ids.size > 1 ? ids : null);
     setSelectedId(ids.size === 1 ? [...ids][0] : null);
+    if (desktop && panelHiddenPreference) setPanelHidden(false, false);
     if (detent === 0) setDrawer(1);
     setScrollRequest((value) => value + 1);
   }
@@ -211,6 +228,15 @@ export function HomeScreen() {
   const heights = [grip, grip + (expanded - grip) / 2, expanded] as const;
   const detailOpen = openStationId !== null;
   const showSearch = desktop || detent !== 2;
+  // The station detail replaces the panel on desktop, so a deep link always shows it.
+  const panelHidden = desktop && panelHiddenPreference && !detailOpen;
+
+  useEffect(() => {
+    const target = panelFocus.current;
+    panelFocus.current = null;
+    if (target === "hide") showPanelButton.current?.focus();
+    else if (target === "show") hidePanelButton.current?.focus();
+  }, [panelHidden]);
 
   const detail = detailOpen && (
     <StationDetail
@@ -246,7 +272,24 @@ export function HomeScreen() {
           onSelect={selectGroup}
         />
         {showSearch && (
-          <div className={styles.searchLayer}>
+          <div className={cx(styles.searchLayer, panelHidden && styles.searchLayerPanelHidden, panelAnimates && styles.panelAnimates)}>
+            {panelHidden && (
+              <button
+                ref={showPanelButton}
+                type="button"
+                className={cx(styles.showList, styles.showPanel)}
+                onClick={() => setPanelHidden(false, true)}
+                aria-label={stations === null ? "Show station list" : `Show station list, ${listed.length} stations`}
+                aria-expanded={false}
+                aria-controls={PANEL_ID}
+              >
+                <span>
+                  <PanelLeftOpen size={16} strokeWidth={2.4} aria-hidden />
+                  Show list
+                  {stations !== null && <span className={styles.showPanelCount}>{listed.length.toLocaleString("en-US")}</span>}
+                </span>
+              </button>
+            )}
             <SearchControls
               open={searchOpen}
               onOpenChange={setSearchOpen}
@@ -257,6 +300,7 @@ export function HomeScreen() {
               }}
               onSubmit={() => {
                 setSearchOpen(false);
+                if (panelHidden) setPanelHidden(false, false);
                 setDrawer(1);
               }}
               availableOnly={availableOnly}
@@ -282,7 +326,11 @@ export function HomeScreen() {
         )}
       </div>
 
-      <div className={styles.drawerLayer} inert={detailOpen && !desktop} hidden={detailOpen && desktop}>
+      <div
+        className={cx(styles.drawerLayer, panelHidden && styles.drawerLayerHidden, panelAnimates && styles.panelAnimates)}
+        inert={(detailOpen && !desktop) || panelHidden}
+        hidden={detailOpen && desktop}
+      >
         <StationDrawer
           mode={desktop ? "side" : "sheet"}
           heights={heights}
@@ -293,6 +341,9 @@ export function HomeScreen() {
           count={stations === null ? null : listed.length}
           onRefresh={reload}
           reduceMotion={reduceMotion}
+          panelId={PANEL_ID}
+          onHide={desktop ? () => setPanelHidden(true, true) : undefined}
+          hideButtonRef={hidePanelButton}
         >
           <StationResults
             stations={stations}
