@@ -108,7 +108,7 @@
 
 .mapLayer {
   position: absolute;
-  inset: 0 0 var(--drawer-h, 0px) 0;
+  inset: 0;
 }
 
 /* MapLibre adds .maplibregl-map (position: relative), so size the container explicitly. */
@@ -129,12 +129,14 @@
 .mapCanvas :global(.maplibregl-ctrl-bottom-right),
 .mapCanvas :global(.maplibregl-ctrl-bottom-left) {
   z-index: 1;
+  /* The map runs behind the bottom drawer; keep attribution above it. */
+  bottom: var(--drawer-h, 0px);
 }
 
 .mapUnavailable {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: calc(50% - var(--drawer-h, 0px) / 2);
   transform: translate(-50%, -50%);
   max-width: 280px;
   padding: 12px 14px;
@@ -371,8 +373,8 @@
 
 .drawerLayer {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 6px;
+  right: 6px;
   bottom: 0;
   z-index: 8;
 }
@@ -381,7 +383,12 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--paper);
+  /* Subtle glass: mostly opaque paper so text stays legible over busy map tiles. */
+  background: rgb(248 247 242 / 0.84);
+  backdrop-filter: saturate(1.6) blur(22px);
+  -webkit-backdrop-filter: saturate(1.6) blur(22px);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-bottom: 0;
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -6px 40px rgb(var(--ink-rgb) / 0.1);
 }
@@ -632,10 +639,6 @@
 /* Desktop: full-bleed map with a left side sheet. */
 
 @media (min-width: 900px) {
-  .mapLayer {
-    inset: 0;
-  }
-
   .searchLayer {
     left: calc(var(--side-width) + 12px);
   }
@@ -651,6 +654,7 @@
   .drawerSide {
     height: 100%;
     border-radius: 20px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.55);
     box-shadow: 0 6px 40px rgb(var(--ink-rgb) / 0.14);
   }
 
