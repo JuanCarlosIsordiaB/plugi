@@ -33,6 +33,8 @@ interface StationMapProps {
   receivedAt: number;
   userPosition: Position | null;
   reduceMotion: boolean;
+  /** Height in px hidden behind the bottom drawer; the camera and reported viewport exclude it. */
+  bottomInset: number;
   onRegionChange: (change: MapRegionChange) => void;
   onSelect: (group: PinGroup) => void;
 }
@@ -40,7 +42,7 @@ interface StationMapProps {
 const round = (value: number) => Math.round(value * 1e6) / 1e6;
 
 export function StationMap(props: StationMapProps) {
-  const { ref, initialViewport, groups, selectedId, includeChargers, receivedAt, userPosition, reduceMotion, onRegionChange, onSelect } = props;
+  const { ref, initialViewport, groups, selectedId, includeChargers, receivedAt, userPosition, reduceMotion, bottomInset, onRegionChange, onSelect } = props;
   const container = useRef<HTMLDivElement>(null);
   const [handle, setHandle] = useState<MapHandle | null>(null);
   const [failed, setFailed] = useState(false);
@@ -51,9 +53,17 @@ export function StationMap(props: StationMapProps) {
   }, [reduceMotion]);
 
   const emitRegion = useEffectEvent((map: MapHandle["map"]) => {
-    const bounds = map.getBounds();
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    // Only report the area above the drawer; rotation is disabled, so two corners define the bounds.
+    const southWest = map.unproject([0, Math.max(0, height - (map.getPadding().bottom ?? 0))]);
+    const northEast = map.unproject([width, 0]);
+    const bounds = {
+      getSouth: () => southWest.lat,
+      getWest: () => southWest.lng,
+      getNorth: () => northEast.lat,
+      getEast: () => northEast.lng,
+    };
     const center = map.getCenter();
-    const width = map.getContainer().clientWidth;
     let longitudeDelta = bounds.getEast() - bounds.getWest();
     if (longitudeDelta <= 0) longitudeDelta += 360;
     const wraps = longitudeDelta >= 360;
@@ -116,6 +126,13 @@ export function StationMap(props: StationMapProps) {
     // The map is created once; later viewport changes come from the user or the imperative API.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const map = handle?.map;
+    if (!map || map.getPadding().bottom === bottomInset) return;
+    // Keeps the center in the visible area, like resizing the map above the drawer did.
+    map.jumpTo({ padding: { top: 0, right: 0, bottom: bottomInset, left: 0 } });
+  }, [handle, bottomInset]);
 
   useImperativeHandle(ref, () => ({
     zoom(center, factor) {

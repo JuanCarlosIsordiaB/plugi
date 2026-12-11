@@ -2,7 +2,7 @@
 
 ## Current state
 
-buscaPila has three independent TypeScript projects (frontend/, web/, backend/) and an independent SwiftUI Xcode project in one Git repository.
+Plugi has three independent TypeScript projects (frontend/, web/, backend/) and an independent SwiftUI Xcode project in one Git repository.
 The Expo React Native app provides a full-screen native map (react-native-maps / Apple Maps on iOS) with a snap-point bottom drawer for station search, filtering, and selection. Station detail shows charger cards with connector type tags and status chips. Auth uses a branded Airbnb-style flow (sign-in, sign-up, 2FA verify). Favorites are stored in a useSyncExternalStore external store that mirrors the iOS FavoritesStore pattern. MapPalette color tokens in src/theme.ts are shared across all screens. The Expo web target is superseded by the native screens. The API exposes GET / returning Hello World!.
 
 The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. The app connects to the existing authentication, charging, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache.

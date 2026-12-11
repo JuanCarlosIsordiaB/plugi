@@ -1,6 +1,6 @@
-# buscaPila web
+# Plugi web
 
-Next.js web client for buscaPila. It mirrors the native SwiftUI app in `swift/buscaPila/` and talks to the
+Next.js web client for Plugi. It mirrors the native SwiftUI app in `swift/Plugi/` and talks to the
 NestJS API in `backend/` through a backend-for-frontend (BFF) layer.
 
 ## Requirements
@@ -18,6 +18,19 @@ npm run dev                  # http://localhost:3100
 ```
 
 `predev` and `prebuild` copy MapLibre's worker into `public/maplibre/` (ignored by Git).
+
+## Google sign-in
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), use an OAuth client of type
+   **Web application**. Add `http://localhost` and `http://localhost:3100` to its authorized JavaScript
+   origins for local development. Add the public HTTPS origin for a deployed instance.
+2. Put the same public client ID in `web/.env.local` as `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and in
+   `backend/.env` as `GOOGLE_WEB_CLIENT_ID`. The existing button uses the Google Identity Services popup
+   callback and requires only the client ID.
+3. Restart both development servers. For a production deploy, set the web variable before building
+   Next.js and the backend variable before starting NestJS.
+4. Open `/login` or `/signup`. The Google button appears when the web client ID is set and the API
+   reports Google as available. Verify sign-in by selecting a Google account and opening `/account`.
 
 ## Scripts
 

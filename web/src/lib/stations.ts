@@ -1,4 +1,4 @@
-// Station models and status rules ported from swift/buscaPila/StationAPI.swift and StationMapView.swift.
+// Station models and status rules ported from swift/Plugi/StationAPI.swift and StationMapView.swift.
 
 export type ChargerStatus = "available" | "occupied" | "out_of_service" | "unreported";
 

@@ -29,6 +29,13 @@
   box-shadow: 0 4px 24px rgb(var(--green-rgb) / 0.3);
 }
 
+.mascot {
+  display: block;
+  width: clamp(104px, 34vw, 120px);
+  height: auto;
+  object-fit: contain;
+}
+
 .titles {
   display: flex;
   flex-direction: column;

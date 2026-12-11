@@ -1,4 +1,4 @@
-# buscaPila backend
+# Plugi backend
 
 ## Ownership and architecture
 

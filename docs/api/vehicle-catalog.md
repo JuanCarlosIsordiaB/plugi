@@ -1,6 +1,6 @@
 # Electric vehicle catalog and private vehicle profile
 
-The base path is `/api/v1`. The catalog is public. The vehicle profile requires a buscaPila access token in `Authorization: Bearer <token>`.
+The base path is `/api/v1`. The catalog is public. The vehicle profile requires a Plugi access token in `Authorization: Bearer <token>`.
 
 | Method and path | Input | Success |
 | --- | --- | --- |

@@ -76,7 +76,7 @@ struct PrivateVehicleSection: View {
                     ProgressView("Loading private EV…")
                 }
             }
-            .buscaPilaRowStyle()
+            .plugiRowStyle()
             .disabled(removal.pending)
             .privacySensitive()
         } header: {
@@ -135,9 +135,9 @@ struct PrivateVehicleEditor: View {
     var body: some View {
         Form {
             if choosingIdentifier { identifierStep } else { vehicleStep }
-            if let message = action.error { ContactFeedback(text: message, isError: true).buscaPilaRowStyle() }
+            if let message = action.error { ContactFeedback(text: message, isError: true).plugiRowStyle() }
         }
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(choosingIdentifier ? "Vehicle identifier" : "Choose your EV")
         .disabled(action.pending)
@@ -188,7 +188,7 @@ struct PrivateVehicleEditor: View {
                     Button("Enter make and model manually") { manual = true }
                 }
             }
-            .buscaPilaRowStyle()
+            .plugiRowStyle()
         } header: {
             Text("Make and model")
         } footer: {
@@ -201,11 +201,11 @@ struct PrivateVehicleEditor: View {
                 choosingIdentifier = true
             }
             .disabled(!validVehicle)
-            .buscaPilaRowStyle()
+            .plugiRowStyle()
 
             if onboarding {
                 Button("Skip vehicle setup") { session.finishVehicleSetup() }
-                    .buscaPilaRowStyle()
+                    .plugiRowStyle()
             }
         } footer: {
             if onboarding { Text("You can add or change your EV later in My vehicles.") }
@@ -227,7 +227,7 @@ struct PrivateVehicleEditor: View {
                 }
                 ContactIdentifierField(kind: identifierKind, value: $identifier)
             }
-            .buscaPilaRowStyle()
+            .plugiRowStyle()
         } header: {
             Text("Optional identifier")
         } footer: {
@@ -246,7 +246,7 @@ struct PrivateVehicleEditor: View {
                     action.error = nil
                 }
             }
-            .buscaPilaRowStyle()
+            .plugiRowStyle()
         }
     }
 
@@ -307,12 +307,12 @@ private struct CatalogChoice: View {
                     onSelect(value)
                     dismiss()
                 }
-                .buscaPilaRowStyle()
+                .plugiRowStyle()
             }
-            if matches.isEmpty { Text("No matches").foregroundStyle(MapPalette.muted).buscaPilaRowStyle() }
+            if matches.isEmpty { Text("No matches").foregroundStyle(MapPalette.muted).plugiRowStyle() }
         }
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always))
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .navigationTitle(title)
     }
 }

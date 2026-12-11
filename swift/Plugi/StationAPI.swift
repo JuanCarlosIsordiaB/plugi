@@ -164,7 +164,7 @@ struct StationAPI: Sendable {
     }
 
     static func baseURL() throws -> URL {
-        guard let value = Bundle.main.object(forInfoDictionaryKey: "BuscaPilaAPIBaseURL") as? String,
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "PlugiAPIBaseURL") as? String,
               let parts = URLComponents(string: value),
               let scheme = parts.scheme?.lowercased(),
               let host = parts.host?.lowercased(),
@@ -190,11 +190,11 @@ enum StationAPIError: Error {
 
     static func message(for error: Error) -> String {
         switch error {
-        case StationAPIError.missingConfiguration: "The buscaPila server URL is missing or invalid."
-        case StationAPIError.invalidRequest: "The buscaPila server could not use this request."
+        case StationAPIError.missingConfiguration: "The Plugi server URL is missing or invalid."
+        case StationAPIError.invalidRequest: "The Plugi server could not use this request."
         case StationAPIError.stationUnavailable: "This station is no longer available."
-        case is URLError: "Check your connection to buscaPila and try again."
-        default: "The buscaPila server returned an unexpected response."
+        case is URLError: "Check your connection to Plugi and try again."
+        default: "The Plugi server returned an unexpected response."
         }
     }
 }

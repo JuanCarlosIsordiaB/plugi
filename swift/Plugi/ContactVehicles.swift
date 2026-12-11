@@ -82,7 +82,7 @@ struct VehiclesView: View {
                         Button("Retry") { Task { await load() } }
                     }
                 }
-                .buscaPilaRowStyle()
+                .plugiRowStyle()
             }
             .disabled(saving || reading)
             .alert("Let drivers contact you about this EV?", isPresented: Binding(get: { offer != nil }, set: { if !$0 { offer = nil } }), presenting: offer) { identifier in
@@ -99,15 +99,15 @@ struct VehiclesView: View {
                             .buttonStyle(AccountPrimaryButtonStyle())
                             .disabled(!formReady)
                 }
-                .buscaPilaRowStyle()
+                .plugiRowStyle()
             } header: {
                 Text("Register for driver contact")
             } footer: {
                 Text("A Mexican-issued plate or a VIN is enough; you can enter both. Register only a vehicle you own. Ownership is self-declared. Other drivers can contact you about charging using the identifier you register.")
             }
             .disabled(saving || reading)
-            if let actionError { ContactFeedback(text: actionError, isError: true).buscaPilaRowStyle() }
-            if let notice { ContactFeedback(text: notice).buscaPilaRowStyle() }
+            if let actionError { ContactFeedback(text: actionError, isError: true).plugiRowStyle() }
+            if let notice { ContactFeedback(text: notice).plugiRowStyle() }
         }
         .navigationDestination(isPresented: $editingPrivateVehicle) {
             PrivateVehicleEditor(session: session, initial: selectedPrivateVehicle)
@@ -120,7 +120,7 @@ struct VehiclesView: View {
             }
         }
         .navigationTitle("My vehicles")
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .scrollDismissesKeyboard(.interactively)
         .task { await load() }
         .refreshable { await load() }
@@ -257,7 +257,7 @@ struct DriverContactView: View {
         }
         .disabled(working)
         .navigationTitle("Contact a driver")
-        .buscaPilaFormStyle()
+        .plugiFormStyle()
         .scrollDismissesKeyboard(.interactively)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: accepted)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: recipient != nil)

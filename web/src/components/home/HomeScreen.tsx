@@ -40,7 +40,7 @@ function normalize(value: string) {
   return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("en-US");
 }
 
-/** The map home screen: BuscaPilaHome + StationMapView from the iOS app. */
+/** The map home screen: PlugiHome + StationMapView from the iOS app. */
 export function HomeScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -268,6 +268,7 @@ export function HomeScreen() {
           receivedAt={receivedAt}
           userPosition={location.position}
           reduceMotion={reduceMotion}
+          bottomInset={desktop ? 0 : heights[detent]}
           onRegionChange={onRegionChange}
           onSelect={selectGroup}
         />

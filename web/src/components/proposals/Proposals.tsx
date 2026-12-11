@@ -1,12 +1,12 @@
 "use client";
 
-import { ChevronRight, CircleCheck, CircleX, Clock, ListChecks, MapPinPlus } from "lucide-react";
+import { ChevronRight, CircleCheck, CircleX, Clock, MapPin, MapPinPlus, PlugZap } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Feedback } from "@/components/community/Feedback";
-import { Panel, Progress, toneClass, uiStyles } from "@/components/ui/controls";
-import { Group, GroupRow } from "@/components/ui/Group";
+import { EmptyState, Panel, Progress, toneClass, uiStyles } from "@/components/ui/controls";
+import { Group, GroupRow, RowIcon } from "@/components/ui/Group";
 import { api, errorMessage, isAbort } from "@/lib/client";
 import { validId } from "@/lib/contact";
 import { cx } from "@/lib/cx";
@@ -43,43 +43,55 @@ export function Proposals() {
     return () => controller.abort();
   }, [attempt]);
 
+  const proposeLink = (
+    <Link href="/proposals/new" className={uiStyles.primary}>
+      <MapPinPlus size={19} strokeWidth={2.2} aria-hidden />
+      Propose a station
+    </Link>
+  );
+
   return (
     <div className={styles.column}>
-      <Link href="/proposals/new" className={uiStyles.primary}>
-        <MapPinPlus size={19} strokeWidth={2.2} aria-hidden />
-        Propose a station
-      </Link>
       {failure ? (
-        <Panel>
-          <Feedback text={failure} error />
-          <button type="button" className={styles.secondary} onClick={() => { setFailure(null); setAttempt((value) => value + 1); }}>Retry</button>
-        </Panel>
+        <>
+          {proposeLink}
+          <div className={styles.actions}>
+            <Feedback text={failure} error />
+            <button type="button" className={styles.secondary} onClick={() => { setFailure(null); setAttempt((value) => value + 1); }}>Retry</button>
+          </div>
+        </>
       ) : proposals ? (
         proposals.length === 0 ? (
           <Panel>
-            <span className={styles.headline} style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--muted)" }}>
-              <ListChecks size={20} aria-hidden />
-              No station proposals yet.
-            </span>
+            <EmptyState
+              icon={<MapPinPlus size={24} strokeWidth={2.2} />}
+              title="No station proposals yet."
+              message="Know a charger that is missing from the map? Suggest it and track its review here."
+              action={proposeLink}
+            />
           </Panel>
         ) : (
-          <ul style={{ display: "flex", flexDirection: "column", gap: 12, listStyle: "none", margin: 0, padding: 0 }}>
-            {proposals.map((proposal) => (
-              <li key={proposal.id}>
-                <Link href={"/proposals/" + proposal.id} className={cx(uiStyles.panel, styles.proposal)} style={{ flexDirection: "row" }}>
-                  <span className={styles.proposalText}>
-                    <span className={styles.headline} style={{ overflowWrap: "anywhere" }}>{proposal.station?.name}</span>
-                    <StatusChip status={proposal.status} />
-                    <span className={styles.caption}>Submitted {dateLabel(proposal.createdAt)}</span>
-                  </span>
-                  <ChevronRight size={16} strokeWidth={2.6} style={{ color: "var(--muted)", flex: "none" }} aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <>
+            {proposeLink}
+            <ul className={styles.cardList}>
+              {proposals.map((proposal) => (
+                <li key={proposal.id}>
+                  <Link href={"/proposals/" + proposal.id} className={cx(uiStyles.panel, styles.proposal)}>
+                    <RowIcon><MapPin size={18} strokeWidth={2.2} /></RowIcon>
+                    <span className={styles.proposalText}>
+                      <span className={styles.headline} style={{ overflowWrap: "anywhere" }}>{proposal.station?.name}</span>
+                      <StatusChip status={proposal.status} />
+                      <span className={styles.caption}>Submitted {dateLabel(proposal.createdAt)}</span>
+                    </span>
+                    <ChevronRight size={18} strokeWidth={2.4} className={styles.chevron} aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
         )
       ) : (
-        <Panel><Progress label="Loading proposals…" /></Panel>
+        <Progress label="Loading proposals…" />
       )}
     </div>
   );
@@ -121,10 +133,11 @@ export function ProposalDetail() {
     return (
       <div className={styles.form}>
         {failure ? (
-          <Group>
-            <GroupRow><Feedback text={failure} error /></GroupRow>
-            {valid && <GroupRow><button type="button" className={styles.rowButton} onClick={() => { setFailure(null); setAttempt((value) => value + 1); }}>Retry</button></GroupRow>}
-          </Group>
+          <div className={styles.actions}>
+            <Feedback text={failure} error />
+            {valid && <button type="button" className={styles.secondary} onClick={() => { setFailure(null); setAttempt((value) => value + 1); }}>Retry</button>}
+            <Link href="/proposals" className={styles.textLink}>Back to proposals</Link>
+          </div>
         ) : (
           <Progress label="Loading proposal…" />
         )}
@@ -135,19 +148,26 @@ export function ProposalDetail() {
   const { station } = proposal;
   return (
     <div className={styles.form}>
-      <Group header={station.name}>
-        <GroupRow><span style={{ overflowWrap: "anywhere" }}>{station.address}</span></GroupRow>
-        <GroupRow>
-          <span className={styles.labeled} style={{ alignItems: "center" }}><span>Review status</span><StatusChip status={proposal.status} /></span>
-        </GroupRow>
+      <Panel>
+        <div className={styles.proposalHero}>
+          <h2 className={styles.proposalName}>{station.name}</h2>
+          <p className={styles.muted} style={{ overflowWrap: "anywhere" }}>{station.address}</p>
+          <span className={styles.labeled} style={{ alignItems: "center", justifyContent: "flex-start" }}>
+            <span className="visually-hidden">Review status</span>
+            <StatusChip status={proposal.status} />
+          </span>
+        </div>
+      </Panel>
+      <Group header="Details">
         <Labeled label="Submitted" value={dateLabel(proposal.createdAt)} />
         {proposal.reviewedAt && <Labeled label="Reviewed" value={dateLabel(proposal.reviewedAt)} />}
         <Labeled label="Coordinates" value={`${station.latitude}, ${station.longitude}`} />
         {proposal.status === "approved" && proposal.stationId && (
           <GroupRow>
-            <Link href={"/?station=" + proposal.stationId} className={styles.rowButton} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <Link href={"/?station=" + proposal.stationId} className={cx(styles.rowButton, styles.rowButtonStrong)}>
+              <MapPin size={18} strokeWidth={2.2} aria-hidden />
               View published station
-              <ChevronRight size={18} aria-hidden />
+              <ChevronRight size={18} strokeWidth={2.4} style={{ marginLeft: "auto" }} aria-hidden />
             </Link>
           </GroupRow>
         )}
@@ -155,7 +175,8 @@ export function ProposalDetail() {
       <Group header="Chargers">
         {station.chargers.map((charger, index) => (
           <GroupRow key={index}>
-            <div className={styles.rowStack}>
+            <RowIcon><PlugZap size={18} strokeWidth={2.2} /></RowIcon>
+            <div className={styles.rowStack} style={{ gap: 2 }}>
               <span className={styles.headline}>{charger.label}</span>
               <span className={styles.muted}>{charger.connectorTypes.map(connectorLabel).join(", ")}</span>
               {charger.latitude !== null && charger.longitude !== null && (

@@ -36,7 +36,7 @@ export async function exchange(request: Request, path: string, init: BackendInit
       return jsonResponse(reply);
     }
   }
-  return jsonResponse({ message: "The buscaPila server returned an unexpected response." }, 502);
+  return jsonResponse({ message: "The Plugi server returned an unexpected response." }, 502);
 }
 
 /** Shared guard for session POST handlers: same-origin check and a parsed JSON object body. */

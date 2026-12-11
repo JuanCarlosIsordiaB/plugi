@@ -1,4 +1,4 @@
-name: buscapila
+name: plugi
 services:
   database:
     image: postgres:18

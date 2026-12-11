@@ -2,8 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { AccountField, Group } from "@/components/ui/Group";
-import { PrimaryButton } from "@/components/ui/controls";
+import { ErrorBox, PasswordInput, PrimaryButton } from "@/components/ui/controls";
 import { api, errorMessage } from "@/lib/client";
 import { PASSWORD_REQUIREMENTS, validNewPassword } from "@/lib/passwords";
 import { useSession } from "@/lib/session";
@@ -36,33 +35,29 @@ export function ChangePassword() {
 
   return (
     <form className={styles.list} onSubmit={submit} noValidate>
-      <Group footer={PASSWORD_REQUIREMENTS + " Changing your password signs you out of all sessions."}>
-        <AccountField label="Current password" htmlFor="current-password">
-          <input
-            id="current-password"
-            className={styles.rowInput}
-            type="password"
-            autoComplete="current-password"
-            placeholder="Current password"
-            value={current}
-            disabled={pending}
-            onChange={(event) => setCurrent(event.target.value)}
-          />
-        </AccountField>
-        <AccountField label="New password" htmlFor="new-password">
-          <input
-            id="new-password"
-            className={styles.rowInput}
-            type="password"
-            autoComplete="new-password"
-            placeholder="New password"
-            value={next}
-            disabled={pending}
-            onChange={(event) => setNext(event.target.value)}
-          />
-        </AccountField>
-      </Group>
-      {error && <p className={styles.rowError} role="alert">{error}</p>}
+      <div className={styles.stack}>
+        <PasswordInput
+          id="current-password"
+          label="Current password"
+          autoComplete="current-password"
+          value={current}
+          disabled={pending}
+          onChange={(event) => setCurrent(event.target.value)}
+        />
+        <PasswordInput
+          id="new-password"
+          label="New password"
+          autoComplete="new-password"
+          aria-describedby="new-password-hint"
+          value={next}
+          disabled={pending}
+          onChange={(event) => setNext(event.target.value)}
+        />
+        <p id="new-password-hint" className={styles.hint}>
+          {PASSWORD_REQUIREMENTS} Changing your password signs you out of all sessions.
+        </p>
+      </div>
+      {error && <ErrorBox>{error}</ErrorBox>}
       <PrimaryButton type="submit" disabled={!valid} pending={pending} pendingLabel="Updating password…">Change password</PrimaryButton>
     </form>
   );

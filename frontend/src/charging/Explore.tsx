@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
   Dimensions,
+  Image,
   PanResponder,
   Pressable,
   ScrollView,
@@ -16,11 +18,14 @@ import {
 } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import stationSearch from '../../assets/mascot/station-search.png';
 import { type Station, request, useSignedIn } from './api';
 import { isFavorite, loadFavorites, useFavoriteIds } from './favorites';
 import { P } from '../theme';
 
 const { height: SCREEN_H } = Dimensions.get('window');
+// Liquid Glass needs iOS 26+; elsewhere the drawer keeps its opaque paper background.
+const DRAWER_GLASS = isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
 const SNAP_COLLAPSED = 72;
 const SNAP_MID = Math.round(SCREEN_H * 0.44);
 const SNAP_EXPANDED = Math.round(SCREEN_H * 0.82);
@@ -220,7 +225,16 @@ export default function Explore() {
       </View>
 
       {/* Bottom drawer */}
-      <Animated.View style={[styles.drawer, { height: drawerH, paddingBottom: insets.bottom }]}>
+      <Animated.View style={[styles.drawer, DRAWER_GLASS && styles.drawerGlass, { height: drawerH, paddingBottom: insets.bottom }]}>
+        {DRAWER_GLASS && (
+          <GlassView
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+            glassEffectStyle="regular"
+            colorScheme="light"
+            tintColor="rgba(248,247,242,0.55)"
+          />
+        )}
         {/* Grip */}
         <View {...panResponder.panHandlers} style={styles.grip}>
           <View style={styles.gripHandle} />
@@ -306,7 +320,7 @@ function StationRow({ station: s, selected, onPress }: { station: Station; selec
         <View style={[styles.chip, { backgroundColor: colors.bg }]}>
           <Text style={[styles.chipText, { color: colors.text }]}>{availLabel(s.counts)}</Text>
         </View>
-        {fav && <Ionicons name="heart" size={10} color="rgba(220,38,38,0.75)" style={{ marginTop: 4 }} />}
+        {fav && <Ionicons name="heart" size={18} color="rgb(220,38,38)" style={{ marginTop: 4 }} />}
       </View>
     </Pressable>
   );
@@ -347,7 +361,7 @@ function ErrorRow({ message, onRetry }: { message: string; onRetry: () => void }
 function EmptyRow({ hasFilters, onClear }: { hasFilters: boolean; onClear: () => void }) {
   return (
     <View style={styles.msgBox}>
-      <Ionicons name="map-outline" size={20} color={P.ink} style={{ marginBottom: 6 }} />
+      <Image source={stationSearch} style={styles.emptyIllustration} resizeMode="contain" />
       <Text style={{ fontWeight: '700', fontSize: 15, color: P.ink, marginBottom: 4 }}>
         {hasFilters ? 'No matching stations' : 'No stations in this area'}
       </Text>
@@ -366,6 +380,7 @@ function EmptyRow({ hasFilters, onClear }: { hasFilters: boolean; onClear: () =>
 const styles = StyleSheet.create({
   root: { flex: 1 },
   map: { ...StyleSheet.absoluteFill },
+  emptyIllustration: { width: 64, height: 64, marginBottom: 6 },
 
   searchWrap: { position: 'absolute', maxWidth: 300 },
   searchBar: {
@@ -412,8 +427,8 @@ const styles = StyleSheet.create({
   drawer: {
     position: 'absolute',
     bottom: 0,
-    left: 0,
-    right: 0,
+    left: 6,
+    right: 6,
     backgroundColor: P.paper,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
@@ -424,6 +439,8 @@ const styles = StyleSheet.create({
     elevation: 8,
     overflow: 'hidden',
   },
+  // The tinted GlassView supplies the surface, so the map shows through softly.
+  drawerGlass: { backgroundColor: 'transparent' },
   grip: { paddingBottom: 2 },
   gripHandle: {
     width: 36,

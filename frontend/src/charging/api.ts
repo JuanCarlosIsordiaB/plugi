@@ -58,7 +58,7 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
     response = await fetch(base + path, { ...options, credentials: 'omit', cache: 'no-store' });
   } catch (cause) {
     if (options?.signal?.aborted) throw cause;
-    throw new Error('Cannot reach buscaPila. Check your connection and try again.');
+    throw new Error('Cannot reach Plugi. Check your connection and try again.');
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null);

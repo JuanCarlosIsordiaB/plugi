@@ -9,7 +9,7 @@ enum APIError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .status(_, let message): message
-        case .invalidResponse: "The buscaPila server returned an unexpected response."
+        case .invalidResponse: "The Plugi server returned an unexpected response."
         }
     }
 }

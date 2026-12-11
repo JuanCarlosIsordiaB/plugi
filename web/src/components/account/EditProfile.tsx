@@ -2,8 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { AccountField, Group, GroupButton, GroupRow } from "@/components/ui/Group";
-import { PrimaryButton, Progress } from "@/components/ui/controls";
+import { CapsuleButton, ErrorBox, FieldInput, PrimaryButton, Progress } from "@/components/ui/controls";
 import { api, errorMessage } from "@/lib/client";
 import type { AccountProfile } from "@/lib/session";
 import { useSession } from "@/lib/session";
@@ -38,10 +37,10 @@ export function EditProfile() {
   if (error) {
     return (
       <div className={styles.list}>
-        <Group>
-          <GroupRow><span className={styles.rowError} role="alert">{error}</span></GroupRow>
-          <GroupButton onClick={reload}>Retry</GroupButton>
-        </Group>
+        <div className={styles.stack}>
+          <ErrorBox>{error}</ErrorBox>
+          <CapsuleButton tone="tonal" onClick={reload}>Retry</CapsuleButton>
+        </div>
       </div>
     );
   }
@@ -80,27 +79,27 @@ function EditProfileForm({ original }: { original: Values }) {
 
   return (
     <form className={styles.list} onSubmit={submit} noValidate>
-      <Group footer={blank ? "Each changed field needs a value." : undefined}>
+      <div className={styles.stack}>
         {FIELDS.map(({ key, label, autoComplete }) => (
-          <AccountField key={key} label={label} htmlFor={"profile-" + key}>
-            <input
-              id={"profile-" + key}
-              className={styles.rowInput}
-              type={key === "avatar" ? "url" : "text"}
-              inputMode={key === "avatar" ? "url" : undefined}
-              autoCapitalize={key === "avatar" ? "none" : "words"}
-              autoCorrect={key === "avatar" ? "off" : undefined}
-              autoComplete={autoComplete}
-              placeholder={label}
-              maxLength={key === "avatar" ? 2048 : 128}
-              value={draft[key]}
-              disabled={pending}
-              onChange={(event) => setDraft((previous) => ({ ...previous, [key]: event.target.value }))}
-            />
-          </AccountField>
+          <FieldInput
+            key={key}
+            id={"profile-" + key}
+            label={label}
+            type={key === "avatar" ? "url" : "text"}
+            inputMode={key === "avatar" ? "url" : undefined}
+            autoCapitalize={key === "avatar" ? "none" : "words"}
+            autoCorrect={key === "avatar" ? "off" : undefined}
+            autoComplete={autoComplete}
+            placeholder={key === "avatar" ? "https://" : undefined}
+            maxLength={key === "avatar" ? 2048 : 128}
+            value={draft[key]}
+            disabled={pending}
+            onChange={(event) => setDraft((previous) => ({ ...previous, [key]: event.target.value }))}
+          />
         ))}
-      </Group>
-      {error && <p className={styles.rowError} role="alert">{error}</p>}
+        {blank && <p className={styles.hint} role="status">Each changed field needs a value.</p>}
+      </div>
+      {error && <ErrorBox>{error}</ErrorBox>}
       <PrimaryButton type="submit" disabled={!changed || blank} pending={pending} pendingLabel="Saving…">Save profile</PrimaryButton>
     </form>
   );

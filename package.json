@@ -1,8 +1,8 @@
 {
-  "name": "buscapila",
+  "name": "plugi",
   "version": "1.0.0",
   "private": true,
-  "description": "buscaPila mobile application, web application, and API",
+  "description": "Plugi mobile application, web application, and API",
   "scripts": {
     "setup": "npm --prefix frontend ci && npm --prefix backend ci && npm --prefix web ci",
     "start": "npm run dev:frontend",

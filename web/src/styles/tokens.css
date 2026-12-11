@@ -1,4 +1,4 @@
-/* buscaPila design tokens, mirrored from MapPalette in swift/buscaPila/StationMapView.swift. */
+/* Plugi design tokens, mirrored from MapPalette in swift/Plugi/StationMapView.swift. */
 :root {
   color-scheme: light;
 
@@ -16,6 +16,7 @@
   --failure: #fff0ec;
   --failure-text: #743421;
   --favorite: #ff3b30;
+  --danger: #d70015;
 
   /* RGB channels for translucent variants. */
   --ink-rgb: 30 40 34;
@@ -35,6 +36,13 @@
   --footnote: 400 13px/18px var(--font);
   --caption: 400 12px/16px var(--font);
   --caption2: 400 11px/13px var(--font);
+  --large-title: 700 34px/41px var(--font);
+
+  /* Cards and panels, matching the map drawer and station cards. */
+  --radius-card: 20px;
+  --shadow-card: 0 1px 2px rgb(var(--ink-rgb) / 0.04), 0 2px 16px rgb(var(--ink-rgb) / 0.06);
+  --hover-fill: rgb(var(--green-rgb) / 0.05);
+  --press-fill: rgb(var(--green-rgb) / 0.09);
 
   --focus-ring: 0 0 0 3px rgb(var(--green-rgb) / 0.35);
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);

@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,12 +14,19 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import mascot from '../../assets/mascot/mascot.png';
 import { signIn, signUp, startSession, verifyCode } from './api';
 import { loadFavorites } from './favorites';
 import { P } from '../theme';
 
 type Step = 'signIn' | 'signUp' | 'verify2fa';
+
+const mascotEntrance = FadeInDown
+  .withInitialValues({ opacity: 0.7, transform: [{ translateY: 8 }] })
+  .duration(360)
+  .reduceMotion(ReduceMotion.System);
 
 interface Props { onDone?: () => void }
 
@@ -62,9 +70,9 @@ export default function Auth({ onDone }: Props) {
   const codeRef = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
 
   const stepMeta = {
-    signIn: { title: 'Sign in', subtitle: 'Manage your vehicles, messages, and station activity.', icon: 'flash', button: 'Sign in' },
-    signUp: { title: 'Create account', subtitle: 'Connect with EV stations and the driving community.', icon: 'person-add', button: 'Create account' },
-    verify2fa: { title: 'Verify your sign-in', subtitle: 'Enter the 6-digit code from your authenticator app.', icon: 'shield-checkmark', button: 'Verify code' },
+    signIn: { title: 'Sign in', subtitle: 'Manage your vehicles, messages, and station activity.', button: 'Sign in' },
+    signUp: { title: 'Create account', subtitle: 'Connect with EV stations and the driving community.', button: 'Create account' },
+    verify2fa: { title: 'Verify your sign-in', subtitle: 'Enter the 6-digit code from your authenticator app.', button: 'Verify code' },
   }[step];
 
   const canSubmit = step === 'verify2fa'
@@ -120,10 +128,15 @@ export default function Auth({ onDone }: Props) {
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 44 }]}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Brand mark */}
-        <View style={styles.brandMark}>
-          <Ionicons name={stepMeta.icon as any} size={28} color={P.surface} />
-        </View>
+        {step === 'verify2fa' ? (
+          <View style={styles.securityMark} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <Ionicons name="shield-checkmark" size={28} color={P.surface} />
+          </View>
+        ) : (
+          <Animated.View entering={mascotEntrance} style={styles.mascotMark}>
+            <Image source={mascot} style={styles.mascot} resizeMode="contain" />
+          </Animated.View>
+        )}
         <Text style={styles.title}>{stepMeta.title}</Text>
         <Text style={styles.subtitle}>{stepMeta.subtitle}</Text>
 
@@ -235,7 +248,9 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: P.paper },
   scroll: { paddingHorizontal: 28, paddingTop: 36, alignItems: 'stretch', maxWidth: 460, alignSelf: 'center', width: '100%' },
 
-  brandMark: {
+  mascotMark: { alignSelf: 'center', marginBottom: 18 },
+  mascot: { width: 78, height: 78 },
+  securityMark: {
     width: 68,
     height: 68,
     borderRadius: 34,

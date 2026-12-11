@@ -1,8 +1,9 @@
 "use client";
 
+import { ShieldCheck, ShieldOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { AccountField, Group, GroupButton, GroupRow, groupStyles } from "@/components/ui/Group";
-import { Progress } from "@/components/ui/controls";
+import { Group, GroupRow, RowIcon } from "@/components/ui/Group";
+import { CapsuleButton, ErrorBox, FieldInput, PrimaryButton, Progress } from "@/components/ui/controls";
 import { api, errorMessage } from "@/lib/client";
 import { cx } from "@/lib/cx";
 import { validAuthCode } from "@/lib/passwords";
@@ -26,10 +27,10 @@ export function TwoFactor() {
     if (loadError) {
       return (
         <div className={styles.list}>
-          <Group>
-            <GroupRow><span className={styles.rowError} role="alert">{loadError}</span></GroupRow>
-            <GroupButton onClick={reload}>Retry</GroupButton>
-          </Group>
+          <div className={styles.stack}>
+            <ErrorBox>{loadError}</ErrorBox>
+            <CapsuleButton tone="tonal" onClick={reload}>Retry</CapsuleButton>
+          </div>
         </div>
       );
     }
@@ -71,62 +72,64 @@ export function TwoFactor() {
   const qrIsImage = setup?.qrCode.startsWith("data:image/") ?? false;
 
   return (
-    <form className={styles.list} onSubmit={submit} noValidate>
+    <form className={styles.list} onSubmit={submit} noValidate aria-busy={pending}>
       <Group>
         <GroupRow>
+          <RowIcon accent={enabled}>{enabled ? <ShieldCheck size={18} strokeWidth={2.2} /> : <ShieldOff size={18} strokeWidth={2.2} />}</RowIcon>
           <span>Authenticator</span>
-          <span className={groupStyles.rowValue}>{enabled ? "Enabled" : "Disabled"}</span>
+          <span className={cx(styles.statusPill, enabled ? styles.statusOn : styles.statusOff)}>{enabled ? "Enabled" : "Disabled"}</span>
         </GroupRow>
       </Group>
 
       {setup && (
-        <Group header="Add buscaPila to your authenticator">
-          {qrIsImage && (
-            <div className={styles.qr}>
-              {/* A server-generated data URL; next/image adds nothing for inline images. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={setup.qrCode} alt="Authenticator setup QR code" width={220} height={220} />
-            </div>
-          )}
-          <GroupRow><span className={styles.rowMuted} style={{ font: "var(--body)" }}>Use this setup key if you cannot scan the code.</span></GroupRow>
-          <GroupRow><span className={styles.secret}>{setup.secret}</span></GroupRow>
+        <Group header="Add Plugi to your authenticator">
+          <div className={styles.setup}>
+            {qrIsImage && (
+              <div className={styles.qr}>
+                {/* A server-generated data URL; next/image adds nothing for inline images. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={setup.qrCode} alt="Authenticator setup QR code" width={220} height={220} />
+              </div>
+            )}
+            <p className={styles.setupHint}>Use this setup key if you cannot scan the code.</p>
+            <span className={styles.secret}>{setup.secret}</span>
+          </div>
         </Group>
       )}
 
-      <Group>
+      <div className={styles.stack}>
         {enabled || setup ? (
           <>
-            <AccountField label="Six-digit authenticator code" htmlFor="totp-code">
-              <input
-                id="totp-code"
-                className={styles.rowInput}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]*"
-                maxLength={6}
-                placeholder="Six-digit authenticator code"
-                value={code}
-                disabled={pending}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-              />
-            </AccountField>
-            <button
-              type="submit"
-              className={cx(groupStyles.groupRow, enabled && groupStyles.destructive)}
-              style={enabled ? undefined : { color: "var(--green)" }}
-              disabled={!validAuthCode(code) || pending}
-            >
-              {enabled ? "Disable two-factor authentication" : "Verify and enable"}
-            </button>
+            <FieldInput
+              id="totp-code"
+              label="Six-digit authenticator code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={6}
+              placeholder="000000"
+              value={code}
+              disabled={pending}
+              onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+            />
+            {enabled ? (
+              <CapsuleButton tone="danger" type="submit" disabled={!validAuthCode(code)} pending={pending}>
+                Disable two-factor authentication
+              </CapsuleButton>
+            ) : (
+              <PrimaryButton type="submit" disabled={!validAuthCode(code)} pending={pending}>
+                Verify and enable
+              </PrimaryButton>
+            )}
           </>
         ) : (
-          <button type="button" className={groupStyles.groupRow} style={{ color: "var(--green)" }} onClick={startSetup} disabled={pending}>
+          <PrimaryButton onClick={startSetup} pending={pending}>
+            <ShieldCheck size={18} strokeWidth={2.2} aria-hidden />
             Set up authenticator
-          </button>
+          </PrimaryButton>
         )}
-        {error && <GroupRow><span className={styles.rowError} role="alert">{error}</span></GroupRow>}
-        {pending && <GroupRow><span className={styles.rowMuted}>Please wait…</span></GroupRow>}
-      </Group>
+        {error && <ErrorBox>{error}</ErrorBox>}
+      </div>
     </form>
   );
 }

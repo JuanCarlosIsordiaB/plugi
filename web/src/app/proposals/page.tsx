@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "My proposals" };
 
 export default function Page() {
   return (
-    <SheetPage title="My proposals" leading={{ kind: "back", href: "/account", label: "Account" }}>
+    <SheetPage title="My proposals" subtitle="Suggest charging stations and track their review." leading={{ kind: "back", href: "/account", label: "Account" }}>
       <AccountGate>
         <Proposals />
       </AccountGate>
