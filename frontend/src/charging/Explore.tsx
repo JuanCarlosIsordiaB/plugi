@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -57,6 +58,31 @@ function availColors(counts: Station['counts']): { text: string; bg: string } {
   if (counts.out_of_service > 0) return { text: P.failureText, bg: P.failure };
   return { text: P.muted, bg: P.wash };
 }
+
+function StationMarker({ counts }: { station: Station; counts: Station['counts'] }) {
+  const colors = availColors(counts);
+  const label = availLabel(counts);
+  return (
+    <View style={[markerStyles.wrap, { backgroundColor: colors.bg, borderColor: colors.text + '99' }]}>
+      <Text style={[markerStyles.text, { color: colors.text }]} numberOfLines={1}>{label}</Text>
+    </View>
+  );
+}
+
+const markerStyles = StyleSheet.create({
+  wrap: {
+    borderRadius: 10,
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    shadowColor: '#1E2822',
+    shadowOpacity: 0.14,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 3,
+  },
+  text: { fontSize: 11, fontWeight: '700' },
+});
 
 export default function Explore() {
   const insets = useSafeAreaInsets();
@@ -148,7 +174,7 @@ export default function Explore() {
 
   const hasFilters = availableOnly || favoritesOnly || search.trim().length > 0;
 
-  const topOffset = insets.top + 10;
+  const headerTop = insets.top + 6;
 
   return (
     <View style={styles.root}>
@@ -156,37 +182,62 @@ export default function Explore() {
         ref={mapRef}
         style={styles.map}
         initialRegion={INITIAL_REGION}
+        mapType="mutedStandard"
         onRegionChangeComplete={r => { setRegion(r); loadStations(r); }}
         showsUserLocation
         showsCompass={false}
         toolbarEnabled={false}
+        showsPointsOfInterests={false}
       >
         {stations.map(s => (
           <Marker
             key={s.id}
             coordinate={{ latitude: s.latitude, longitude: s.longitude }}
-            pinColor={markerColor(s.counts)}
+            tracksViewChanges={false}
             onPress={() => {
               setSelectedId(s.id);
               snapTo(SNAP_MID);
               setFilterOpen(false);
             }}
-          />
+          >
+            <StationMarker station={s} counts={s.counts} />
+          </Marker>
         ))}
       </MapView>
 
+      {/* Floating header nav — matches iOS BuscaPilaHome header with thinMaterial blur */}
+      <BlurView intensity={60} tint="light" style={[styles.headerWrap, { top: headerTop }]}>
+        <View style={styles.headerInner}>
+          <TouchableOpacity style={styles.brandBtn} activeOpacity={0.8}>
+            <View style={styles.brandIcon}>
+              <Ionicons name="flash" size={16} color={P.green} />
+            </View>
+            <Text style={styles.brandText}>buscaPila</Text>
+          </TouchableOpacity>
+          <View style={{ flex: 1 }} />
+          <TouchableOpacity style={styles.headerIconBtn} onPress={() => router.push('/messages')}>
+            <Ionicons name="chatbubble-outline" size={20} color={P.green} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerIconBtn} onPress={() => router.push('/login')}>
+            <Ionicons name="person-circle-outline" size={22} color={P.green} />
+          </TouchableOpacity>
+        </View>
+      </BlurView>
+
       {/* Search bar */}
-      <View style={[styles.searchWrap, { top: topOffset, right: 14 }]}>
+      <View style={[styles.searchWrap, { top: headerTop + 54, left: 14 }]}>
         <TouchableOpacity
           style={[styles.searchBar, filterOpen && styles.searchBarOpen]}
           onPress={() => { setFilterOpen(o => !o); (searchRef.current as any)?.focus(); }}
           activeOpacity={0.85}
         >
-          <Ionicons name="search" size={16} color={filterOpen ? P.ink : P.muted} />
-          <Text style={[styles.searchLabel, { color: filterOpen ? P.ink : P.muted }]}>
-            {search.trim() || 'Search'}
+          <Ionicons name="search" size={15} color={P.ink} style={{ fontWeight: '700' }} />
+          <Text style={styles.searchLabel}>
+            {hasFilters ? 'Search & filters' : 'Search stations'}
           </Text>
-          {hasFilters && <View style={styles.filterDot} />}
+          {hasFilters && (
+            <Ionicons name="options" size={15} color={P.green} />
+          )}
         </TouchableOpacity>
 
         {filterOpen && (
@@ -367,23 +418,61 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   map: { ...StyleSheet.absoluteFill },
 
-  searchWrap: { position: 'absolute', maxWidth: 300 },
+  headerWrap: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    borderRadius: 14,
+    overflow: 'hidden',
+    shadowColor: P.green,
+    shadowOpacity: 0.12,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+    borderWidth: 1,
+    borderColor: P.green + '2E',
+  },
+  headerInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: P.surface + 'A0',
+  },
+  brandBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingRight: 4 },
+  brandIcon: {
+    width: 34, height: 34,
+    backgroundColor: P.lime,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandText: { fontSize: 20, fontWeight: '700', color: P.ink, letterSpacing: -0.5 },
+  headerIconBtn: {
+    width: 36, height: 36,
+    backgroundColor: P.wash + 'CC',
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 2,
+  },
+  searchWrap: { position: 'absolute', maxWidth: 330 },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
     backgroundColor: P.paper,
     borderRadius: 999,
-    paddingHorizontal: 14,
+    paddingHorizontal: 18,
     height: 50,
     shadowColor: P.ink,
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.14,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 3 },
     elevation: 4,
   },
   searchBarOpen: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
-  searchLabel: { fontSize: 14, fontWeight: '500', flex: 1 },
+  searchLabel: { fontSize: 14, fontWeight: '600', color: P.ink, flex: 1 },
   filterDot: { width: 7, height: 7, borderRadius: 999, backgroundColor: P.green },
   filterPanel: {
     backgroundColor: P.paper,
@@ -426,10 +515,10 @@ const styles = StyleSheet.create({
   },
   grip: { paddingBottom: 2 },
   gripHandle: {
-    width: 36,
+    width: 42,
     height: 4,
     borderRadius: 2,
-    backgroundColor: P.line,
+    backgroundColor: P.green + '72',
     alignSelf: 'center',
     marginTop: 10,
     marginBottom: 6,

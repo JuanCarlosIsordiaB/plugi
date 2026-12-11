@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +12,7 @@ import {
 } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Auth from './Auth';
 import { type Charger, type StationDetail, request, useSignedIn } from './api';
 import { isFavorite, toggleFavorite, useFavoriteIds } from './favorites';
 import { P } from '../theme';
@@ -58,6 +60,7 @@ export default function Station() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [favError, setFavError] = useState<string | null>(null);
+  const [showAuth, setShowAuth] = useState(false);
 
   const fav = detail ? isFavorite(detail.id) : false;
 
@@ -74,7 +77,7 @@ export default function Station() {
 
   const handleFavorite = async () => {
     if (!detail) return;
-    if (!isSignedIn) { router.push('/login'); return; }
+    if (!isSignedIn) { setShowAuth(true); return; }
     setFavError(null);
     try { await toggleFavorite(detail.id); }
     catch (e) { setFavError(e instanceof Error ? e.message : 'Error'); }
@@ -174,6 +177,18 @@ export default function Station() {
           </View>
         </ScrollView>
       ) : null}
+
+      <Modal visible={showAuth} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAuth(false)}>
+        <View style={[styles.root, { paddingTop: insets.top }]}>
+          <View style={styles.navBar}>
+            <View style={{ flex: 1 }} />
+            <TouchableOpacity style={styles.iconBtn} onPress={() => setShowAuth(false)}>
+              <Ionicons name="close" size={20} color={P.muted} />
+            </TouchableOpacity>
+          </View>
+          <Auth onDone={() => setShowAuth(false)} />
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -181,27 +196,33 @@ export default function Station() {
 function ChargerCard({ charger, number, onReport }: { charger: Charger; number: number; onReport: () => void }) {
   const c = statusColors(charger.status as Status);
   return (
-    <View style={[styles.chargerCard, { borderColor: P.line }]}>
-      <View style={styles.chargerTop}>
-        {charger.latitude && (
-          <View style={styles.pinBadge}>
-            <Text style={styles.pinText}>{number}</Text>
+    <View style={[styles.chargerCard, { overflow: 'hidden' }]}>
+      {/* Left accent bar matching iOS */}
+      <View style={[styles.accentBar, { backgroundColor: c.text + 'BF' }]} />
+      <View style={styles.chargerContent}>
+        <View style={styles.chargerTop}>
+          {charger.latitude && (
+            <View style={styles.pinBadge}>
+              <Text style={styles.pinText}>{number}</Text>
+            </View>
+          )}
+          <Text style={styles.chargerLabel} numberOfLines={1}>{charger.label}</Text>
+          <View style={[styles.chip, { backgroundColor: c.bg }]}>
+            <Text style={[styles.chipText, { color: c.text }]}>{statusLabel(charger.status as Status)}</Text>
+          </View>
+        </View>
+        {charger.connectorTypes.length > 0 && (
+          <View style={styles.connectorRow}>
+            {charger.connectorTypes.map(t => <ConnectorTag key={t} type={t} />)}
           </View>
         )}
-        <Text style={styles.chargerLabel} numberOfLines={1}>{charger.label}</Text>
-        <View style={{ flex: 1 }} />
-        <View style={[styles.chip, { backgroundColor: c.bg }]}>
-          <Text style={[styles.chipText, { color: c.text }]}>{statusLabel(charger.status as Status)}</Text>
+        <View style={styles.reportRow}>
+          <View style={{ flex: 1 }} />
+          <TouchableOpacity style={styles.reportBtn} onPress={onReport}>
+            <Text style={styles.reportBtnText}>Report status</Text>
+          </TouchableOpacity>
         </View>
       </View>
-      {charger.connectorTypes.length > 0 && (
-        <View style={styles.connectorRow}>
-          {charger.connectorTypes.map(t => <ConnectorTag key={t} type={t} />)}
-        </View>
-      )}
-      <TouchableOpacity style={styles.reportBtn} onPress={onReport}>
-        <Text style={styles.reportBtnText}>Report status</Text>
-      </TouchableOpacity>
     </View>
   );
 }
@@ -228,30 +249,33 @@ const styles = StyleSheet.create({
 
   chargerCard: {
     backgroundColor: P.surface,
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 15,
     borderWidth: 1,
+    borderColor: P.line,
     shadowColor: P.ink,
     shadowOpacity: 0.07,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
+    flexDirection: 'row',
   },
+  accentBar: { width: 5, borderTopLeftRadius: 15, borderBottomLeftRadius: 15 },
+  chargerContent: { flex: 1, padding: 13, paddingLeft: 10 },
   chargerTop: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   pinBadge: { backgroundColor: P.lime, borderRadius: 999, width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
   pinText: { fontSize: 10, fontWeight: '800', color: P.ink },
   chargerLabel: { fontSize: 15, fontWeight: '700', color: P.ink, flex: 1 },
   connectorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
-  connectorTag: { backgroundColor: P.wash, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  connectorText: { fontSize: 12, fontWeight: '600', color: P.ink },
+  connectorTag: { backgroundColor: P.wash, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
+  connectorText: { fontSize: 11, fontWeight: '600', color: P.muted },
+  reportRow: { flexDirection: 'row', alignItems: 'center' },
   reportBtn: {
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: P.line,
-    paddingVertical: 10,
-    alignItems: 'center',
+    backgroundColor: P.wash,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
   },
-  reportBtnText: { fontSize: 14, fontWeight: '600', color: P.muted },
+  reportBtnText: { fontSize: 12, fontWeight: '600', color: P.ink },
 
   chip: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
   chipText: { fontSize: 11, fontWeight: '600' },
