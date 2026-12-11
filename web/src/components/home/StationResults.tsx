@@ -94,7 +94,7 @@ export function StationResults(props: StationResultsProps) {
                       </span>
                     )}
                     {isFavorite(station.id) && (
-                      <Heart size={10} className={styles.resultHeart} fill="currentColor" strokeWidth={0} aria-label="Saved station" />
+                      <Heart size={18} className={styles.resultHeart} fill="currentColor" strokeWidth={0} aria-label="Saved station" />
                     )}
                   </span>
                 </button>

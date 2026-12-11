@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { ChevronDown, ChevronUp, PanelLeftClose, RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
 import { cx } from "@/lib/cx";
 import styles from "./home.module.css";
 
@@ -20,6 +20,10 @@ interface StationDrawerProps {
   count: number | null;
   onRefresh: () => void;
   reduceMotion: boolean;
+  /** Side mode only: hides the desktop panel; the button is labelled as controlling panelId. */
+  onHide?: () => void;
+  panelId?: string;
+  hideButtonRef?: Ref<HTMLButtonElement>;
   children: ReactNode;
 }
 
@@ -32,7 +36,7 @@ interface DragState {
 
 /** Port of StationMapView.stationDrawer: grip, title with count badge, three detents and momentum drag. */
 export function StationDrawer(props: StationDrawerProps) {
-  const { mode, heights, detent, onDetent, onGripHeight, title, count, onRefresh, reduceMotion, children } = props;
+  const { mode, heights, detent, onDetent, onGripHeight, title, count, onRefresh, reduceMotion, onHide, panelId, hideButtonRef, children } = props;
   const header = useRef<HTMLDivElement>(null);
   const drag = useRef<DragState | null>(null);
   const [offset, setOffset] = useState<number | null>(null);
@@ -96,7 +100,7 @@ export function StationDrawer(props: StationDrawerProps) {
   };
 
   return (
-    <section className={cx(styles.drawer, side && styles.drawerSide)} style={style} aria-label="Stations">
+    <section id={panelId} className={cx(styles.drawer, side && styles.drawerSide)} style={style} aria-label="Stations">
       <div
         ref={header}
         className={styles.drawerHeader}
@@ -128,6 +132,11 @@ export function StationDrawer(props: StationDrawerProps) {
                 {!side && detent === 1 && (
                   <DrawerButton label="Expand station list" onClick={() => onDetent(2)}><ChevronUp size={16} strokeWidth={2.6} /></DrawerButton>
                 )}
+                {side && onHide && (
+                  <DrawerButton ref={hideButtonRef} label="Hide station list" onClick={onHide} expanded controls={panelId}>
+                    <PanelLeftClose size={16} strokeWidth={2.4} />
+                  </DrawerButton>
+                )}
               </>
             )}
           </div>
@@ -140,9 +149,18 @@ export function StationDrawer(props: StationDrawerProps) {
   );
 }
 
-function DrawerButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+interface DrawerButtonProps {
+  ref?: Ref<HTMLButtonElement>;
+  label: string;
+  onClick: () => void;
+  expanded?: boolean;
+  controls?: string;
+  children: ReactNode;
+}
+
+function DrawerButton({ ref, label, onClick, expanded, controls, children }: DrawerButtonProps) {
   return (
-    <button type="button" className={styles.drawerButton} onClick={onClick} aria-label={label}>
+    <button ref={ref} type="button" className={styles.drawerButton} onClick={onClick} aria-label={label} aria-expanded={expanded} aria-controls={controls}>
       <span aria-hidden>{children}</span>
     </button>
   );
