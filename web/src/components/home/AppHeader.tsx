@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronLeft, CircleUser, MessageCircle, Zap } from "lucide-react";
+import { ChevronLeft, CircleUser, MessageCircle } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Ref } from "react";
 import { cx } from "@/lib/cx";
@@ -22,24 +23,27 @@ export function AppHeader({ ref, active }: AppHeaderProps) {
       <div className={styles.headerBar}>
         <Link href="/" className={styles.brand} aria-label={messagesOpen ? "Back to map" : "buscaPila home"}>
           {messagesOpen && <ChevronLeft size={18} strokeWidth={2.6} className={styles.brandBack} aria-hidden />}
-          <span className={styles.brandTile} aria-hidden>
-            <Zap size={19} strokeWidth={2.2} />
-          </span>
+          <Image className={styles.brandMark} src="/mascot/mascot.png" alt="" width={34} height={34} unoptimized />
           <span className={styles.brandName}>buscaPila</span>
         </Link>
-        <nav className={styles.headerNav} aria-label="Main">
-          <Link
-            href="/messages"
-            className={cx(styles.headerButton, messagesOpen && styles.headerButtonSelected)}
-            aria-label="Messages"
-            aria-current={messagesOpen ? "page" : undefined}
-          >
-            <span><MessageCircle size={21} strokeWidth={1.9} fill={messagesOpen ? "currentColor" : "none"} aria-hidden /></span>
-          </Link>
-          <Link href="/account" className={styles.headerButton} aria-label={status === "signedIn" ? "Account" : "Sign in"}>
-            <span><CircleUser size={22} strokeWidth={1.8} aria-hidden /></span>
-          </Link>
-        </nav>
+        {status === "signedIn" && (
+          <nav className={styles.headerNav} aria-label="Main">
+            <Link
+              href="/messages"
+              className={cx(styles.headerButton, messagesOpen && styles.headerButtonSelected)}
+              aria-label="Messages"
+              aria-current={messagesOpen ? "page" : undefined}
+            >
+              <span><MessageCircle size={21} strokeWidth={1.9} fill={messagesOpen ? "currentColor" : "none"} aria-hidden /></span>
+            </Link>
+            <Link href="/account" className={styles.headerButton} aria-label="Account">
+              <span><CircleUser size={22} strokeWidth={1.8} aria-hidden /></span>
+            </Link>
+          </nav>
+        )}
+        {status === "signedOut" && (
+          <Link href="/login" className={styles.headerSignIn}>Sign in</Link>
+        )}
       </div>
     </header>
   );

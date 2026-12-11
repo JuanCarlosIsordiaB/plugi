@@ -1,6 +1,7 @@
 "use client";
 
-import { CirclePlus, Heart, Map as MapIcon } from "lucide-react";
+import { CirclePlus, Heart } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { MapError, Progress, toneClass } from "@/components/ui/controls";
@@ -51,7 +52,8 @@ export function StationResults(props: StationResultsProps) {
         <Progress label="Loading stations…" />
       ) : listed.length === 0 ? (
         <div className={styles.empty}>
-          <h3 className={styles.emptyTitle}><MapIcon size={18} strokeWidth={2.2} aria-hidden />{hasFilters ? "No matching stations" : "No stations in this area"}</h3>
+          <Image src="/mascot/station-search.png" alt="" width={56} height={56} unoptimized />
+          <h3 className={styles.emptyTitle}>{hasFilters ? "No matching stations" : "No stations in this area"}</h3>
           <p className={styles.emptyText}>
             {hasFilters
               ? favoritesOnlyEmpty ? "You haven't saved any stations yet." : "Try a different station name or address, or clear the filters."

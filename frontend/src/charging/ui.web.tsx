@@ -1,5 +1,7 @@
 import { type Href, Link } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { Image } from 'react-native';
+import mascot from '../../assets/mascot/mascot.png';
 import { ApiError, authenticated, request, useSessionVersion, useSignedIn } from './api';
 
 type AnchorProps = React.ComponentProps<'a'>;
@@ -64,11 +66,14 @@ export function Age({ at }: { at: string | null }) {
     hours ? hours + (hours === 1 ? ' hour ago' : ' hours ago') : minutes ? minutes + ' min ago' : 'just now';
   return <time dateTime={at} title={reported.toLocaleString()}>{age}</time>;
 }
-export function Icon({ name }: { name: 'back' | 'brand' | 'map' | 'search' | 'user' | 'close' }) {
+export function Icon({ name }: { name: 'back' | 'map' | 'search' | 'user' | 'close' }) {
   return <img className="bp-icon" src={'/icons/' + name + '.svg'} alt="" />;
 }
 export function Brand() {
-  return <AppLink href="/" className="bp-brand"><Icon name="brand" />buscaPila</AppLink>;
+  return <AppLink href="/" className="bp-brand">
+    <Image source={mascot} style={{ width: 34, height: 34 }} resizeMode="contain" aria-hidden />
+    buscaPila
+  </AppLink>;
 }
 export function Nav({ account = false, messages = false, showAccountSettings = true }: {
   account?: boolean;
