@@ -3,12 +3,18 @@ import { authenticated, jsonRequest } from '../charging/api';
 import { Feedback, useResource } from '../charging/ui.web';
 import { ContactPage, identifierFields, normalizeIdentifier, useAction } from './common.web';
 
+// The API may return VIN-only or plate-only registrations.
 interface Vehicle {
   id: string;
-  vin: string;
-  plate: string;
-  plateCountry: string;
-  plateRegion: string;
+  vin: string | null;
+  plate: string | null;
+  plateCountry: string | null;
+  plateRegion: string | null;
+}
+
+function vehicleTitle(vehicle: Vehicle): string {
+  if (vehicle.plate) return [vehicle.plate, [vehicle.plateRegion, vehicle.plateCountry].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  return vehicle.vin ? 'VIN ending in ' + vehicle.vin.slice(-4) : 'Vehicle';
 }
 
 function Garage() {
@@ -48,8 +54,8 @@ function Garage() {
       {!vehicles.data ? <Feedback {...vehicles} loading="Loading your vehicles…" /> :
         vehicles.data.vehicles.length === 0 ? <p className="bp-muted">You haven’t registered a vehicle yet.</p> :
           <ul>{vehicles.data.vehicles.map(vehicle => <li className="bc-row" key={vehicle.id}>
-            <strong>{vehicle.plate} · {vehicle.plateRegion ? vehicle.plateRegion + ', ' : ''}{vehicle.plateCountry}</strong>
-            <p className="bp-muted">VIN ending in {vehicle.vin.slice(-4)}</p>
+            <strong>{vehicleTitle(vehicle)}</strong>
+            {vehicle.plate && vehicle.vin && <p className="bp-muted">VIN ending in {vehicle.vin.slice(-4)}</p>}
             {removing === vehicle.id ? <>
               <p>Remove this vehicle from your account? Drivers will lose the option to contact you through this registration.</p>
               {remove.error && <p className="bp-error" role="alert">{remove.error}</p>}
@@ -58,7 +64,7 @@ function Garage() {
                 <button className="bp-text" disabled={remove.pending} onClick={() => setRemoving('')}>Cancel</button></div>
             </> : <div><button className="bp-text" disabled={remove.pending} onClick={() => {
               remove.clearError(); setRemoving(vehicle.id);
-            }}>Remove vehicle<span className="bp-screen-reader"> {vehicle.plate}</span></button></div>}
+            }}>Remove vehicle<span className="bp-screen-reader"> {vehicle.plate ?? vehicleTitle(vehicle)}</span></button></div>}
           </li>)}</ul>}
     </section>
     <form className="bp-form bc-card" onSubmit={register}>

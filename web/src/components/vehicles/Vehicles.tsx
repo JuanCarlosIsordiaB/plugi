@@ -195,10 +195,10 @@ function ContactVehicles() {
         {vehicles?.map((vehicle) => (
           <GroupRow key={vehicle.id}>
             <div className={styles.rowStack}>
-              <span className={styles.rowTitle}><Car size={18} aria-hidden />{vehicle.plate}</span>
+              <span className={styles.rowTitle}><Car size={18} aria-hidden />{vehicle.plate ?? (vehicle.vin ? "VIN ending in " + vehicle.vin.slice(-4) : "Vehicle")}</span>
               <span>{[vehicle.plateRegion, vehicle.plateCountry].filter(Boolean).join(", ")}</span>
-              <span className={styles.muted}>VIN ending in {vehicle.vin.slice(-4)}</span>
-              <button type="button" className={styles.inlineDestructive} onClick={() => setRemoval(vehicle)} disabled={busy} aria-label={`Remove vehicle ${vehicle.plate}`}>
+              {vehicle.plate && vehicle.vin && <span className={styles.muted}>VIN ending in {vehicle.vin.slice(-4)}</span>}
+              <button type="button" className={styles.inlineDestructive} onClick={() => setRemoval(vehicle)} disabled={busy} aria-label={vehicle.plate ? `Remove vehicle ${vehicle.plate}` : "Remove vehicle"}>
                 Remove vehicle
               </button>
             </div>

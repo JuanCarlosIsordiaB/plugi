@@ -1,11 +1,50 @@
 import SwiftUI
 
+/// A driver-contact registration. Plate fields are all nil or all set; at least one of vin and plate is set.
 struct ContactVehicle: Decodable, Identifiable {
     let id: UUID
-    let vin: String
-    let plate: String
-    let plateCountry: String
-    let plateRegion: String
+    let vin: String?
+    let plate: String?
+    let plateCountry: String?
+    let plateRegion: String?
+
+    /// The plate, or the VIN ending for VIN-only registrations.
+    var title: String { plate ?? vin.map(vinEnding) ?? "Vehicle" }
+
+    var jurisdiction: String {
+        guard plate != nil else { return "" }
+        return [plateRegion, plateCountry].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+}
+
+func vinEnding(_ vin: String) -> String { "VIN ending in \(vin.suffix(4))" }
+
+/// A normalized identifier offered for one-tap driver contact registration.
+struct ContactIdentifier: Equatable {
+    let kind: VehicleIdentifier
+    let value: String
+
+    /// "Plate ABC•••" or "VIN ending in 1234" for confirmation copy.
+    /// Shows at most half of a short plate so the mask never reveals the whole value.
+    var masked: String { kind == .plate ? "Plate \(value.prefix(min(3, (value.count + 1) / 2)))•••" : vinEnding(value) }
+
+    /// The private EV's identifier, or nil when it has none or a registration already uses the same normalized value.
+    static func optIn(from vehicle: PrivateVehicle?, registered: [ContactVehicle]) -> ContactIdentifier? {
+        guard let vehicle else { return nil }
+        let kind: VehicleIdentifier
+        let raw: String
+        if let plate = vehicle.plate { kind = .plate; raw = plate }
+        else if let vin = vehicle.vin { kind = .vin; raw = vin }
+        else { return nil }
+        guard let value = kind.normalized(raw) else { return nil }
+        // Private plates are Mexican, so only Mexican registrations can make a plate offer redundant.
+        let taken = registered.contains { item in
+            if kind == .plate && item.plateCountry != "MX" { return false }
+            guard let existing = kind == .plate ? item.plate : item.vin else { return false }
+            return kind.normalized(existing) == value
+        }
+        return taken ? nil : ContactIdentifier(kind: kind, value: value)
+    }
 }
 
 struct ContactVehicleList: Decodable { let vehicles: [ContactVehicle] }
