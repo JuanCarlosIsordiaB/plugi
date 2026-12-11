@@ -48,8 +48,12 @@ export class StationsController {
   }
 
   @Get('stations/:id')
-  detail(@Param('id', uuid) id: string) {
-    return this.stations.detail(id);
+  @Header('Cache-Control', 'no-store')
+  detail(
+    @Param('id', uuid) id: string,
+    @Headers('authorization') header?: string,
+  ) {
+    return this.stations.detailForViewer(header, id);
   }
 
   @Post('stations/:id/favorite')

@@ -120,20 +120,32 @@ export type ReportStatus = 'available' | 'occupied' | 'out_of_service';
 export interface ReportInput {
   status: ReportStatus;
   durationMinutes?: number;
+  photoId?: string;
 }
 
+const uuidV4 =
+  /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
+
 export function reportInput(input: unknown): ReportInput {
-  const { status, durationMinutes } = bodyFields(input, [
+  const { status, durationMinutes, photoId } = bodyFields(input, [
     'status',
     'durationMinutes',
+    'photoId',
   ]);
+  if (
+    photoId !== undefined &&
+    photoId !== null &&
+    (typeof photoId !== 'string' || !uuidV4.test(photoId))
+  )
+    invalid('photo ID');
+  const photo = typeof photoId === 'string' ? { photoId: photoId.toLowerCase() } : {};
   if (
     status !== 'available' &&
     status !== 'occupied' &&
     status !== 'out_of_service'
   )
     invalid('report status');
-  if (durationMinutes === undefined) return { status };
+  if (durationMinutes === undefined) return { status, ...photo };
   if (
     status !== 'occupied' ||
     typeof durationMinutes !== 'number' ||
@@ -142,7 +154,7 @@ export function reportInput(input: unknown): ReportInput {
     durationMinutes > 720
   )
     invalid('duration (use 1 to 720 whole minutes with occupied status)');
-  return { status, durationMinutes };
+  return { status, durationMinutes, ...photo };
 }
 
 export function reviewDecision(input: unknown) {

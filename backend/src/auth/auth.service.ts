@@ -90,7 +90,20 @@ export class AuthService {
     email: string | undefined,
     name: string | undefined,
     agent?: string,
+    exchangeAppleGrant?: () => Promise<string>,
   ) {
+    let sealedGrant: string | undefined;
+    if (exchangeAppleGrant) {
+      // Skip consuming the one-use code when registration is known to fail, and
+      // never hold a database connection while waiting on Apple.
+      const { rows } = await this.db.query<{ linked: boolean; taken: boolean }>(
+        `SELECT EXISTS(SELECT 1 FROM auth_social_identities WHERE provider=$1 AND subject=$2) AS linked,
+         EXISTS(SELECT 1 FROM auth_users WHERE email=$3) AS taken`,
+        [provider, subject, email ?? null],
+      );
+      if (rows[0].linked || (email && !rows[0].taken))
+        sealedGrant = await exchangeAppleGrant();
+    }
     return this.db.transaction(async (client) => {
       // Serialize initial registration for this provider subject.
       await client.query(
@@ -101,12 +114,18 @@ export class AuthService {
         'SELECT user_id FROM auth_social_identities WHERE provider=$1 AND subject=$2',
         [provider, subject],
       );
-      if (existing[0])
+      if (existing[0]) {
+        if (sealedGrant)
+          await client.query(
+            'UPDATE auth_social_identities SET apple_refresh_token_sealed=$3 WHERE provider=$1 AND subject=$2',
+            [provider, subject, sealedGrant],
+          );
         return this.completeSignIn(
           client,
           await lockUser(client, existing[0].user_id),
           agent,
         );
+      }
 
       if (!email)
         throw new UnauthorizedException(
@@ -123,8 +142,8 @@ export class AuthService {
           'Email is already registered. Use your original sign-in method.',
         );
       await client.query(
-        'INSERT INTO auth_social_identities(user_id,provider,subject) VALUES($1,$2,$3)',
-        [created[0].id, provider, subject],
+        'INSERT INTO auth_social_identities(user_id,provider,subject,apple_refresh_token_sealed) VALUES($1,$2,$3,$4)',
+        [created[0].id, provider, subject, sealedGrant ?? null],
       );
       return {
         ...(await this.sessions.issue(client, created[0].id, agent)),

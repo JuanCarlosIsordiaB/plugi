@@ -22,6 +22,21 @@ function sameStation(expected: object) {
     });
   };
 }
+// Station detail adds per-charger photo fields that list responses do not carry.
+function listView(detail: {
+  chargers: { photoCount?: number; latestPhotoThumbnailUrl?: unknown }[];
+}) {
+  return {
+    ...detail,
+    chargers: detail.chargers.map(
+      ({ photoCount, latestPhotoThumbnailUrl, ...charger }) => {
+        expect(photoCount).toBe(0);
+        expect(latestPhotoThumbnailUrl).toBeNull();
+        return charger;
+      },
+    ),
+  };
+}
 const draft = {
   name: 'Community parking',
   address: '10 Example Street',
@@ -77,6 +92,9 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '006_household_connector_types.sql',
         '007_occupied_report_timers.sql',
         '008_station_classification.sql',
+        '009_provider_auth.sql',
+        '009_social_identities.sql',
+        '012_charger_photos.sql',
       ]) {
         await pool.query(
           await readFile(
@@ -199,7 +217,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       expect(expanded.body[0].id).toBe(mapped.body[0].id);
       const detail = (await get('stations/' + expanded.body[0].id).expect(200))
         .body;
-      sameStation(detail)({ body: expanded.body[0] });
+      sameStation(listView(detail))({ body: expanded.body[0] });
       expect(expanded.body[0].chargers).toMatchObject([
         {
           latitude: 19.401,
@@ -450,9 +468,11 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         'chargerId',
         'id',
         'occupiedUntil',
+        'photoId',
         'reportedAt',
         'status',
       ]);
+      expect(occupied.body.photoId).toBeNull();
       const broken = await post(
         'stations/' + station.id + '/chargers/' + second.id + '/reports',
       )
@@ -557,7 +577,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         })),
       });
       const expanded = await get('stations?includeChargers=true').expect(200);
-      sameStation(active)({ body: expanded.body[0] });
+      sameStation(listView(active))({ body: expanded.body[0] });
       expect((await get('stations').expect(200)).body[0]).toMatchObject({
         nextStatusChangeAt: first.occupiedUntil,
         counts: active.counts,

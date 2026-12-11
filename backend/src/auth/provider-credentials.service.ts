@@ -45,9 +45,11 @@ interface AppleConfig {
   signingKey: KeyObject;
 }
 
-function readAppleConfig(): AppleConfig | undefined {
+/** Apple client kinds: the native app (APPLE_BUNDLE_ID) or the web Services ID (APPLE_CLIENT_ID). */
+export type AppleClientKind = 'native' | 'web';
+
+function readAppleConfig(clientId: string | undefined): AppleConfig | undefined {
   const {
-    APPLE_CLIENT_ID: clientId,
     APPLE_TEAM_ID: teamId,
     APPLE_KEY_ID: keyId,
     APPLE_PRIVATE_KEY: pem,
@@ -138,7 +140,11 @@ function readGoogleAudiences(): string[] {
 @Injectable()
 export class ProviderCredentials {
   private readonly googleAudiences = readGoogleAudiences();
-  private readonly appleConfig = readAppleConfig();
+  private readonly appleConfig = readAppleConfig(process.env.APPLE_CLIENT_ID);
+  // Grants from the served native route (AuthController) are issued to the bundle ID.
+  private readonly nativeAppleConfig = readAppleConfig(
+    process.env.APPLE_BUNDLE_ID?.trim(),
+  );
   private readonly googleKeys = createRemoteJWKSet(
     new URL('https://www.googleapis.com/oauth2/v3/certs'),
   );
@@ -227,40 +233,71 @@ export class ProviderCredentials {
     }
     const identity = credential('apple', token, claims);
     identity.name = name;
-    identity.exchangeAppleCode = async () => {
-      const response = await this.appleRequest(config, 'token', {
-        grant_type: 'authorization_code',
-        code,
-      });
-      const tokens: unknown = await response.json().catch(unavailable);
-      if (
-        !tokens ||
-        typeof tokens !== 'object' ||
-        !('id_token' in tokens) ||
-        typeof tokens.id_token !== 'string' ||
-        !('refresh_token' in tokens) ||
-        typeof tokens.refresh_token !== 'string' ||
-        !tokens.refresh_token
-      )
-        unavailable();
-      const exchanged = await this.verify(
-        tokens.id_token,
-        'apple',
-        config.clientId,
-      );
-      if (
-        exchanged.sub !== identity.subject ||
-        (exchanged.nonce !== undefined && exchanged.nonce !== claims.nonce)
-      )
-        invalidProvider();
-      return this.secrets.seal(tokens.refresh_token);
-    };
+    identity.exchangeAppleCode = () =>
+      this.exchangeCode(config, code, identity.subject, claims.nonce);
     return identity;
   }
 
+  /** Whether the served native route can exchange and later revoke Apple grants. */
+  nativeAppleGrantsEnabled(): boolean {
+    return !!this.nativeAppleConfig;
+  }
+
+  /**
+   * Exchanges a native Sign in with Apple authorization code and returns the sealed
+   * refresh token. `expectedNonce` is the hashed nonce already verified in the identity token.
+   */
+  exchangeNativeAppleCode(
+    code: string,
+    subject: string,
+    expectedNonce: string,
+  ): Promise<string> {
+    const config = this.nativeAppleConfig;
+    if (!config) unavailable();
+    return this.exchangeCode(config, code, subject, expectedNonce);
+  }
+
+  private async exchangeCode(
+    config: AppleConfig,
+    code: string,
+    subject: string,
+    expectedNonce: unknown,
+  ): Promise<string> {
+    const response = await this.appleRequest(config, 'token', {
+      grant_type: 'authorization_code',
+      code,
+    });
+    const tokens: unknown = await response.json().catch(unavailable);
+    if (
+      !tokens ||
+      typeof tokens !== 'object' ||
+      !('id_token' in tokens) ||
+      typeof tokens.id_token !== 'string' ||
+      !('refresh_token' in tokens) ||
+      typeof tokens.refresh_token !== 'string' ||
+      !tokens.refresh_token
+    )
+      unavailable();
+    const exchanged = await this.verify(
+      tokens.id_token,
+      'apple',
+      config.clientId,
+    );
+    if (
+      exchanged.sub !== subject ||
+      (exchanged.nonce !== undefined && exchanged.nonce !== expectedNonce)
+    )
+      invalidProvider();
+    return this.secrets.seal(tokens.refresh_token);
+  }
+
   // Called with the server-held grant by an account lifecycle operation.
-  async revokeAppleGrant(sealedRefreshToken: string): Promise<void> {
-    const config = this.appleConfig;
+  async revokeAppleGrant(
+    sealedRefreshToken: string,
+    client: AppleClientKind = 'web',
+  ): Promise<void> {
+    const config =
+      client === 'native' ? this.nativeAppleConfig : this.appleConfig;
     if (!config) unavailable();
     await this.appleRequest(config, 'revoke', {
       token_type_hint: 'refresh_token',

@@ -47,8 +47,10 @@ npm run dev                  # http://localhost:3100
 - The browser only calls same-origin `/api/*` routes.
 - `src/app/api/session/*` exchanges credentials with the API and stores the access and refresh tokens in
   httpOnly cookies (`bp_at`, `bp_rt`; `__Host-` prefixed in production). Tokens are never returned to client JavaScript.
-- `src/app/api/[...path]` proxies an allowlist of API routes (`src/lib/server/allowlist.ts`). Admin and token
-  routes are not reachable. Mutating requests must be same-origin (`Sec-Fetch-Site` or `Origin`) and JSON.
+- `src/app/api/[...path]` proxies an allowlist of API routes (`src/lib/server/allowlist.ts`). Token routes are not
+  reachable. The only admin routes proxied are photo moderation (`admin/photos`, `admin/photos/:id/review`,
+  `admin/photo-reports`, `admin/photo-reports/:id/resolve`); the API enforces administrator access and the pages
+  show a friendly message on `403`. Mutating requests must be same-origin (`Sec-Fetch-Site` or `Origin`) and JSON.
 - `src/lib/server/backend.ts` attaches the access token and refreshes once on `401`, rotating both cookies.
   Cookies are cleared only when the API rejects the refresh token; a rate-limited or unavailable refresh
   returns `429`/`503` and keeps the session. It forwards `User-Agent` and, when trusted, the client address.
@@ -76,5 +78,42 @@ npm run dev                  # http://localhost:3100
 | `/account` | Account home |
 | `/account/profile` | Profile and security |
 | `/account/profile/edit`, `/account/password`, `/account/two-factor`, `/account/sessions` | Account settings |
+| `/account/blocked-users`, `/account/delete` | Blocked photo authors; permanent account deletion |
+| `/support`, `/privacy` | Placeholder pages (contact `support@plugi.example`); replace before release |
+| `/admin/photos`, `/admin/photo-reports` | Photo moderation (administrators only, enforced by the API) |
 
 `/messages`, `/vehicles`, `/proposals`, `/proposals/new` and `/contact` are linked but delivered in a later phase.
+
+## Charger photos
+
+Contract: `docs/api/charger-photos.md`.
+
+- The camera (`src/components/photos/CameraSheet.tsx`) uses `getUserMedia`, which needs a secure context (HTTPS or
+  `localhost`); elsewhere it falls back to file inputs. `next.config.ts` sets `Permissions-Policy: camera=(self)`.
+- Images are re-encoded on the device to JPEG (max 2048 px long edge, quality 0.85) through a canvas, so EXIF and
+  GPS metadata never leave the browser.
+- Upload: `POST …/photos/uploads` (BFF) → `PUT` the bytes directly to the presigned `uploadUrl` with
+  `uploadHeaders` → `POST …/photos/:photoId/complete` (BFF). The direct `PUT` is the one browser call that does not go
+  through the BFF; the presigned URL authorizes a single object and carries no session token. The browser computes
+  `Content-Length` itself (script cannot set it), so it is skipped from `uploadHeaders`.
+- A `428` from `uploads` shows the photo rules; agreeing sends `POST /account/terms { version: "photos-2026-12" }`
+  and resumes the upload.
+
+### Storage CORS (required for uploads)
+
+Because the browser `PUT`s straight to R2 or MinIO, the bucket must allow the web origin. Development example:
+
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:3100"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["Content-Type"],
+    "MaxAgeSeconds": 3000
+  }
+]
+```
+
+Add the production web origin before release. Without this rule the upload fails with "The photo could not be
+uploaded" (CORS failures are indistinguishable from network errors in script). Public photo URLs are loaded with
+plain `<img>` tags and need no CORS.

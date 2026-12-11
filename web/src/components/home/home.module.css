@@ -1029,11 +1029,13 @@
 
 .chargerFooter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
 .reportButton {
+  white-space: nowrap;
   padding: 7px 12px;
   border-radius: 999px;
   background: var(--wash);
@@ -1195,4 +1197,66 @@
     bottom: 12px;
     width: var(--side-width);
   }
+}
+
+/* Optional charger photo in the report sheet */
+
+.optional {
+  margin-left: 6px;
+  font: var(--footnote);
+  color: var(--muted);
+}
+
+.addPhoto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1.5px dashed rgb(var(--green-rgb) / 0.35);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--green);
+  text-align: left;
+  font: var(--body);
+}
+
+.addPhoto > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.addPhoto strong {
+  font: var(--headline);
+}
+
+.addPhotoHint {
+  font: var(--footnote);
+  color: var(--muted);
+}
+
+.addPhoto:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+/* Charger photos on charger cards */
+
+.photoButton {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--green);
+  font: var(--caption);
+  font-weight: 600;
+}
+
+.chargerActions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }

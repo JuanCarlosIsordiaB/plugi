@@ -32,6 +32,6 @@ import { ProviderController } from './provider.controller.js';
     Accounts,
     TotpService,
   ],
-  exports: [Sessions, AuthSecrets],
+  exports: [Sessions, AuthSecrets, ProviderCredentials, TotpService],
 })
 export class AuthModule {}

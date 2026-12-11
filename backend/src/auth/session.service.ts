@@ -104,6 +104,9 @@ export class Sessions {
       user: UserRow,
       session: SessionInfo,
     ) => Promise<T> | T,
+    // Runs in the same transaction before the account row is locked, for example
+    // to fail fast on a conflicting operation instead of waiting for the lock.
+    beforeLock?: (client: PoolClient, userId: string) => Promise<void>,
   ): Promise<T> {
     const hash = digest(bearer(header));
     return this.db.transaction(async (client) => {
@@ -113,6 +116,7 @@ export class Sessions {
       );
       if (!found.rows[0])
         throw new UnauthorizedException('Invalid or expired access token.');
+      await beforeLock?.(client, found.rows[0].user_id);
       const user = await lockUser(client, found.rows[0].user_id);
       const { rows } = await client.query<SessionInfo>(
         `SELECT id, created_at AS "createdAt", last_used_at AS "lastUsedAt"
@@ -123,6 +127,25 @@ export class Sessions {
         throw new UnauthorizedException('Invalid or expired access token.');
       return work(client, user, rows[0]);
     });
+  }
+
+  /**
+   * Optional authentication for public routes: returns the viewer's user ID for a
+   * valid access token and undefined when the header is absent, malformed, or expired.
+   */
+  async viewer(header?: string): Promise<string | undefined> {
+    if (!header) return undefined;
+    let token: string;
+    try {
+      token = bearer(header);
+    } catch {
+      return undefined;
+    }
+    const { rows } = await this.db.query<{ user_id: string }>(
+      'SELECT user_id FROM auth_sessions WHERE access_hash=$1 AND access_expires_at>clock_timestamp()',
+      [digest(token)],
+    );
+    return rows[0]?.user_id;
   }
 
   current(header?: string) {

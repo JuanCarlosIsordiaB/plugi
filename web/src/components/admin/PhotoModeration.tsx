@@ -1,0 +1,305 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Group, GroupButton, GroupRow } from "@/components/ui/Group";
+import { Progress } from "@/components/ui/controls";
+import { api, ApiError, errorFeedback, isAbort, type FeedbackMessage } from "@/lib/client";
+import { dateTimeLabel } from "@/lib/i18n/format";
+import type { CopyKey } from "@/lib/i18n/messages";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { cx } from "@/lib/cx";
+import { PHOTO_REPORT_REASONS, type ChargerPhoto, type PhotoStatus } from "@/lib/photos";
+import styles from "./admin.module.css";
+
+// Response shapes follow docs/api/charger-photos.md: { photos: [Photo + authorLabel + reportCount] } and
+// { reports: [{ id, reason, createdAt, photo }] }.
+
+interface AdminPhoto extends ChargerPhoto {
+  authorLabel?: string | null;
+  reportCount?: number;
+}
+
+interface PhotoReport {
+  id: string;
+  reason: string;
+  createdAt: string;
+  photoId?: string;
+  photo?: AdminPhoto | null;
+}
+
+const STATUS_LABELS: Record<PhotoStatus, CopyKey> = {
+  processing: "Processing",
+  published: "Published",
+  held: "Held",
+  blocked: "Blocked",
+  hidden: "Hidden",
+};
+
+function reasonLabel(reason: string): CopyKey | null {
+  return PHOTO_REPORT_REASONS.find((choice) => choice.value === reason)?.label ?? null;
+}
+
+function listFrom<T>(body: unknown, key: string): T[] {
+  if (Array.isArray(body)) return body as T[];
+  if (body && typeof body === "object" && Array.isArray((body as Record<string, unknown>)[key])) {
+    return (body as Record<string, T[]>)[key];
+  }
+  return [];
+}
+
+const FORBIDDEN = "forbidden";
+
+function loadFailure(reason: unknown): FeedbackMessage {
+  if (reason instanceof ApiError && reason.status === 403) return FORBIDDEN;
+  return errorFeedback(reason);
+}
+
+function Forbidden() {
+  const { t } = useLanguage();
+  return (
+    <Group>
+      <GroupRow>
+        <div className={styles.rowText}>
+          <strong>{t("Administrators only")}</strong>
+          <span>{t("Photo moderation is available to Plugi administrators. If you need access, contact the team.")}</span>
+        </div>
+      </GroupRow>
+    </Group>
+  );
+}
+
+function AdminNav({ current }: { current: "photos" | "reports" }) {
+  const { t } = useLanguage();
+  return (
+    <nav className={styles.tabs} aria-label={t("Moderation")}>
+      <Link href="/admin/photos" className={cx(styles.tab, current === "photos" && styles.tabOn)} aria-current={current === "photos" ? "page" : undefined}>{t("Photos")}</Link>
+      <Link href="/admin/photo-reports" className={cx(styles.tab, current === "reports" && styles.tabOn)} aria-current={current === "reports" ? "page" : undefined}>{t("Reports")}</Link>
+    </nav>
+  );
+}
+
+function Thumb({ photo }: { photo: AdminPhoto | null | undefined }) {
+  const { t } = useLanguage();
+  const url = photo?.thumbnailUrl ?? photo?.imageUrl;
+  if (!url) return <span className={styles.thumb} aria-hidden />;
+  return (
+    <a href={photo?.imageUrl ?? url} target="_blank" rel="noreferrer" className={styles.thumbLink} aria-label={t("Open full photo in a new tab")}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={styles.thumb} src={url} alt="" loading="lazy" />
+    </a>
+  );
+}
+
+const STATUSES: PhotoStatus[] = ["held", "blocked", "hidden", "published"];
+type ReviewAction = "publish" | "hide" | "suspend_author";
+
+/** GET /admin/photos with status and reported filters; POST /admin/photos/:id/review. */
+export function AdminPhotos() {
+  const { t, feedback, language } = useLanguage();
+  const [status, setStatus] = useState<PhotoStatus>("held");
+  const [reported, setReported] = useState(false);
+  const [photos, setPhotos] = useState<AdminPhoto[] | null>(null);
+  const [error, setError] = useState<FeedbackMessage | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [suspend, setSuspend] = useState<AdminPhoto | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams({ status });
+    if (reported) query.set("reported", "true");
+    api<unknown>("admin/photos?" + query.toString(), { signal: controller.signal })
+      .then((body) => {
+        setPhotos(listFrom<AdminPhoto>(body, "photos"));
+        setError(null);
+      })
+      .catch((reason: unknown) => {
+        if (!isAbort(reason)) {
+          setPhotos(null);
+          setError(loadFailure(reason));
+        }
+      });
+    return () => controller.abort();
+  }, [status, reported, attempt]);
+
+  async function review(photo: AdminPhoto, action: ReviewAction) {
+    setSuspend(null);
+    setBusy(photo.id);
+    setError(null);
+    try {
+      await api(`admin/photos/${photo.id}/review`, { method: "POST", body: { action } });
+      // Suspension also hides the author's other photos, so the list is reloaded.
+      if (action === "suspend_author") setAttempt((value) => value + 1);
+      else setPhotos((list) => list?.filter((item) => item.id !== photo.id) ?? null);
+    } catch (reason) {
+      setError(loadFailure(reason));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (error === FORBIDDEN) return <div className={styles.page}><Forbidden /></div>;
+
+  return (
+    <div className={styles.page}>
+      <AdminNav current="photos" />
+      <div className={styles.filters}>
+        <div className={styles.segmented} role="group" aria-label={t("Photo status")}>
+          {STATUSES.map((value) => (
+            <button key={value} type="button" className={cx(styles.segment, status === value && styles.segmentOn)} aria-pressed={status === value} onClick={() => setStatus(value)}>
+              {t(STATUS_LABELS[value])}
+            </button>
+          ))}
+        </div>
+        <label className={styles.toggle}>
+          <input type="checkbox" checked={reported} onChange={(event) => setReported(event.target.checked)} />
+          Reported only
+        </label>
+      </div>
+
+      {error && (
+        <Group>
+          <GroupRow><span className={styles.error} role="alert">{feedback(error)}</span></GroupRow>
+          <GroupButton onClick={() => setAttempt((value) => value + 1)}>{t("Retry")}</GroupButton>
+        </Group>
+      )}
+
+      {photos ? (
+        photos.length === 0 ? (
+          <p className={styles.empty}>{t("No photos match these filters.")}</p>
+        ) : (
+          <ul className={styles.cards}>
+            {photos.map((photo) => (
+              <li key={photo.id} className={styles.card} aria-busy={busy === photo.id}>
+                <Thumb photo={photo} />
+                <div className={styles.cardText}>
+                  <strong>{photo.authorLabel ? feedback(photo.authorLabel) : t("Photo author")}</strong>
+                  <span>{dateTimeLabel(photo.createdAt, language)} · {t(STATUS_LABELS[photo.status])}</span>
+                  <span>{photo.reportCount === 1 ? t("1 report") : t("{0} reports", photo.reportCount ?? 0)}</span>
+                </div>
+                <div className={styles.actions}>
+                  {photo.status !== "published" && (
+                    <button type="button" onClick={() => void review(photo, "publish")} disabled={busy !== null}>{t("Publish")}</button>
+                  )}
+                  {photo.status !== "hidden" && (
+                    <button type="button" onClick={() => void review(photo, "hide")} disabled={busy !== null}>{t("Hide")}</button>
+                  )}
+                  <button type="button" className={styles.danger} onClick={() => setSuspend(photo)} disabled={busy !== null}>{t("Suspend author")}</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      ) : !error ? (
+        <Progress label="Loading photos…" />
+      ) : null}
+
+      <ConfirmDialog
+        open={suspend !== null}
+        title={t("Suspend this author?")}
+        message={t("They can no longer upload photos, and their published photos are hidden.")}
+        confirmLabel={t("Suspend")}
+        onConfirm={() => suspend && void review(suspend, "suspend_author")}
+        onCancel={() => setSuspend(null)}
+      />
+    </div>
+  );
+}
+
+type ResolveAction = "dismiss" | "hide" | "suspend_author";
+
+/** GET /admin/photo-reports; POST /admin/photo-reports/:id/resolve. */
+export function AdminPhotoReports() {
+  const { t, feedback, language } = useLanguage();
+  const [reports, setReports] = useState<PhotoReport[] | null>(null);
+  const [error, setError] = useState<FeedbackMessage | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [suspend, setSuspend] = useState<PhotoReport | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api<unknown>("admin/photo-reports", { signal: controller.signal })
+      .then((body) => {
+        setReports(listFrom<PhotoReport>(body, "reports"));
+        setError(null);
+      })
+      .catch((reason: unknown) => {
+        if (!isAbort(reason)) {
+          setReports(null);
+          setError(loadFailure(reason));
+        }
+      });
+    return () => controller.abort();
+  }, [attempt]);
+
+  async function resolve(report: PhotoReport, action: ResolveAction) {
+    setSuspend(null);
+    setBusy(report.id);
+    setError(null);
+    try {
+      await api(`admin/photo-reports/${report.id}/resolve`, { method: "POST", body: { action } });
+      if (action === "dismiss") {
+        setReports((list) => list?.filter((item) => item.id !== report.id) ?? null);
+      } else {
+        // Hiding or suspending resolves every open report on the photo (and suspension hides the author's other
+        // photos), so reload instead of guessing which reports closed.
+        setAttempt((value) => value + 1);
+      }
+    } catch (reason) {
+      setError(loadFailure(reason));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (error === FORBIDDEN) return <div className={styles.page}><Forbidden /></div>;
+
+  return (
+    <div className={styles.page}>
+      <AdminNav current="reports" />
+      {error && (
+        <Group>
+          <GroupRow><span className={styles.error} role="alert">{feedback(error)}</span></GroupRow>
+          <GroupButton onClick={() => setAttempt((value) => value + 1)}>{t("Retry")}</GroupButton>
+        </Group>
+      )}
+      {reports ? (
+        reports.length === 0 ? (
+          <p className={styles.empty}>{t("No open reports.")}</p>
+        ) : (
+          <ul className={styles.cards}>
+            {reports.map((report) => (
+              <li key={report.id} className={styles.card} aria-busy={busy === report.id}>
+                <Thumb photo={report.photo} />
+                <div className={styles.cardText}>
+                  <strong>{t("Reason: {0}", reasonLabel(report.reason) ? t(reasonLabel(report.reason) as CopyKey) : report.reason)}</strong>
+                  <span>{t("Reported {0}", dateTimeLabel(report.createdAt, language))}</span>
+                  {report.photo && <span>{report.photo.authorLabel ? feedback(report.photo.authorLabel) : t("Photo author")} · {t(STATUS_LABELS[report.photo.status])}</span>}
+                </div>
+                <div className={styles.actions}>
+                  <button type="button" onClick={() => void resolve(report, "dismiss")} disabled={busy !== null}>{t("Dismiss")}</button>
+                  <button type="button" onClick={() => void resolve(report, "hide")} disabled={busy !== null}>{t("Hide photo")}</button>
+                  <button type="button" className={styles.danger} onClick={() => setSuspend(report)} disabled={busy !== null}>{t("Suspend author")}</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      ) : !error ? (
+        <Progress label="Loading reports…" />
+      ) : null}
+
+      <ConfirmDialog
+        open={suspend !== null}
+        title={t("Suspend this author?")}
+        message={t("They can no longer upload photos, and their published photos are hidden.")}
+        confirmLabel={t("Suspend")}
+        onConfirm={() => suspend && void resolve(suspend, "suspend_author")}
+        onCancel={() => setSuspend(null)}
+      />
+    </div>
+  );
+}

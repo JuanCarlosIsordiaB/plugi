@@ -1,5 +1,6 @@
-// Backend routes the browser may reach through /api/*. Anything else, including admin routes and
-// token-issuing auth routes (handled by /api/session/*), is rejected before it reaches the API.
+// Backend routes the browser may reach through /api/*. Anything else, including token-issuing auth routes
+// (handled by /api/session/*) and every admin route except the photo moderation routes below, is rejected
+// before it reaches the API. Administrator access is enforced by the API (non-administrators get 403).
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 
@@ -8,6 +9,8 @@ export interface ProxyRule {
   methods: readonly Method[];
   /** Send the session's access token (and refresh it on expiry). */
   session: boolean;
+  /** A public read that only personalizes for signed-in viewers: if the session can't be refreshed, ask anonymously. */
+  publicRead?: boolean;
   /** Forward the x-challenge-id request header. */
   challenge?: boolean;
   /** A successful call revokes the current session, so clear the session cookies afterwards. */
@@ -20,9 +23,15 @@ const rules: ProxyRule[] = [
   { pattern: /^connector-types$/, methods: ["GET"], session: false },
   { pattern: /^stations$/, methods: ["GET"], session: false },
   { pattern: /^stations\/favorites$/, methods: ["GET"], session: true },
-  { pattern: new RegExp(`^stations/${uuid}$`), methods: ["GET"], session: false },
+  // Signed-in viewers get their own photo counts and exclude blocked authors; signed-out calls send no token.
+  { pattern: new RegExp(`^stations/${uuid}$`), methods: ["GET"], session: true, publicRead: true },
   { pattern: new RegExp(`^stations/${uuid}/favorite$`), methods: ["POST", "DELETE"], session: true },
   { pattern: new RegExp(`^stations/${uuid}/chargers/${uuid}/reports$`), methods: ["POST"], session: true },
+  { pattern: new RegExp(`^stations/${uuid}/chargers/${uuid}/photos$`), methods: ["GET"], session: true, publicRead: true },
+  { pattern: new RegExp(`^stations/${uuid}/chargers/${uuid}/photos/uploads$`), methods: ["POST"], session: true },
+  { pattern: new RegExp(`^stations/${uuid}/chargers/${uuid}/photos/${uuid}/complete$`), methods: ["POST"], session: true },
+  { pattern: new RegExp(`^stations/${uuid}/chargers/${uuid}/photos/${uuid}$`), methods: ["DELETE"], session: true },
+  { pattern: new RegExp(`^photos/${uuid}/(reports|block-author)$`), methods: ["POST"], session: true },
   { pattern: /^station-proposals$/, methods: ["GET", "POST"], session: true },
   { pattern: new RegExp(`^station-proposals/${uuid}$`), methods: ["GET"], session: true },
   { pattern: /^account\/profile$/, methods: ["GET", "PUT"], session: true },
@@ -32,6 +41,10 @@ const rules: ProxyRule[] = [
   { pattern: new RegExp(`^account/sessions/${uuid}$`), methods: ["DELETE"], session: true },
   { pattern: /^account\/2fa\/enable$/, methods: ["POST"], session: true },
   { pattern: /^account\/2fa\/(verify|disable)\/\d{6}$/, methods: ["POST"], session: true },
+  { pattern: /^account\/blocked-users$/, methods: ["GET"], session: true },
+  { pattern: new RegExp(`^account/blocked-users/${uuid}$`), methods: ["DELETE"], session: true },
+  { pattern: /^account\/terms$/, methods: ["POST"], session: true },
+  { pattern: /^account\/delete$/, methods: ["POST"], session: true, endsSession: true },
   { pattern: /^account\/vehicle$/, methods: ["GET", "PUT", "DELETE"], session: true },
   { pattern: /^vehicle-catalog$/, methods: ["GET"], session: false },
   { pattern: /^vehicles$/, methods: ["GET", "POST"], session: true },
@@ -41,6 +54,11 @@ const rules: ProxyRule[] = [
   { pattern: new RegExp(`^vehicle-contact/conversations/${uuid}$`), methods: ["GET"], session: true },
   { pattern: new RegExp(`^vehicle-contact/conversations/${uuid}/(replies|block)$`), methods: ["POST"], session: true },
   { pattern: new RegExp(`^vehicle-contact/messages/${uuid}/report$`), methods: ["POST"], session: true },
+  // Photo moderation only; no other admin route is proxied.
+  { pattern: /^admin\/photos$/, methods: ["GET"], session: true },
+  { pattern: new RegExp(`^admin/photos/${uuid}/review$`), methods: ["POST"], session: true },
+  { pattern: /^admin\/photo-reports$/, methods: ["GET"], session: true },
+  { pattern: new RegExp(`^admin/photo-reports/${uuid}/resolve$`), methods: ["POST"], session: true },
   { pattern: /^auth\/session$/, methods: ["GET"], session: true },
   { pattern: /^auth\/providers$/, methods: ["GET"], session: false },
   { pattern: /^auth\/forgot-password$/, methods: ["POST"], session: false },

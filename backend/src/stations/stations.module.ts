@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { DatabaseModule } from '../database/database.module.js';
+import { PhotosModule } from '../photos/photos.module.js';
 import { StationProposals } from './station-proposals.service.js';
 import { StationsController } from './stations.controller.js';
 import { Stations } from './stations.service.js';
 
 @Module({
-  imports: [AuthModule, DatabaseModule],
+  imports: [AuthModule, DatabaseModule, PhotosModule],
   providers: [Stations, StationProposals],
   controllers: [StationsController],
 })
