@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleCheck, CircleX, KeyRound, Mail, ShieldCheck, UserPlus, Zap, type LucideIcon } from "lucide-react";
+import { CircleCheck, CircleX, KeyRound, Mail, ShieldCheck, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -21,9 +22,9 @@ type Step =
 
 type SessionStepReply = { signedIn: true; newAccount?: true } | { requiresTwoFactor: true; challengeId: string } | { challengeId: string };
 
-const COPY: Record<Step["kind"], { title: string; subtitle: string; button: string; icon: LucideIcon }> = {
-  signIn: { title: "Sign in", subtitle: "Manage your vehicles, messages, and station activity.", button: "Sign in", icon: Zap },
-  signUp: { title: "Create account", subtitle: "Connect with EV stations and the driving community.", button: "Create account", icon: UserPlus },
+const COPY: Record<Step["kind"], { title: string; subtitle: string; button: string; icon?: LucideIcon }> = {
+  signIn: { title: "Sign in", subtitle: "Manage your vehicles, messages, and station activity.", button: "Sign in" },
+  signUp: { title: "Create account", subtitle: "Connect with EV stations and the driving community.", button: "Create account" },
   forgot: { title: "Forgot password", subtitle: "We'll send a recovery code to your email address.", button: "Send recovery email", icon: Mail },
   confirmEmail: { title: "Verify your email", subtitle: "Check your inbox for the verification code.", button: "Verify code", icon: Mail },
   secondFactor: { title: "Verify your sign-in", subtitle: "Enter the 6-digit code from your authenticator app.", button: "Verify code", icon: ShieldCheck },
@@ -178,9 +179,16 @@ export function AuthFlow({ initial }: { initial: EntryStep }) {
   return (
     <form className={styles.column} onSubmit={submit} noValidate>
       <div className={styles.header}>
-        <div className={styles.badge} aria-hidden>
-          <Icon size={26} strokeWidth={2.6} fill={entry ? "currentColor" : "none"} />
-        </div>
+        {Icon ? (
+          <div className={styles.badge} aria-hidden>
+            <Icon size={26} strokeWidth={2.6} />
+          </div>
+        ) : (
+          <picture>
+            <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcSet="/mascot/mascot-lightning.webp" />
+            <Image className={styles.mascot} src="/mascot/mascot-lightning.png" alt="" width={120} height={120} loading="eager" unoptimized />
+          </picture>
+        )}
         <div className={styles.titles}>
           <h1 className={styles.title}>{copy.title}</h1>
           <p className={styles.subtitle}>{copy.subtitle}</p>

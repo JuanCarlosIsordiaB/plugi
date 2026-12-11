@@ -54,15 +54,8 @@
   color: var(--green);
 }
 
-.brandTile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--lime);
-  color: var(--green);
+.brandMark {
+  object-fit: contain;
   flex: none;
 }
 
@@ -102,6 +95,20 @@
 .headerButtonSelected > span {
   background: var(--lime);
   color: var(--ink);
+}
+
+.headerSignIn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--surface);
+  font: var(--headline);
+  white-space: nowrap;
 }
 
 /* Map */
@@ -625,9 +632,6 @@
 }
 
 .emptyTitle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   font: var(--headline);
 }
 

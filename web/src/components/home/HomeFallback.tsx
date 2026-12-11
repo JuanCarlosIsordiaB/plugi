@@ -1,4 +1,4 @@
-import { Zap } from "lucide-react";
+import Image from "next/image";
 import styles from "./home.module.css";
 
 /** Static first paint while the map screen loads in the browser. */
@@ -9,7 +9,7 @@ export function HomeFallback() {
       <header className={styles.header}>
         <div className={styles.headerBar}>
           <span className={styles.brand}>
-            <span className={styles.brandTile} aria-hidden><Zap size={19} strokeWidth={2.2} /></span>
+            <Image className={styles.brandMark} src="/mascot/mascot.png" alt="" width={34} height={34} unoptimized />
             <span className={styles.brandName}>buscaPila</span>
           </span>
         </div>
