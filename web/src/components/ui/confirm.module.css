@@ -1,26 +1,37 @@
+/* Confirmation and choice dialogs, styled like the map's paper panels with capsule actions. */
+
 .alert {
-  width: min(300px, calc(100vw - 48px));
+  width: min(340px, calc(100vw - 40px));
   padding: 0;
-  border: 0;
-  border-radius: 14px;
-  background: rgb(var(--surface-rgb) / 0.96);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgb(var(--green-rgb) / 0.1);
+  border-radius: var(--radius-card);
+  background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+  box-shadow: 0 24px 64px rgb(var(--ink-rgb) / 0.22), 0 2px 8px rgb(var(--ink-rgb) / 0.08);
   overflow: hidden;
 }
 
+.alert[open] {
+  animation: alertIn 0.2s var(--ease);
+}
+
+@keyframes alertIn {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
 .alert::backdrop {
-  background: rgb(0 0 0 / 0.3);
+  background: rgb(var(--ink-rgb) / 0.36);
 }
 
 .body {
-  padding: 19px 16px 15px;
+  padding: 22px 20px 16px;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
 .title {
@@ -28,47 +39,73 @@
 }
 
 .message {
-  font: var(--footnote);
+  font: var(--subheadline);
+  color: var(--muted);
 }
 
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-top: 0.5px solid var(--line);
+  gap: 10px;
+  padding: 0 16px 16px;
 }
 
-.actions button {
-  min-height: 44px;
-  font: var(--body);
+.actions button,
+.stack button {
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: var(--headline);
+  transition: background-color 0.16s var(--ease), filter 0.16s var(--ease);
 }
 
 .cancel {
+  background: var(--wash);
   color: var(--green);
-  border-right: 0.5px solid var(--line);
 }
 
 .destructive {
-  color: #d70015;
-  font-weight: 600;
+  background: var(--danger);
+  color: #fff;
+}
+
+.confirm {
+  background: var(--green);
+  color: var(--surface);
+}
+
+@media (hover: hover) {
+  .cancel:hover,
+  .stack button:hover {
+    background: #e5e8da;
+  }
+
+  .destructive:hover,
+  .confirm:hover {
+    filter: brightness(1.1);
+  }
+}
+
+.actions button:focus-visible,
+.stack button:focus-visible {
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px rgb(var(--green-rgb) / 0.5);
 }
 
 /* Stacked actions for choice dialogs (confirmationDialog with several options). */
 .stack {
   display: flex;
   flex-direction: column;
-  border-top: 0.5px solid var(--line);
+  gap: 8px;
+  padding: 0 16px 16px;
 }
 
 .stack button {
-  min-height: 44px;
-  font: var(--body);
+  background: var(--wash);
   color: var(--green);
-}
-
-.stack button + button {
-  border-top: 0.5px solid var(--line);
+  font-weight: 500;
 }
 
 .stack .cancelStrong {
+  background: transparent;
   font-weight: 600;
 }

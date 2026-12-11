@@ -10,6 +10,7 @@ export default function Page() {
   return (
     <SheetPage
       title="Contact a driver"
+      subtitle="Ask a driver about charging using their plate or VIN."
       leading={{
         kind: "custom",
         node: <OriginBack fallback={{ href: "/account", label: "Account" }} origins={{ messages: { href: "/messages", label: "Messages" } }} />,

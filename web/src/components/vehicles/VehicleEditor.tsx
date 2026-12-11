@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, ChevronRight } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Pencil } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Feedback } from "@/components/community/Feedback";
-import { Progress } from "@/components/ui/controls";
+import { CapsuleButton, PrimaryButton, Progress } from "@/components/ui/controls";
 import { Group, GroupRow } from "@/components/ui/Group";
 import { Sheet } from "@/components/ui/Sheet";
 import { api, errorMessage, isAbort, safeReturnPath } from "@/lib/client";
@@ -52,10 +52,10 @@ export function VehicleEditorScreen() {
     return (
       <div className={styles.form}>
         {loadError ? (
-          <Group>
-            <GroupRow><Feedback text={loadError} error /></GroupRow>
-            <GroupRow><button type="button" className={styles.rowButton} onClick={() => setAttempt((value) => value + 1)}>Retry private EV</button></GroupRow>
-          </Group>
+          <div className={styles.actions}>
+            <Feedback text={loadError} error />
+            <button type="button" className={styles.secondary} onClick={() => setAttempt((value) => value + 1)}>Retry private EV</button>
+          </div>
         ) : (
           <Progress label="Loading private EV…" />
         )}
@@ -140,11 +140,13 @@ function VehicleEditor({ initial, onboarding, next }: { initial: PrivateVehicle 
           <Group header="Make and model" footer={VEHICLE_PRIVACY_NOTICE}>
             {manual ? (
               <>
-                <GroupRow>
-                  <input className={styles.rowInput} value={make} onChange={(event) => setMake(event.target.value)} placeholder="Make" aria-label="Make" disabled={pending} autoComplete="off" />
+                <GroupRow className={styles.fieldRow}>
+                  <label className={styles.fieldRowLabel} htmlFor={id + "-make"}>Make</label>
+                  <input id={id + "-make"} className={styles.rowInput} value={make} onChange={(event) => setMake(event.target.value)} placeholder="e.g. Nissan" disabled={pending} autoComplete="off" />
                 </GroupRow>
-                <GroupRow>
-                  <input className={styles.rowInput} value={model} onChange={(event) => setModel(event.target.value)} placeholder="Model" aria-label="Model" disabled={pending} autoComplete="off" />
+                <GroupRow className={styles.fieldRow}>
+                  <label className={styles.fieldRowLabel} htmlFor={id + "-model"}>Model</label>
+                  <input id={id + "-model"} className={styles.rowInput} value={model} onChange={(event) => setModel(event.target.value)} placeholder="e.g. Leaf" disabled={pending} autoComplete="off" />
                 </GroupRow>
                 {tooLong && <GroupRow><Feedback text="Use up to 80 characters for each name." error /></GroupRow>}
                 <GroupRow>
@@ -161,37 +163,37 @@ function VehicleEditor({ initial, onboarding, next }: { initial: PrivateVehicle 
                 ) : catalogError ? (
                   <>
                     <GroupRow><Feedback text={catalogError} error /></GroupRow>
-                    <GroupRow><button type="button" className={styles.rowButton} onClick={() => { setCatalogError(null); setCatalogAttempt((value) => value + 1); }}>Retry catalog</button></GroupRow>
+                    <GroupRow><button type="button" className={cx(styles.rowButton, styles.rowButtonStrong)} onClick={() => { setCatalogError(null); setCatalogAttempt((value) => value + 1); }}>Retry catalog</button></GroupRow>
                   </>
                 ) : (
                   <GroupRow><Progress label="Loading EV catalog…" /></GroupRow>
                 )}
                 <GroupRow>
-                  <button type="button" className={styles.rowButton} onClick={() => setManual(true)} disabled={pending}>Enter make and model manually</button>
+                  <button type="button" className={styles.rowButton} onClick={() => setManual(true)} disabled={pending}>
+                    <Pencil size={17} strokeWidth={2.2} aria-hidden />
+                    Enter make and model manually
+                  </button>
                 </GroupRow>
               </>
             )}
           </Group>
-          <Group footer={onboarding ? "You can add or change your EV later in My vehicles." : undefined}>
-            <GroupRow>
-              <button
-                type="button"
-                className={cx(styles.rowButton, styles.rowButtonStrong)}
-                onClick={() => {
-                  setError(null);
-                  setStep("identifier");
-                }}
-                disabled={!validVehicle || pending}
-              >
-                Continue
-              </button>
-            </GroupRow>
+          <div className={styles.actions}>
+            <PrimaryButton
+              onClick={() => {
+                setError(null);
+                setStep("identifier");
+              }}
+              disabled={!validVehicle || pending}
+            >
+              Continue
+            </PrimaryButton>
             {onboarding && (
-              <GroupRow>
-                <button type="button" className={styles.rowButton} onClick={finish} disabled={pending}>Skip vehicle setup</button>
-              </GroupRow>
+              <>
+                <CapsuleButton tone="tonal" onClick={finish} disabled={pending}>Skip vehicle setup</CapsuleButton>
+                <p className={styles.footnote} style={{ textAlign: "center" }}>You can add or change your EV later in My vehicles.</p>
+              </>
             )}
-          </Group>
+          </div>
         </>
       ) : (
         <form
@@ -199,7 +201,7 @@ function VehicleEditor({ initial, onboarding, next }: { initial: PrivateVehicle 
             event.preventDefault();
             void save(true);
           }}
-          style={{ display: "flex", flexDirection: "column", gap: 28 }}
+          style={{ display: "flex", flexDirection: "column", gap: 24 }}
         >
           <Group header="Optional identifier" footer={`${IDENTIFIER_HINT[kind]} ${VEHICLE_PRIVACY_NOTICE}`}>
             <GroupRow>
@@ -224,14 +226,14 @@ function VehicleEditor({ initial, onboarding, next }: { initial: PrivateVehicle 
                 ))}
               </fieldset>
             </GroupRow>
-            <GroupRow>
+            <GroupRow className={styles.fieldRow}>
+              <label className={styles.fieldRowLabel} htmlFor={id + "-identifier"}>{IDENTIFIER_LABEL[kind]}</label>
               <input
                 id={id + "-identifier"}
                 className={cx(styles.rowInput, styles.identifierInput)}
                 value={identifier}
                 onChange={(event) => setIdentifier(event.target.value)}
-                placeholder={IDENTIFIER_LABEL[kind]}
-                aria-label={IDENTIFIER_LABEL[kind]}
+                placeholder={kind === "plate" ? "e.g. ABC123A" : "17 characters"}
                 aria-invalid={identifier.trim() !== "" && !normalized}
                 autoCapitalize="characters"
                 autoCorrect="off"
@@ -242,23 +244,18 @@ function VehicleEditor({ initial, onboarding, next }: { initial: PrivateVehicle 
               />
             </GroupRow>
           </Group>
-          <Group>
-            <GroupRow>
-              <button type="submit" className={cx(styles.rowButton, styles.rowButtonStrong)} disabled={!normalized || pending}>
-                {pending ? "Saving…" : "Save vehicle"}
-              </button>
-            </GroupRow>
-            <GroupRow>
-              <button type="button" className={styles.rowButton} onClick={() => void save(false)} disabled={pending}>
-                {onboarding ? "Skip identifier and save EV" : "Save without an identifier"}
-              </button>
-            </GroupRow>
-            <GroupRow>
-              <button type="button" className={styles.rowButton} onClick={() => { setStep("vehicle"); setError(null); }} disabled={pending}>
-                Back to make and model
-              </button>
-            </GroupRow>
-          </Group>
+          <div className={styles.actions}>
+            <PrimaryButton type="submit" disabled={!normalized} pending={pending} pendingLabel="Saving…">
+              Save vehicle
+            </PrimaryButton>
+            <CapsuleButton tone="tonal" onClick={() => void save(false)} disabled={pending}>
+              {onboarding ? "Skip identifier and save EV" : "Save without an identifier"}
+            </CapsuleButton>
+            <button type="button" className={styles.textLink} onClick={() => { setStep("vehicle"); setError(null); }} disabled={pending}>
+              <ArrowLeft size={17} strokeWidth={2.2} aria-hidden />
+              Back to make and model
+            </button>
+          </div>
         </form>
       )}
       {error && <Feedback text={error} error />}
@@ -290,7 +287,7 @@ function VehicleEditor({ initial, onboarding, next }: { initial: PrivateVehicle 
 function PickerRow({ label, value, onClick, disabled }: { label: string; value: string; onClick: () => void; disabled?: boolean }) {
   return (
     <GroupRow>
-      <button type="button" className={styles.labeled} style={{ minHeight: 22, alignItems: "center", opacity: disabled ? 0.5 : 1 }} onClick={onClick} disabled={disabled}>
+      <button type="button" className={cx(styles.rowButton, styles.labeled, styles.labeledButton)} style={{ color: "var(--ink)" }} onClick={onClick} disabled={disabled}>
         <span>{label}</span>
         <span className={styles.labeledValue} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
           {value || "Choose"}

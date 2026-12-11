@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Two-factor authentication" };
 
 export default function Page() {
   return (
-    <SheetPage title="Two-factor authentication" leading={{ kind: "back", href: "/account/profile", label: "Back" }}>
+    <SheetPage title="Two-factor authentication" leading={{ kind: "back", href: "/account/profile", label: "Profile" }}>
       <AccountGate>
         <TwoFactor />
       </AccountGate>

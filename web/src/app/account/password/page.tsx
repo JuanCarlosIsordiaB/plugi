@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Change password" };
 
 export default function Page() {
   return (
-    <SheetPage title="Change password" leading={{ kind: "back", href: "/account/profile", label: "Back" }}>
+    <SheetPage title="Change password" leading={{ kind: "back", href: "/account/profile", label: "Profile" }}>
       <AccountGate>
         <ChangePassword />
       </AccountGate>

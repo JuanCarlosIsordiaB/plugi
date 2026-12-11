@@ -1,10 +1,10 @@
 "use client";
 
-import { CircleCheck, Map as MapIcon, Plus } from "lucide-react";
+import { ChevronRight, CircleCheck, Map as MapIcon, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { Feedback } from "@/components/community/Feedback";
-import { Progress } from "@/components/ui/controls";
+import { CapsuleButton, EmptyState, Panel, PrimaryButton, Progress, uiStyles } from "@/components/ui/controls";
 import { Group, GroupRow } from "@/components/ui/Group";
 import { api, ApiError, errorMessage, isAbort } from "@/lib/client";
 import { cx } from "@/lib/cx";
@@ -121,10 +121,16 @@ export function NewProposal() {
   if (saved) {
     return (
       <div className={styles.form}>
-        <Group>
-          <GroupRow><span className={styles.success} role="status"><CircleCheck size={20} aria-hidden />Proposal submitted for review</span></GroupRow>
-          <GroupRow><Link href="/proposals" className={cx(styles.rowButton, styles.rowButtonStrong)} style={{ display: "flex", alignItems: "center" }}>Done</Link></GroupRow>
-        </Group>
+        <Panel>
+          <div role="status">
+            <EmptyState
+              icon={<CircleCheck size={26} strokeWidth={2.2} />}
+              title="Proposal submitted for review"
+              message="You can follow its review status in My proposals."
+              action={<Link href="/proposals" className={uiStyles.primary}>Done</Link>}
+            />
+          </div>
+        </Panel>
       </div>
     );
   }
@@ -147,14 +153,27 @@ export function NewProposal() {
       }}
     >
       <Group header="Station">
-        <GroupRow><input className={styles.rowInput} value={name} onChange={(event) => setName(event.target.value)} placeholder="Station name" aria-label="Station name" maxLength={NAME_LIMIT} disabled={busy} /></GroupRow>
-        <GroupRow><input className={styles.rowInput} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Address" aria-label="Address" maxLength={ADDRESS_LIMIT} autoComplete="street-address" disabled={busy} /></GroupRow>
-        <GroupRow><input className={styles.rowInput} value={latitude} onChange={(event) => setLatitude(event.target.value)} placeholder="Latitude" aria-label="Latitude" inputMode="decimal" autoComplete="off" disabled={busy} /></GroupRow>
-        <GroupRow><input className={styles.rowInput} value={longitude} onChange={(event) => setLongitude(event.target.value)} placeholder="Longitude" aria-label="Longitude" inputMode="decimal" autoComplete="off" disabled={busy} /></GroupRow>
+        <GroupRow className={styles.fieldRow}>
+          <label className={styles.fieldRowLabel} htmlFor={id + "-name"}>Station name</label>
+          <input id={id + "-name"} className={styles.rowInput} value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Plaza Tangamanga" maxLength={NAME_LIMIT} disabled={busy} />
+        </GroupRow>
+        <GroupRow className={styles.fieldRow}>
+          <label className={styles.fieldRowLabel} htmlFor={id + "-address"}>Address</label>
+          <input id={id + "-address"} className={styles.rowInput} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Street, number, city" maxLength={ADDRESS_LIMIT} autoComplete="street-address" disabled={busy} />
+        </GroupRow>
+        <GroupRow className={styles.fieldRow}>
+          <label className={styles.fieldRowLabel} htmlFor={id + "-lat"}>Latitude</label>
+          <input id={id + "-lat"} className={styles.rowInput} value={latitude} onChange={(event) => setLatitude(event.target.value)} placeholder="22.1565" inputMode="decimal" autoComplete="off" disabled={busy} />
+        </GroupRow>
+        <GroupRow className={styles.fieldRow}>
+          <label className={styles.fieldRowLabel} htmlFor={id + "-lon"}>Longitude</label>
+          <input id={id + "-lon"} className={styles.rowInput} value={longitude} onChange={(event) => setLongitude(event.target.value)} placeholder="-100.9855" inputMode="decimal" autoComplete="off" disabled={busy} />
+        </GroupRow>
         <GroupRow>
-          <button type="button" className={styles.rowButton} style={{ display: "flex", alignItems: "center", gap: 8 }} onClick={() => setMapOpen(true)} disabled={busy}>
-            <MapIcon size={18} aria-hidden />
+          <button type="button" className={cx(styles.rowButton, styles.rowButtonStrong)} onClick={() => setMapOpen(true)} disabled={busy}>
+            <MapIcon size={18} strokeWidth={2.2} aria-hidden />
             Choose location on map
+            <ChevronRight size={18} strokeWidth={2.4} style={{ marginLeft: "auto", color: "#b9bdb1" }} aria-hidden />
           </button>
         </GroupRow>
       </Group>
@@ -162,7 +181,7 @@ export function NewProposal() {
       {catalogError ? (
         <Group header="Connector types">
           <GroupRow><Feedback text={catalogError} error /></GroupRow>
-          <GroupRow><button type="button" className={styles.rowButton} onClick={() => { setCatalogError(null); setCatalogAttempt((value) => value + 1); }}>Retry</button></GroupRow>
+          <GroupRow><button type="button" className={cx(styles.rowButton, styles.rowButtonStrong)} onClick={() => { setCatalogError(null); setCatalogAttempt((value) => value + 1); }}>Retry</button></GroupRow>
         </Group>
       ) : catalog.length === 0 ? (
         <Progress label="Loading connector types…" />
@@ -172,12 +191,13 @@ export function NewProposal() {
         const base = `${id}-charger-${charger.key}`;
         return (
           <Group key={charger.key} header={charger.label.trim() || "Charger"}>
-            <GroupRow>
-              <input className={styles.rowInput} value={charger.label} onChange={(event) => update(charger.key, { label: event.target.value })} placeholder="Charger label" aria-label={`Charger ${index + 1} label`} maxLength={LABEL_LIMIT} disabled={busy} />
+            <GroupRow className={styles.fieldRow}>
+              <label className={styles.fieldRowLabel} htmlFor={base + "-label"}>Label</label>
+              <input id={base + "-label"} className={styles.rowInput} value={charger.label} onChange={(event) => update(charger.key, { label: event.target.value })} placeholder="Charger label" aria-label={`Charger ${index + 1} label`} maxLength={LABEL_LIMIT} disabled={busy} />
             </GroupRow>
             <GroupRow>
               <details style={{ width: "100%" }}>
-                <summary className={styles.labeled} style={{ cursor: "pointer", minHeight: 22, color: "var(--green)" }}>
+                <summary className={cx(styles.labeled, styles.summary)}>
                   <span>Connector types ({charger.connectorTypes.length})</span>
                   <span className={styles.labeledValue}>{charger.connectorTypes.map((type) => names.get(type) ?? type).join(", ")}</span>
                 </summary>
@@ -197,15 +217,18 @@ export function NewProposal() {
                 </fieldset>
               </details>
             </GroupRow>
-            <GroupRow>
-              <input className={styles.rowInput} id={base + "-lat"} value={charger.latitude} onChange={(event) => update(charger.key, { latitude: event.target.value })} placeholder="Charger latitude (optional)" aria-label={`Charger ${index + 1} latitude (optional)`} inputMode="decimal" autoComplete="off" disabled={busy} />
+            <GroupRow className={styles.fieldRow}>
+              <label className={styles.fieldRowLabel} htmlFor={base + "-lat"}>Latitude (optional)</label>
+              <input className={styles.rowInput} id={base + "-lat"} value={charger.latitude} onChange={(event) => update(charger.key, { latitude: event.target.value })} aria-label={`Charger ${index + 1} latitude (optional)`} inputMode="decimal" autoComplete="off" disabled={busy} />
             </GroupRow>
-            <GroupRow>
-              <input className={styles.rowInput} id={base + "-lon"} value={charger.longitude} onChange={(event) => update(charger.key, { longitude: event.target.value })} placeholder="Charger longitude (optional)" aria-label={`Charger ${index + 1} longitude (optional)`} inputMode="decimal" autoComplete="off" disabled={busy} />
+            <GroupRow className={styles.fieldRow}>
+              <label className={styles.fieldRowLabel} htmlFor={base + "-lon"}>Longitude (optional)</label>
+              <input className={styles.rowInput} id={base + "-lon"} value={charger.longitude} onChange={(event) => update(charger.key, { longitude: event.target.value })} aria-label={`Charger ${index + 1} longitude (optional)`} inputMode="decimal" autoComplete="off" disabled={busy} />
             </GroupRow>
             {chargers.length > 1 && (
               <GroupRow>
                 <button type="button" className={cx(styles.rowButton, styles.rowDestructive)} onClick={() => setChargers((list) => list.filter((item) => item.key !== charger.key))} disabled={busy}>
+                  <Trash2 size={18} strokeWidth={2.2} aria-hidden />
                   Remove charger
                 </button>
               </GroupRow>
@@ -214,30 +237,23 @@ export function NewProposal() {
         );
       })}
 
-      <Group footer={chargers.length >= MAX_CHARGERS ? `A station can have up to ${MAX_CHARGERS} chargers.` : undefined}>
-        <GroupRow>
-          <button
-            type="button"
-            className={styles.rowButton}
-            style={{ display: "flex", alignItems: "center", gap: 8 }}
-            onClick={() => setChargers((list) => [...list, draft(list.length + 1)])}
-            disabled={busy || chargers.length >= MAX_CHARGERS}
-          >
-            <Plus size={18} aria-hidden />
-            Add charger
-          </button>
-        </GroupRow>
-      </Group>
+      <div className={styles.actions}>
+        <CapsuleButton
+          tone="tonal"
+          onClick={() => setChargers((list) => [...list, draft(list.length + 1)])}
+          disabled={busy || chargers.length >= MAX_CHARGERS}
+        >
+          <Plus size={18} strokeWidth={2.4} aria-hidden />
+          Add charger
+        </CapsuleButton>
+        {chargers.length >= MAX_CHARGERS && <p className={styles.footnote} style={{ textAlign: "center" }}>A station can have up to {MAX_CHARGERS} chargers.</p>}
+      </div>
 
       {feedback && <Feedback text={feedback} error />}
 
-      <Group>
-        <GroupRow>
-          <button type="submit" className={cx(styles.rowButton, styles.rowButtonStrong)} disabled={busy || catalog.length === 0}>
-            {busy ? "Submitting…" : "Submit proposal"}
-          </button>
-        </GroupRow>
-      </Group>
+      <PrimaryButton type="submit" disabled={catalog.length === 0} pending={busy} pendingLabel="Submitting…">
+        Submit proposal
+      </PrimaryButton>
 
       <LocationPicker
         open={mapOpen}

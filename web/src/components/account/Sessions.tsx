@@ -1,10 +1,11 @@
 "use client";
 
+import { LogOut, Monitor, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Group, GroupButton, GroupRow } from "@/components/ui/Group";
-import { Progress } from "@/components/ui/controls";
+import { Group, GroupRow, RowIcon } from "@/components/ui/Group";
+import { CapsuleButton, EmptyState, ErrorBox, Progress } from "@/components/ui/controls";
 import { api, errorMessage, isAbort } from "@/lib/client";
 import { useSession, type CurrentSession } from "@/lib/session";
 import styles from "./account.module.css";
@@ -18,6 +19,11 @@ interface DeviceSession {
 type Target = { kind: "single"; id: string } | { kind: "all" };
 
 const dateTime = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
+
+/** Phone-like user agents get a phone icon; everything else a display. */
+function isMobile(userAgent: string | null) {
+  return userAgent ? /iphone|ipad|android|mobile/i.test(userAgent) : false;
+}
 
 function formatDate(value: string) {
   const time = Date.parse(value);
@@ -84,37 +90,54 @@ export function Sessions() {
   return (
     <div className={styles.list} aria-busy={pending}>
       {sessions ? (
-        <>
+        sessions.length === 0 ? (
           <Group>
-            {sessions.length === 0 && <GroupRow>No active sessions.</GroupRow>}
-            {sessions.map((item) => (
-              <GroupRow key={item.id}>
-                <div className={styles.rowText}>
-                  <span className={styles.rowHeadline}>{item.id === currentId ? "This session" : "Other session"}</span>
-                  {item.userAgent && <span className={styles.rowCaption}>{item.userAgent}</span>}
-                  <span className={styles.rowMuted}>Last used {formatDate(item.lastUsedAt)}</span>
-                  <button type="button" className={styles.inlineDestructive} onClick={() => setTarget({ kind: "single", id: item.id })} disabled={pending}>
-                    Sign out this session
-                  </button>
-                </div>
-              </GroupRow>
-            ))}
+            <EmptyState icon={<Monitor size={24} strokeWidth={2.2} />} title="No active sessions." />
           </Group>
-          {sessions.length > 0 && (
-            <Group>
-              <GroupButton destructive onClick={() => setTarget({ kind: "all" })} disabled={pending}>Sign out all sessions</GroupButton>
+        ) : (
+          <>
+            <Group header={sessions.length === 1 ? "1 session" : `${sessions.length} sessions`}>
+              {sessions.map((item) => {
+                const current = item.id === currentId;
+                return (
+                  <GroupRow key={item.id} className={styles.session}>
+                    <RowIcon accent={current}>{isMobile(item.userAgent) ? <Smartphone size={18} strokeWidth={2.2} /> : <Monitor size={18} strokeWidth={2.2} />}</RowIcon>
+                    <div className={styles.sessionText}>
+                      <span className={styles.sessionTitle}>
+                        {current ? "This session" : "Other session"}
+                        {current && <span className={styles.currentPill}>Current</span>}
+                      </span>
+                      {item.userAgent && <span className={styles.sessionAgent} title={item.userAgent}>{item.userAgent}</span>}
+                      <span className={styles.sessionMeta}>Last used {formatDate(item.lastUsedAt)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.inlineDestructive}
+                      onClick={() => setTarget({ kind: "single", id: item.id })}
+                      disabled={pending}
+                      aria-label={current ? "Sign out this session" : `Sign out session last used ${formatDate(item.lastUsedAt)}`}
+                    >
+                      Sign out
+                    </button>
+                  </GroupRow>
+                );
+              })}
             </Group>
-          )}
-        </>
+            <CapsuleButton tone="danger" onClick={() => setTarget({ kind: "all" })} disabled={pending}>
+              <LogOut size={18} strokeWidth={2.2} aria-hidden />
+              Sign out all sessions
+            </CapsuleButton>
+          </>
+        )
       ) : !error ? (
         <Progress label="Loading sessions…" />
       ) : null}
 
       {error && (
-        <Group>
-          <GroupRow><span className={styles.rowError} role="alert">{error}</span></GroupRow>
-          <GroupButton onClick={() => setAttempt((value) => value + 1)}>Reload sessions</GroupButton>
-        </Group>
+        <div className={styles.stack}>
+          <ErrorBox>{error}</ErrorBox>
+          <CapsuleButton tone="tonal" onClick={() => setAttempt((value) => value + 1)}>Reload sessions</CapsuleButton>
+        </div>
       )}
       {pending && <Progress label="Please wait…" />}
 
