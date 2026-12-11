@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Active sessions" };
 
 export default function Page() {
   return (
-    <SheetPage title="Active sessions" leading={{ kind: "back", href: "/account/profile", label: "Back" }}>
+    <SheetPage title="Active sessions" leading={{ kind: "back", href: "/account/profile", label: "Profile" }}>
       <AccountGate>
         <Sessions />
       </AccountGate>

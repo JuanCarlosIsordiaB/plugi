@@ -37,9 +37,24 @@ export function Progress({ label }: { label: string }) {
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { pending?: boolean; pendingLabel?: string };
 
-export function PrimaryButton({ pending, pendingLabel = "Please wait…", children, className, disabled, type = "button", ...props }: ButtonProps) {
+/** Green capsule for the main action of a screen. */
+export function PrimaryButton(props: ButtonProps) {
+  return <CapsuleButton {...props} tone="primary" />;
+}
+
+/**
+ * Capsule button family: "primary" (green), "tonal" (wash with green ink) for secondary actions, and
+ * "danger" (soft red) for destructive actions. The pending state disables the button and shows a spinner.
+ */
+export function CapsuleButton({ tone, pending, pendingLabel = "Please wait…", children, className, disabled, type = "button", ...props }: ButtonProps & { tone: "primary" | "tonal" | "danger" }) {
   return (
-    <button {...props} type={type} className={cx(styles.primary, className)} disabled={disabled || pending} aria-busy={pending || undefined}>
+    <button
+      {...props}
+      type={type}
+      className={cx(styles.primary, tone === "tonal" && styles.tonal, tone === "danger" && styles.danger, className)}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+    >
       {pending ? (
         <>
           <Spinner />
@@ -47,6 +62,18 @@ export function PrimaryButton({ pending, pendingLabel = "Please wait…", childr
         </>
       ) : children}
     </button>
+  );
+}
+
+/** Friendly empty state: an icon tile, one line, an optional explanation, and an optional action. */
+export function EmptyState({ icon, title, message, action }: { icon: ReactNode; title: string; message?: string; action?: ReactNode }) {
+  return (
+    <div className={styles.empty}>
+      <span className={styles.emptyIcon} aria-hidden>{icon}</span>
+      <p className={styles.emptyTitle}>{title}</p>
+      {message && <p className={styles.emptyMessage}>{message}</p>}
+      {action && <div className={styles.emptyAction}>{action}</div>}
+    </div>
   );
 }
 

@@ -4,7 +4,7 @@ import { ChevronRight, MessageCircle, MessagesSquare, RefreshCw, SquarePen } fro
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Feedback } from "@/components/community/Feedback";
-import { Panel, Progress, uiStyles } from "@/components/ui/controls";
+import { EmptyState, Panel, Progress, uiStyles } from "@/components/ui/controls";
 import { api, errorMessage, isAbort } from "@/lib/client";
 import { contactTimestamp, inboxTimestamp, INBOX_PAGE, type ConversationSummary } from "@/lib/contact";
 import { useWallClock } from "@/hooks/useNow";
@@ -79,6 +79,14 @@ export function Inbox() {
     }
   }
 
+  const empty = items !== null && items.length === 0 && !loading && !failure;
+  const newMessage = (
+    <Link href="/contact?from=messages" className={uiStyles.primary} aria-describedby="new-message-hint">
+      <SquarePen size={19} strokeWidth={2.2} aria-hidden />
+      New message
+    </Link>
+  );
+
   return (
     <div className={styles.column} aria-busy={loading}>
       <div className={styles.largeTitleRow}>
@@ -88,24 +96,24 @@ export function Inbox() {
         </button>
       </div>
 
-      <Link href="/contact?from=messages" className={uiStyles.primary} aria-describedby="new-message-hint">
-        <SquarePen size={19} strokeWidth={2.2} aria-hidden />
-        New message
-      </Link>
+      {!empty && newMessage}
       <span id="new-message-hint" hidden>Find a driver by plate or VIN.</span>
 
-      {items && items.length === 0 && !loading && !failure && (
+      {empty && (
         <Panel>
-          <span className={styles.emptyIcon} aria-hidden><MessagesSquare size={24} strokeWidth={2.2} /></span>
-          <h2 className={styles.headline}>No conversations yet</h2>
-          <p className={styles.muted}>Incoming messages appear here. When you contact a driver, the conversation appears after they reply.</p>
+          <EmptyState
+            icon={<MessagesSquare size={24} strokeWidth={2.2} />}
+            title="No conversations yet"
+            message="Incoming messages appear here. When you contact a driver, the conversation appears after they reply."
+            action={newMessage}
+          />
         </Panel>
       )}
 
       {items && items.length > 0 && (
         <>
           <h2 className={styles.sectionTitle}>Conversations</h2>
-          <ul style={{ display: "flex", flexDirection: "column", gap: 12, listStyle: "none", margin: 0, padding: 0 }}>
+          <ul className={styles.cardList}>
             {items.map((item) => <ConversationRow key={item.id} item={item} now={now} />)}
           </ul>
         </>
@@ -114,10 +122,10 @@ export function Inbox() {
       {loading ? (
         <Progress label="Loading conversations…" />
       ) : failure ? (
-        <Panel>
+        <div className={styles.actions}>
           <Feedback text={failure.message} error />
           <button type="button" className={styles.secondary} onClick={() => void load(failure.before)}>Retry</button>
-        </Panel>
+        </div>
       ) : cursor ? (
         <button type="button" className={styles.secondary} onClick={() => void load(cursor)}>Load older conversations</button>
       ) : null}
@@ -143,7 +151,7 @@ function ConversationRow({ item, now }: { item: ConversationSummary; now: number
           </span>
           {preview && <span className={styles.conversationPreview}>{preview.body}</span>}
         </span>
-        <ChevronRight size={16} strokeWidth={2.6} className={styles.chevron} aria-hidden />
+        <ChevronRight size={18} strokeWidth={2.4} className={styles.chevron} aria-hidden />
       </Link>
     </li>
   );

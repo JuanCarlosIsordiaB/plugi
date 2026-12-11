@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ChevronLeft, CircleEllipsis, Hand, RefreshCw } from "lucide-react";
+import { ArrowUp, CircleEllipsis, Hand, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -8,6 +8,7 @@ import { Feedback } from "@/components/community/Feedback";
 import { ChoiceDialog } from "@/components/ui/ChoiceDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Progress } from "@/components/ui/controls";
+import { BackButton } from "@/components/ui/SheetPage";
 import { api, errorMessage, isAbort } from "@/lib/client";
 import {
   contactTimestamp,
@@ -55,8 +56,10 @@ export function ThreadScreen() {
       <>
         <ThreadBar />
         <div className={styles.column}>
-          <Feedback text="This conversation is no longer available." error />
-          <Link href="/messages" className={styles.secondary}>Back to Messages</Link>
+          <div className={styles.actions}>
+            <Feedback text="This conversation is no longer available." error />
+            <Link href="/messages" className={styles.secondary}>Back to Messages</Link>
+          </div>
         </div>
       </>
     );
@@ -67,10 +70,7 @@ export function ThreadScreen() {
 function ThreadBar({ children }: { children?: ReactNode }) {
   return (
     <nav className={styles.navBar} aria-label="Conversation">
-      <Link href="/messages" className={styles.navLink}>
-        <ChevronLeft size={22} strokeWidth={2.4} aria-hidden />
-        <span>Messages</span>
-      </Link>
+      <BackButton href="/messages" label="Messages" />
       <h1 className={styles.navTitle}>Conversation</h1>
       <div>{children}</div>
     </nav>
@@ -268,29 +268,32 @@ function Thread({ id }: { id: string }) {
 
       <div className={styles.thread} aria-busy={loading}>
         {loadError ? (
-          <>
+          <div className={styles.actions}>
             <Feedback text={loadError.message} error />
             <button type="button" className={styles.secondary} onClick={() => void load(loadError.before)} disabled={loading || mutating}>Retry</button>
-          </>
+            {!messages && <Link href="/messages" className={styles.textLink}>Back to Messages</Link>}
+          </div>
         ) : cursor ? (
           <button type="button" className={styles.secondary} onClick={() => void load(cursor)} disabled={loading || mutating}>Load older messages</button>
         ) : null}
         {loading && <Progress label="Loading messages…" />}
 
         {messages && messages.length === 0 && (
-          <p className={styles.muted}>There are no visible messages in this conversation.</p>
+          <p className={styles.muted} style={{ textAlign: "center", padding: "24px 0" }}>There are no visible messages in this conversation.</p>
         )}
         {messages && messages.length > 0 && (
-          <ol style={{ display: "flex", flexDirection: "column", gap: 10, listStyle: "none", margin: 0, padding: 0 }} aria-label="Messages">
+          <ol className={styles.bubbles} aria-label="Messages">
             {messages.map((message) => (
               <li key={message.id} className={cx(styles.bubbleRow, message.mine && styles.bubbleRowMine)}>
                 <article className={cx(styles.bubble, message.mine && styles.bubbleMine)}>
                   <span className={styles.bubbleAuthor}>{message.mine ? "You" : "Other driver"}</span>
                   <p className={styles.bubbleBody}>{message.body}</p>
-                  <time className={styles.caption} dateTime={message.createdAt}>{contactTimestamp(message.createdAt)}</time>
-                  {!message.mine && (
-                    reported.has(message.id) ? (
-                      <span className={styles.caption} role="status" style={{ color: "var(--ink)" }}>Message reported.</span>
+                  <time className={styles.bubbleTime} dateTime={message.createdAt}>{contactTimestamp(message.createdAt)}</time>
+                </article>
+                {!message.mine && (
+                  <div className={styles.bubbleMeta}>
+                    {reported.has(message.id) ? (
+                      <span role="status" style={{ color: "var(--ink)" }}>Message reported.</span>
                     ) : (
                       <button
                         type="button"
@@ -300,10 +303,10 @@ function Thread({ id }: { id: string }) {
                       >
                         {reporting === message.id ? "Reporting…" : "Report message"}
                       </button>
-                    )
-                  )}
-                  {reportErrors[message.id] && <Feedback text={reportErrors[message.id]} error />}
-                </article>
+                    )}
+                    {reportErrors[message.id] && <Feedback text={reportErrors[message.id]} error />}
+                  </div>
+                )}
               </li>
             ))}
           </ol>
@@ -339,7 +342,7 @@ function Thread({ id }: { id: string }) {
                     <ArrowUp size={20} strokeWidth={2.6} aria-hidden />
                   </button>
                 </div>
-                <span id="reply-hint" className={cx(styles.counter, text.length > MESSAGE_LIMIT && styles.counterOver)}>
+                <span id="reply-hint" className={cx(styles.counter, styles.composerHint, text.length > MESSAGE_LIMIT && styles.counterOver)}>
                   {draft ? `${text.length}/${MESSAGE_LIMIT} · Plain text, without links.` : "Plain text, without links."}
                 </span>
               </>

@@ -10,10 +10,12 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Red confirm label for destructive actions (default); false renders it in the accent color. */
+  destructive?: boolean;
 }
 
-/** Destructive confirmation, the web counterpart of the SwiftUI alert used for session sign-out. */
-export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps) {
+/** Confirmation alert with Cancel focused first, the web counterpart of the SwiftUI alert used for session sign-out. */
+export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, onCancel, destructive = true }: ConfirmDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
 
@@ -41,7 +43,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
       </div>
       <div className={styles.actions}>
         <button type="button" className={styles.cancel} onClick={onCancel} autoFocus>Cancel</button>
-        <button type="button" className={styles.destructive} onClick={onConfirm}>{confirmLabel}</button>
+        <button type="button" className={destructive ? styles.destructive : styles.confirm} onClick={onConfirm}>{confirmLabel}</button>
       </div>
     </dialog>
   );

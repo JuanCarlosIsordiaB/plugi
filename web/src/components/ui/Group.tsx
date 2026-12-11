@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import styles from "./ui.module.css";
 
-/** iOS inset-grouped list section. */
+/** Card section with an optional title and footnote, like the map drawer's panels. */
 export function Group({ header, footer, children }: { header?: string; footer?: ReactNode; children: ReactNode }) {
   return (
     <section className={styles.group}>
@@ -19,19 +19,36 @@ export function GroupRow({ children, className }: { children: ReactNode; classNa
   return <div className={cx(styles.groupRow, className)}>{children}</div>;
 }
 
-export function GroupLink({ href, icon, children }: { href: string; icon?: ReactNode; children: ReactNode }) {
+/** Icon tile used at the start of rows; `accent` uses the brand lime like the drawer's count badge. */
+export function RowIcon({ children, accent }: { children: ReactNode; accent?: boolean }) {
+  return <span className={cx(styles.rowIcon, accent && styles.rowIconAccent)} aria-hidden>{children}</span>;
+}
+
+/** Navigation row: icon tile, title, optional secondary line, and a trailing value and chevron. */
+export function GroupLink({ href, icon, accent, description, value, children }: {
+  href: string;
+  icon?: ReactNode;
+  accent?: boolean;
+  description?: string;
+  value?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <Link href={href} className={styles.groupRow}>
-      {icon && <span className={styles.rowIcon} aria-hidden>{icon}</span>}
-      <span>{children}</span>
-      <ChevronRight size={18} className={styles.rowChevron} aria-hidden />
+    <Link href={href} className={cx(styles.groupRow, styles.groupAction)}>
+      {icon && <RowIcon accent={accent}>{icon}</RowIcon>}
+      <span className={styles.rowText}>
+        <span className={styles.rowTitle}>{children}</span>
+        {description && <span className={styles.rowDescription}>{description}</span>}
+      </span>
+      {value && <span className={styles.rowValue}>{value}</span>}
+      <ChevronRight size={18} strokeWidth={2.4} className={styles.rowChevron} aria-hidden />
     </Link>
   );
 }
 
 export function GroupButton({ onClick, children, destructive, disabled }: { onClick: () => void; children: ReactNode; destructive?: boolean; disabled?: boolean }) {
   return (
-    <button type="button" className={cx(styles.groupRow, destructive && styles.destructive)} onClick={onClick} disabled={disabled}>
+    <button type="button" className={cx(styles.groupRow, styles.groupAction, styles.groupButton, destructive && styles.destructive)} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );
@@ -40,7 +57,7 @@ export function GroupButton({ onClick, children, destructive, disabled }: { onCl
 /** Port of AccountField: a caption label above an inline input row. */
 export function AccountField({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
   return (
-    <div className={cx(styles.groupRow, styles.accountField)} style={{ alignItems: "stretch" }}>
+    <div className={cx(styles.groupRow, styles.accountField)}>
       <label className={styles.accountFieldLabel} htmlFor={htmlFor}>{label}</label>
       {children}
     </div>

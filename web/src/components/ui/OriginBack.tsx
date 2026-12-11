@@ -1,10 +1,8 @@
 "use client";
 
-import { ChevronLeft } from "lucide-react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import styles from "./ui.module.css";
+import { BackButton } from "./SheetPage";
 
 export interface BackTarget {
   href: string;
@@ -12,12 +10,7 @@ export interface BackTarget {
 }
 
 function BackLink({ href, label }: BackTarget) {
-  return (
-    <Link href={href} className={styles.textButton} style={{ paddingLeft: 4 }}>
-      <ChevronLeft size={22} strokeWidth={2.4} aria-hidden />
-      <span>{label}</span>
-    </Link>
-  );
+  return <BackButton href={href} label={label} />;
 }
 
 function Resolved({ fallback, origins }: { fallback: BackTarget; origins: Record<string, BackTarget> }) {

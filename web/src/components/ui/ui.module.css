@@ -6,27 +6,73 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 54px;
-  padding: 15px 16px;
+  min-height: 52px;
+  padding: 14px 20px;
   border-radius: 999px;
   background: var(--green);
   color: var(--surface);
   font: var(--headline);
   text-align: center;
-  transition: opacity 0.12s var(--ease);
+  box-shadow: 0 2px 10px rgb(var(--green-rgb) / 0.18);
+  transition: background-color 0.16s var(--ease), box-shadow 0.16s var(--ease), transform 0.12s var(--ease), opacity 0.12s var(--ease);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: #2d5a40;
+    box-shadow: 0 4px 16px rgb(var(--green-rgb) / 0.24);
+  }
 }
 
 .primary:active:not(:disabled) {
-  opacity: 0.76;
+  transform: scale(0.985);
+  opacity: 0.9;
 }
 
 .primary:disabled {
   background: var(--wash);
   color: var(--muted);
+  box-shadow: none;
 }
 
 .primary:focus-visible {
-  box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px rgb(var(--green-rgb) / 0.55);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px rgb(var(--green-rgb) / 0.55);
+}
+
+/* Secondary capsule: wash fill with green ink. */
+.tonal {
+  background: var(--wash);
+  color: var(--green);
+  box-shadow: inset 0 0 0 1px rgb(var(--green-rgb) / 0.08);
+}
+
+@media (hover: hover) {
+  .tonal:hover:not(:disabled) {
+    background: #e5e8da;
+    box-shadow: inset 0 0 0 1px rgb(var(--green-rgb) / 0.14);
+  }
+}
+
+/* Destructive capsule: soft red fill, like the failure tone. */
+.danger {
+  background: var(--failure);
+  color: var(--danger);
+  box-shadow: inset 0 0 0 1px rgb(215 0 21 / 0.1);
+}
+
+@media (hover: hover) {
+  .danger:hover:not(:disabled) {
+    background: #ffe4dd;
+    box-shadow: inset 0 0 0 1px rgb(215 0 21 / 0.18);
+  }
+}
+
+.tonal:disabled,
+.danger:disabled {
+  background: var(--wash);
+  color: var(--muted);
+  opacity: 0.7;
+  box-shadow: none;
 }
 
 .textButton {
@@ -45,8 +91,14 @@
   opacity: 0.5;
 }
 
+@media (hover: hover) {
+  .textButton:hover:not(:disabled) {
+    background: var(--hover-fill);
+  }
+}
+
 .destructive {
-  color: #d70015;
+  color: var(--danger);
 }
 
 .spinner {
@@ -187,11 +239,58 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 14px;
+  padding: 18px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  border: 1px solid rgb(var(--green-rgb) / 0.07);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Empty states (vehicles, proposals, messages). */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 20px 24px;
+  text-align: center;
+}
+
+.emptyIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  border-radius: 16px;
+  background: var(--lime);
+  color: var(--green);
+}
+
+.emptyTitle {
+  font: var(--headline);
+  color: var(--ink);
+}
+
+.emptyMessage {
+  max-width: 34ch;
+  font: var(--subheadline);
+  color: var(--muted);
+}
+
+.emptyAction {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.emptyAction > * {
+  width: auto;
+  min-width: 200px;
 }
 
 .chip {
@@ -319,13 +418,20 @@
   }
 }
 
-/* Route-level sheet page (account and auth screens). */
+/* Route-level sheet page (account, community and auth screens). */
 
 .page {
   min-height: 100dvh;
   background: var(--paper);
   display: flex;
   flex-direction: column;
+}
+
+.pageCard {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
 }
 
 .pageBar {
@@ -338,9 +444,88 @@
   -webkit-backdrop-filter: saturate(1.8) blur(20px);
 }
 
+.pageNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 10px;
+}
+
+.pageNavTrailing {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* Capsule navigation button with a 44-point hit area around a 36-point face. */
+.navButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--green);
+  border-radius: 999px;
+}
+
+.navButtonFace {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 14px 0 9px;
+  border-radius: 999px;
+  background: var(--wash);
+  font: var(--subheadline);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.16s var(--ease);
+}
+
+.navButton:focus-visible {
+  box-shadow: none;
+}
+
+.navButton:focus-visible .navButtonFace {
+  box-shadow: var(--focus-ring);
+}
+
+@media (hover: hover) {
+  .navButton:hover .navButtonFace {
+    background: #e5e8da;
+  }
+}
+
+.navButton:active .navButtonFace {
+  background: #dfe3d2;
+}
+
 .pageContent {
   flex: 1;
   width: 100%;
+}
+
+.pageHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 6px 20px 0;
+}
+
+.pageTitle {
+  font: var(--large-title);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.pageSubtitle {
+  font: var(--subheadline);
+  color: var(--muted);
 }
 
 @media (min-width: 900px) {
@@ -348,37 +533,41 @@
     background:
       radial-gradient(1200px 600px at 20% -10%, rgb(var(--green-rgb) / 0.08), transparent 60%),
       var(--wash);
-    padding: 32px 24px;
+    padding: 40px 24px;
     align-items: center;
   }
 
   .pageCard {
-    width: min(600px, 100%);
-    /* The base .pageCard rule below sets width: 100%; cap the desktop card here. */
-    max-width: 600px;
-    border-radius: 20px;
+    flex: none;
+    width: min(640px, 100%);
+    min-height: min(560px, calc(100dvh - 80px));
+    border-radius: 24px;
     overflow: hidden;
     background: var(--paper);
-    box-shadow: 0 20px 60px rgb(var(--ink-rgb) / 0.14);
+    box-shadow: 0 24px 64px rgb(var(--ink-rgb) / 0.12), 0 2px 8px rgb(var(--ink-rgb) / 0.05);
     border: 1px solid rgb(var(--green-rgb) / 0.1);
   }
 
   .pageBar {
     padding-top: 0;
     position: static;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
-}
 
-.pageCard {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  width: 100%;
+  .pageNav {
+    padding: 12px 16px 0;
+  }
+
+  .pageHeading {
+    padding: 4px 28px 0;
+  }
 }
 
 .formColumn {
   width: 100%;
-  max-width: 500px;
+  max-width: 600px;
   margin: 0 auto;
   padding: 18px 20px 28px;
   display: flex;
@@ -386,31 +575,32 @@
   gap: 12px;
 }
 
-/* iOS inset grouped list. */
+/* Card sections with rows: icon tile, title, secondary text, trailing value or chevron. */
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .groupHeader {
-  padding: 0 16px;
-  font: var(--footnote);
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  padding: 0 4px;
+  font: var(--subheadline);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .groupFooter {
-  padding: 0 16px;
+  padding: 0 4px;
   font: var(--footnote);
   color: var(--muted);
 }
 
 .groupBody {
   background: var(--surface);
-  border-radius: 10px;
+  border: 1px solid rgb(var(--green-rgb) / 0.07);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
@@ -420,12 +610,13 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
-  padding: 11px 16px;
+  min-height: 52px;
+  padding: 12px 16px;
   text-align: left;
   color: var(--ink);
   font: var(--body);
   background: transparent;
+  transition: background-color 0.16s var(--ease);
 }
 
 .groupRow + .groupRow::before {
@@ -437,38 +628,135 @@
   border-top: 0.5px solid var(--line);
 }
 
+/* Rows with an icon tile inset the divider to the text. */
+.groupRow:has(> .rowIcon) + .groupRow:has(> .rowIcon)::before {
+  left: 60px;
+}
+
+/* Rows clip focus rings at the card edge, so draw them inside. */
+.groupAction:focus-visible {
+  box-shadow: inset 0 0 0 3px rgb(var(--green-rgb) / 0.35);
+}
+
+@media (hover: hover) {
+  a.groupRow:hover,
+  .groupAction:hover:not(:disabled) {
+    background: var(--hover-fill);
+  }
+}
+
 a.groupRow:active,
 button.groupRow:active:not(:disabled) {
-  background: var(--wash);
+  background: var(--press-fill);
+}
+
+.groupButton {
+  font-weight: 500;
+  color: var(--green);
+}
+
+.groupButton:disabled {
+  opacity: 0.55;
+}
+
+.groupButton.destructive {
+  color: var(--danger);
 }
 
 .rowIcon {
-  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   flex: none;
+  background: var(--wash);
+  color: var(--green);
+}
+
+.rowIconAccent {
+  background: var(--lime);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rowTitle {
+  font: var(--body);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rowDescription {
+  font: var(--footnote);
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .rowChevron {
   margin-left: auto;
-  color: #c4c7bd;
+  color: #b9bdb1;
   flex: none;
 }
 
 .rowValue {
   margin-left: auto;
   color: var(--muted);
+  font: var(--subheadline);
+  flex: none;
+}
+
+.rowValue + .rowChevron {
+  margin-left: 0;
 }
 
 .accountField {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 3px;
+  gap: 2px;
   padding-top: 10px;
   padding-bottom: 10px;
+  cursor: text;
+}
+
+.accountField:focus-within {
+  background: rgb(var(--wash-rgb) / 0.45);
+  box-shadow: inset 3px 0 0 var(--green);
 }
 
 .accountFieldLabel {
-  font: var(--caption);
+  font: var(--footnote);
   font-weight: 600;
   color: var(--muted);
+}
+
+/* Shared content column for every sheet page. */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px 16px calc(36px + var(--safe-bottom));
+}
+
+@media (min-width: 900px) {
+  .column {
+    padding: 24px 24px 36px;
+  }
+}
+
+/* A stack of buttons under a form or card. */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
