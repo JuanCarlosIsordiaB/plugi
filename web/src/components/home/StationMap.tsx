@@ -1,0 +1,164 @@
+"use client";
+
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from "react";
+import type { Position } from "@/hooks/useGeolocation";
+import type { PinGroup, Viewport } from "@/lib/stations";
+import { MapMarker, type MapHandle } from "./MapMarker";
+import { applyPalette, loadMapLibre, mapStyleUrl } from "./mapStyle";
+import { PinLabel } from "./PinLabel";
+import styles from "./home.module.css";
+
+export interface MapRegionChange {
+  viewport: Viewport;
+  centerLatitude: number;
+  longitudeDelta: number;
+  width: number;
+  moved: boolean;
+}
+
+export interface StationMapApi {
+  /** Zooms toward a coordinate, scaling the visible span by factor (0.3 = closer). */
+  zoom: (center: [number, number], factor: number) => void;
+  /** Shows a square span (in degrees) around a coordinate. */
+  show: (center: [number, number], span: number) => void;
+}
+
+interface StationMapProps {
+  ref?: Ref<StationMapApi>;
+  initialViewport: Viewport;
+  groups: PinGroup[];
+  selectedId: string | null;
+  includeChargers: boolean;
+  receivedAt: number;
+  userPosition: Position | null;
+  reduceMotion: boolean;
+  onRegionChange: (change: MapRegionChange) => void;
+  onSelect: (group: PinGroup) => void;
+}
+
+const round = (value: number) => Math.round(value * 1e6) / 1e6;
+
+export function StationMap(props: StationMapProps) {
+  const { ref, initialViewport, groups, selectedId, includeChargers, receivedAt, userPosition, reduceMotion, onRegionChange, onSelect } = props;
+  const container = useRef<HTMLDivElement>(null);
+  const [handle, setHandle] = useState<MapHandle | null>(null);
+  const [failed, setFailed] = useState(false);
+  const lastCenter = useRef<[number, number] | null>(null);
+  const motion = useRef(reduceMotion);
+  useEffect(() => {
+    motion.current = reduceMotion;
+  }, [reduceMotion]);
+
+  const emitRegion = useEffectEvent((map: MapHandle["map"]) => {
+    const bounds = map.getBounds();
+    const center = map.getCenter();
+    const width = map.getContainer().clientWidth;
+    let longitudeDelta = bounds.getEast() - bounds.getWest();
+    if (longitudeDelta <= 0) longitudeDelta += 360;
+    const wraps = longitudeDelta >= 360;
+    const wrap = (value: number) => ((((value + 180) % 360) + 360) % 360) - 180;
+    const viewport: Viewport = {
+      south: round(Math.max(-90, bounds.getSouth())),
+      west: wraps ? -180 : round(wrap(bounds.getWest())),
+      north: round(Math.min(90, bounds.getNorth())),
+      east: wraps ? 180 : round(wrap(bounds.getEast())),
+    };
+    const previous = lastCenter.current;
+    const moved = !previous || Math.abs(previous[0] - center.lng) > 0.00001 || Math.abs(previous[1] - center.lat) > 0.00001;
+    lastCenter.current = [center.lng, center.lat];
+    onRegionChange({ viewport, centerLatitude: center.lat, longitudeDelta: Math.min(360, longitudeDelta), width, moved });
+  });
+
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    let disposed = false;
+    let created: MapHandle["map"] | undefined;
+    loadMapLibre().then((lib) => {
+      if (disposed) return;
+      const { south, west, north, east } = initialViewport;
+      const map = new lib.Map({
+        container: element,
+        style: mapStyleUrl(),
+        bounds: [[west, south], [east, north]],
+        attributionControl: { compact: true },
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+        maxPitch: 0,
+      });
+      created = map;
+      map.touchZoomRotate.disableRotation();
+      map.keyboard.disableRotation();
+      map.on("style.load", () => applyPalette(map));
+      let ready = false;
+      map.on("load", () => {
+        if (disposed) return;
+        ready = true;
+        // Start with the compact attribution collapsed to its info button, like the iOS "Legal" link.
+        element.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+        setHandle({ lib, map });
+        emitRegion(map);
+      });
+      map.on("moveend", () => {
+        if (ready) emitRegion(map);
+      });
+      map.on("error", () => {
+        // A style failure before the first load leaves a blank map; the station list keeps working.
+        if (!ready && !disposed) setFailed(true);
+      });
+    }).catch(() => setFailed(true));
+    return () => {
+      disposed = true;
+      created?.remove();
+    };
+    // The map is created once; later viewport changes come from the user or the imperative API.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useImperativeHandle(ref, () => ({
+    zoom(center, factor) {
+      const map = handle?.map;
+      if (!map) return;
+      const zoom = Math.min(map.getMaxZoom(), map.getZoom() + Math.log2(1 / factor));
+      map.easeTo({ center, zoom, duration: motion.current ? 0 : 300 });
+    },
+    show(center, span) {
+      const map = handle?.map;
+      if (!map) return;
+      const half = span / 2;
+      map.fitBounds([[center[0] - half, center[1] - half], [center[0] + half, center[1] + half]], {
+        duration: motion.current ? 0 : 300,
+        padding: 0,
+      });
+    },
+  }), [handle]);
+
+  return (
+    <div className={styles.mapCanvas} ref={container} role="region" aria-label="Charging station map">
+      {failed && !handle && (
+        <div className={styles.mapUnavailable} role="status">The map could not load. The station list still works.</div>
+      )}
+      {handle && userPosition && (
+        <MapMarker handle={handle} coordinate={[userPosition.longitude, userPosition.latitude]} anchor="center" zIndex={1}>
+          <span className={styles.userDot} role="img" aria-label="Your location" />
+        </MapMarker>
+      )}
+      {handle && groups.map((group) => {
+        const selected = group.pins.some((pin) => pin.stationId === selectedId);
+        return (
+          <MapMarker key={group.id} handle={handle} coordinate={group.coordinate} zIndex={selected ? 3 : 2}>
+            <PinLabel
+              group={group}
+              selected={selected}
+              includeChargers={includeChargers}
+              receivedAt={receivedAt}
+              onSelect={onSelect}
+            />
+          </MapMarker>
+        );
+      })}
+    </div>
+  );
+}

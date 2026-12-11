@@ -1,4 +1,4 @@
-import { readLocalWebCors } from './environment.js';
+import { readLocalWebCors, readTrustProxy } from './environment.js';
 
 describe('local web CORS configuration', () => {
   it('disables CORS by default and in production', () => {
@@ -21,5 +21,45 @@ describe('local web CORS configuration', () => {
     expect(() => readLocalWebCors({ WEB_ORIGIN: origin })).toThrow(
       'WEB_ORIGIN',
     );
+  });
+});
+
+describe('trusted proxy configuration', () => {
+  it('keeps the socket address when TRUST_PROXY is unset or empty', () => {
+    expect(readTrustProxy({})).toBeUndefined();
+    expect(readTrustProxy({ TRUST_PROXY: '  ' })).toBeUndefined();
+  });
+
+  it.each([
+    ['loopback', 'loopback'],
+    ['loopback, uniquelocal', 'loopback,uniquelocal'],
+    ['linklocal', 'linklocal'],
+    [
+      '10.0.0.1, 172.16.0.0/12, ::1, fd00::/8',
+      '10.0.0.1,172.16.0.0/12,::1,fd00::/8',
+    ],
+    ['1', 1],
+    ['3', 3],
+  ])('accepts TRUST_PROXY %s', (value, expected) => {
+    expect(readTrustProxy({ TRUST_PROXY: value })).toBe(expected);
+  });
+
+  it.each([
+    'true',
+    'false',
+    '*',
+    '0',
+    '11',
+    '-1',
+    '1.5',
+    'loopback,',
+    'localhost',
+    '10.0.0.0/33',
+    '::/129',
+    '10.0.0.0/8/1',
+    '10.0.0.0/abc',
+    '300.0.0.1',
+  ])('rejects TRUST_PROXY %s', (value) => {
+    expect(() => readTrustProxy({ TRUST_PROXY: value })).toThrow('TRUST_PROXY');
   });
 });

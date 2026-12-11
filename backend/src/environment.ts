@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { loadEnvFile } from 'node:process';
 import type { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface.js';
 
@@ -32,4 +33,39 @@ export function readLocalWebCors(env: NodeJS.ProcessEnv): CorsOptions | false {
     allowedHeaders: ['Authorization', 'Content-Type', 'x-challenge-id'],
     credentials: false,
   };
+}
+
+const trustProxyNames = new Set(['loopback', 'linklocal', 'uniquelocal']);
+
+function isProxyAddress(value: string): boolean {
+  if (trustProxyNames.has(value)) return true;
+  const [address, prefix, ...rest] = value.split('/');
+  const family = isIP(address);
+  if (!family || rest.length) return false;
+  if (prefix === undefined) return true;
+  if (!/^\d{1,3}$/.test(prefix)) return false;
+  return Number(prefix) <= (family === 4 ? 32 : 128);
+}
+
+/**
+ * Reads TRUST_PROXY for Express `trust proxy`. Unset or empty keeps the default
+ * (the socket address is the client IP). Accepts a positive hop count or a
+ * comma-separated list of `loopback`, `linklocal`, `uniquelocal`, IPs or CIDRs.
+ * `true` is rejected because it would trust any client-supplied X-Forwarded-For.
+ */
+export function readTrustProxy(
+  env: NodeJS.ProcessEnv,
+): string | number | undefined {
+  const value = env.TRUST_PROXY?.trim();
+  if (!value) return undefined;
+  if (/^\d+$/.test(value)) {
+    const hops = Number(value);
+    if (hops >= 1 && hops <= 10) return hops;
+  } else {
+    const entries = value.split(',').map((entry) => entry.trim());
+    if (entries.every(isProxyAddress)) return entries.join(',');
+  }
+  throw new Error(
+    'TRUST_PROXY must be loopback, linklocal, uniquelocal, a comma-separated list of IP addresses or CIDR ranges, or a hop count from 1 to 10.',
+  );
 }

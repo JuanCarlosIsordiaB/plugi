@@ -74,7 +74,8 @@ function readAppleConfig(): AppleConfig | undefined {
   }
 }
 
-function verifiedEmail(
+// Shared with ProviderAuth: an email is returned only when the provider vouches for it.
+export function verifiedEmail(
   provider: Provider,
   claims: JWTPayload,
 ): string | undefined {
@@ -125,9 +126,18 @@ function credential(
   };
 }
 
+const googleClientIdPattern = /^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/;
+
+// Native server client ID and the web (BFF) client ID; malformed or empty values are ignored.
+function readGoogleAudiences(): string[] {
+  return [process.env.GOOGLE_SERVER_CLIENT_ID, process.env.GOOGLE_WEB_CLIENT_ID]
+    .map((id) => id?.trim() ?? '')
+    .filter((id) => googleClientIdPattern.test(id));
+}
+
 @Injectable()
 export class ProviderCredentials {
-  private readonly googleClientId = process.env.GOOGLE_SERVER_CLIENT_ID;
+  private readonly googleAudiences = readGoogleAudiences();
   private readonly appleConfig = readAppleConfig();
   private readonly googleKeys = createRemoteJWKSet(
     new URL('https://www.googleapis.com/oauth2/v3/certs'),
@@ -140,14 +150,17 @@ export class ProviderCredentials {
 
   availability() {
     return {
-      google: /^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(
-        this.googleClientId ?? '',
-      ),
+      google: this.googleAudiences.length > 0,
       apple: !!this.appleConfig,
     };
   }
 
-  private async verify(token: string, provider: Provider, audience: string) {
+  private async verify(
+    token: string,
+    provider: Provider,
+    audience: string | string[],
+  ) {
+    const audiences = typeof audience === 'string' ? [audience] : audience;
     let payload: JWTPayload;
     try {
       const apple = provider === 'apple';
@@ -156,7 +169,7 @@ export class ProviderCredentials {
         apple ? this.appleKeys : this.googleKeys,
         {
           issuer: apple ? appleIssuer : googleIssuers,
-          audience,
+          audience: audiences,
           algorithms: ['RS256'],
           requiredClaims: ['sub', 'exp', 'iat'],
         },
@@ -176,7 +189,8 @@ export class ProviderCredentials {
       unavailable();
     }
     if (
-      payload.aud !== audience ||
+      typeof payload.aud !== 'string' ||
+      !audiences.includes(payload.aud) ||
       typeof payload.iat !== 'number' ||
       payload.iat > Date.now() / 1000 + 60
     )
@@ -185,8 +199,8 @@ export class ProviderCredentials {
   }
 
   async google(token: string): Promise<ProviderCredential> {
-    if (!this.availability().google || !this.googleClientId) unavailable();
-    const claims = await this.verify(token, 'google', this.googleClientId);
+    if (!this.googleAudiences.length) unavailable();
+    const claims = await this.verify(token, 'google', this.googleAudiences);
     const identity = credential('google', token, claims);
     if (typeof claims.name === 'string' && !claims.name.includes('\0'))
       identity.name = claims.name.trim().slice(0, 128);

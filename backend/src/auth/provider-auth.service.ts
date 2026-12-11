@@ -1,7 +1,16 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { createHash, createPublicKey, createVerify } from 'node:crypto';
+import { verifiedEmail } from './provider-credentials.service.js';
 
-export type SocialClaims = { subject: string; email: string; name?: string };
+/** `email` is set only when the provider vouches for it; new accounts require it. */
+export type SocialClaims = { subject: string; email?: string; name?: string };
+
+/** Accepted Google ID token audiences: the iOS client ID and the web (BFF) client ID. */
+export function googleAudiences(): string[] {
+  return [process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_WEB_CLIENT_ID]
+    .map((id) => id?.trim() ?? '')
+    .filter(Boolean);
+}
 
 @Injectable()
 export class ProviderAuth {
@@ -20,6 +29,7 @@ export class ProviderAuth {
       exp: number;
       sub: string;
       email?: string;
+      email_verified?: boolean | string;
       nonce?: string;
     };
     try {
@@ -65,17 +75,24 @@ export class ProviderAuth {
     if (payload.nonce !== expectedNonce)
       throw new UnauthorizedException('Invalid token nonce.');
 
-    return {
-      subject: payload.sub,
-      email: payload.email ?? payload.sub + '@privaterelay.appleid.com',
-    };
+    if (typeof payload.sub !== 'string' || !payload.sub)
+      throw new UnauthorizedException('Invalid identity token.');
+    return { subject: payload.sub, email: verifiedEmail('apple', payload) };
   }
 
   async verifyGoogle(identityToken: string): Promise<SocialClaims> {
-    const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
-    if (!clientId) throw new UnauthorizedException('Google sign-in is not configured.');
+    const audiences = googleAudiences();
+    if (!audiences.length) throw new UnauthorizedException('Google sign-in is not configured.');
 
-    let claims: { sub?: string; email?: string; name?: string; aud?: string; exp?: string };
+    let claims: {
+      sub?: string;
+      email?: string;
+      email_verified?: string | boolean;
+      hd?: string;
+      name?: string;
+      aud?: string;
+      exp?: string;
+    };
     try {
       const res = await fetch(
         'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(identityToken),
@@ -87,13 +104,18 @@ export class ProviderAuth {
       throw new UnauthorizedException('Invalid Google identity token.');
     }
 
-    if (!claims.sub || !claims.email)
-      throw new UnauthorizedException('Invalid Google identity token.');
-    if (claims.aud !== clientId)
+    if (!claims.sub) throw new UnauthorizedException('Invalid Google identity token.');
+    if (!claims.aud || !audiences.includes(claims.aud))
       throw new UnauthorizedException('Invalid token audience.');
     if (Number(claims.exp) < Date.now() / 1000)
       throw new UnauthorizedException('Identity token has expired.');
 
-    return { subject: claims.sub, email: claims.email, name: claims.name };
+    // tokeninfo encodes email_verified as the string "true".
+    const email = verifiedEmail('google', {
+      email: claims.email,
+      email_verified: claims.email_verified === true || claims.email_verified === 'true',
+      hd: claims.hd,
+    });
+    return { subject: claims.sub, email, name: claims.name };
   }
 }

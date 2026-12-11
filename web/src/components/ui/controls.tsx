@@ -1,0 +1,146 @@
+"use client";
+
+import { CircleAlert, CircleCheck, CircleHelp, Clock, Eye, EyeOff, Info, type LucideProps } from "lucide-react";
+import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import { cx } from "@/lib/cx";
+import { STATUS_TITLES, type ChargerStatus, type Tone } from "@/lib/stations";
+import styles from "./ui.module.css";
+
+export function toneClass(tone: Tone): string {
+  return styles[`tone-${tone}`];
+}
+
+export function statusTone(status: ChargerStatus): Tone {
+  if (status === "available") return "available";
+  if (status === "occupied") return "occupied";
+  if (status === "out_of_service") return "failure";
+  return "neutral";
+}
+
+export function StatusIcon({ status, ...props }: { status: ChargerStatus } & LucideProps) {
+  const Icon = status === "available" ? CircleCheck : status === "occupied" ? Clock : status === "out_of_service" ? CircleAlert : CircleHelp;
+  return <Icon aria-hidden {...props} />;
+}
+
+export function Spinner({ label }: { label?: string }) {
+  return <span className={styles.spinner} role={label ? "status" : undefined} aria-label={label} />;
+}
+
+export function Progress({ label }: { label: string }) {
+  return (
+    <div className={styles.progress} role="status">
+      <Spinner />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { pending?: boolean; pendingLabel?: string };
+
+export function PrimaryButton({ pending, pendingLabel = "Please wait…", children, className, disabled, type = "button", ...props }: ButtonProps) {
+  return (
+    <button {...props} type={type} className={cx(styles.primary, className)} disabled={disabled || pending} aria-busy={pending || undefined}>
+      {pending ? (
+        <>
+          <Spinner />
+          <span>{pendingLabel}</span>
+        </>
+      ) : children}
+    </button>
+  );
+}
+
+export function TextButton({ destructive, className, type = "button", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { destructive?: boolean }) {
+  return <button {...props} type={type} className={cx(styles.textButton, destructive && styles.destructive, className)} />;
+}
+
+export function ErrorBox({ children }: { children: ReactNode }) {
+  return (
+    <div className={styles.errorBox} role="alert">
+      <CircleAlert size={18} aria-hidden />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+export function Notice({ children }: { children: ReactNode }) {
+  return (
+    <div className={styles.notice} role="status">
+      <Info size={18} aria-hidden />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+/** Port of mapError(_:retry:) from StationMapView.swift. */
+export function MapError({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div className={styles.mapError} role="alert">
+      <span>{message}</span>
+      {onRetry && <button type="button" onClick={onRetry}>Retry</button>}
+    </div>
+  );
+}
+
+export function Panel({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx(styles.panel, className)}>{children}</div>;
+}
+
+/** Capsule chip with the status symbol (MapStatusChip). */
+export function StatusChip({ status, title }: { status: ChargerStatus; title?: string }) {
+  const tone = status === "out_of_service" || status === "unreported" ? "neutral" : statusTone(status);
+  return (
+    <span className={cx(styles.chip, toneClass(tone))} style={tone === "neutral" ? { color: "var(--green)" } : undefined}>
+      <StatusIcon status={status} size={13} strokeWidth={2.4} />
+      {title ?? STATUS_TITLES[status]}
+    </span>
+  );
+}
+
+export function Pill({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return <span className={cx(styles.pill, toneClass(tone))}>{children}</span>;
+}
+
+type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "className"> & { label: string; trailing?: ReactNode; ref?: Ref<HTMLInputElement> };
+
+/** Labeled input card from AuthView.inputField. */
+export function FieldInput({ label, trailing, id, ...props }: InputProps) {
+  const fallbackId = useId();
+  const inputId = id ?? fallbackId;
+  return (
+    <div className={styles.inputField}>
+      <label className={styles.inputLabel} htmlFor={inputId}>{label}</label>
+      <div className={styles.inputRow}>
+        <input {...props} id={inputId} className={styles.input} />
+        {trailing}
+      </div>
+    </div>
+  );
+}
+
+export function PasswordInput(props: Omit<InputProps, "type" | "trailing">) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <FieldInput
+      {...props}
+      type={visible ? "text" : "password"}
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      trailing={(
+        <button
+          type="button"
+          className={styles.iconToggle}
+          onClick={() => setVisible((value) => !value)}
+          aria-label={visible ? "Hide password" : "Show password"}
+          aria-pressed={visible}
+        >
+          {visible ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+        </button>
+      )}
+    />
+  );
+}
+
+export { cx };
+export const uiStyles = styles;
