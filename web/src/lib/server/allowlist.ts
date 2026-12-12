@@ -22,6 +22,7 @@ const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const rules: ProxyRule[] = [
   { pattern: /^connector-types$/, methods: ["GET"], session: false },
   { pattern: /^stations$/, methods: ["GET"], session: false },
+  { pattern: /^stations\/statistics\/mexico$/, methods: ["GET"], session: false },
   { pattern: /^stations\/favorites$/, methods: ["GET"], session: true },
   // Signed-in viewers get their own photo counts and exclude blocked authors; signed-out calls send no token.
   { pattern: new RegExp(`^stations/${uuid}$`), methods: ["GET"], session: true, publicRead: true },

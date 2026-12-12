@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "build": "nest build",
-    "postbuild": "node -e \"require('node:fs').cpSync('data/vehicle-catalog.json', 'dist/data/vehicle-catalog.json')\"",
+    "postbuild": "node -e \"for (const file of ['vehicle-catalog.json', 'mexico-states.ndjson.gz']) require('node:fs').cpSync('data/' + file, 'dist/data/' + file)\"",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",

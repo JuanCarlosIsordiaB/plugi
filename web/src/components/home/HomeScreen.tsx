@@ -191,21 +191,37 @@ export function HomeScreen() {
       mapApi.current?.zoom(group.coordinate, 0.3);
       return;
     }
-    closeSearch();
     const ids = new Set(group.pins.map((pin) => pin.stationId));
-    setGroupedIds(ids.size > 1 ? ids : null);
-    setSelectedId(ids.size === 1 ? [...ids][0] : null);
-    if (desktop && panelHiddenPreference) setPanelHidden(false, false);
+    const station = ids.size === 1 ? stations?.find((candidate) => ids.has(candidate.id)) : undefined;
+    // Leaves the list at this selection, so going back from the detail lands on the matching card.
     if (detent === 0) setDrawer(1);
     setScrollRequest((value) => value + 1);
+    if (station) {
+      setGroupedIds(null);
+      openStation(station);
+      return;
+    }
+    // Several stations share this pin even at street level, so the list lets the user choose one.
+    closeSearch();
+    setGroupedIds(ids);
+    setSelectedId(null);
+    if (desktop && panelHiddenPreference) setPanelHidden(false, false);
+    if (openStationId) closeStation();
   }
 
   function openStation(station: Station) {
     setSelectedId(station.id);
     setOpened({ id: station.id, name: station.name, address: station.address, latitude: station.latitude, longitude: station.longitude });
     closeSearch();
+    if (station.id === openStationId) return;
+    const url = "/?station=" + station.id;
+    if (openStationId) {
+      // Desktop pins stay clickable beside the detail; replacing keeps Back pointing at the list.
+      router.replace(url, { scroll: false });
+      return;
+    }
     pushedDetail.current = true;
-    router.push("/?station=" + station.id, { scroll: false });
+    router.push(url, { scroll: false });
   }
 
   function closeStation() {

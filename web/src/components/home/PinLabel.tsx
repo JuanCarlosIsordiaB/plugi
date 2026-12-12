@@ -24,6 +24,7 @@ export const PinLabel = memo(function PinLabel({ group, selected, includeCharger
   const estimate = group.pins.length === 1 || includeChargers ? group.estimate : undefined;
   const countdown = includeChargers ? "Next in {0}" : status === "available" ? "1 more in {0}" : "1 available in {0}";
   const zooms = group.pins.length > 1 && !includeChargers;
+  const opensDetail = group.pins.every((pin) => pin.stationId === group.pins[0].stationId);
 
   return (
     <div className={styles.pinWrap}>
@@ -36,7 +37,7 @@ export const PinLabel = memo(function PinLabel({ group, selected, includeCharger
         }}
         aria-label={group.title}
         aria-pressed={selected}
-        title={t(zooms ? "Zoom in on these chargers" : "Show stations in the list")}
+        title={t(zooms ? "Zoom in on these chargers" : opensDetail ? "Show station details" : "Show stations in the list")}
       >
         <span className={styles.pinGlyph} aria-hidden>
           <StatusIcon status={status} size={13} strokeWidth={2.6} />
