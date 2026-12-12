@@ -48,9 +48,9 @@ npm run dev                  # http://localhost:3100
 - `src/app/api/session/*` exchanges credentials with the API and stores the access and refresh tokens in
   httpOnly cookies (`bp_at`, `bp_rt`; `__Host-` prefixed in production). Tokens are never returned to client JavaScript.
 - `src/app/api/[...path]` proxies an allowlist of API routes (`src/lib/server/allowlist.ts`). Token routes are not
-  reachable. The only admin routes proxied are photo moderation (`admin/photos`, `admin/photos/:id/review`,
-  `admin/photo-reports`, `admin/photo-reports/:id/resolve`); the API enforces administrator access and the pages
-  show a friendly message on `403`. Mutating requests must be same-origin (`Sec-Fetch-Site` or `Origin`) and JSON.
+  reachable. Only the exact admin routes used by the administration panel are proxied: overview, users and their
+  suspensions, stations, complaints, station proposals, message reports, and photo moderation. The API enforces
+  administrator access on every request and the panel shows a forbidden state on `403`. Mutating requests must be same-origin (`Sec-Fetch-Site` or `Origin`) and JSON.
 - `src/lib/server/backend.ts` attaches the access token and refreshes once on `401`, rotating both cookies.
   Cookies are cleared only when the API rejects the refresh token; a rate-limited or unavailable refresh
   returns `429`/`503` and keeps the session. It forwards `User-Agent` and, when trusted, the client address.
@@ -79,10 +79,19 @@ npm run dev                  # http://localhost:3100
 | `/account/profile` | Profile and security |
 | `/account/profile/edit`, `/account/password`, `/account/two-factor`, `/account/sessions` | Account settings |
 | `/account/blocked-users`, `/account/delete` | Blocked photo authors; permanent account deletion |
-| `/support`, `/privacy` | Placeholder pages (contact `support@plugi.example`); replace before release |
-| `/admin/photos`, `/admin/photo-reports` | Photo moderation (administrators only, enforced by the API) |
+| `/support`, `/privacy` | Placeholder pages (contact `support@plugi.example`); replace before release. `/support` also has the complaint form for signed-in users; `?station=<id>` attaches a station |
+| `/admin` | Administration overview: totals and pending queues (administrators only, enforced by the API) |
+| `/admin/users`, `/admin/users/<id>` | User search; profile, activity, and message or photo suspensions |
+| `/admin/stations`, `/admin/proposals` | Station catalog; proposal review |
+| `/admin/complaints` | Complaints; `?tab=messages` shows reported driver messages |
+| `/admin/photos`, `/admin/photo-reports` | Photo moderation |
 
 `/messages`, `/vehicles`, `/proposals`, `/proposals/new` and `/contact` are linked but delivered in a later phase.
+
+## Administration and complaints
+
+Contract: `docs/api/admin.md`. `src/app/admin/layout.tsx` provides the shared shell and `noindex` for every `/admin` route.
+The Administration entry in `/account` depends on `isAdmin` in the profile; it is a shortcut, not an access check.
 
 ## Charger photos
 

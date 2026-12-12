@@ -2,7 +2,7 @@
 
 import type { CopyKey } from "@/lib/i18n/messages";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { Car, ChevronRight, Languages, MapPin, MessagesSquare, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Car, ChevronRight, Languages, LayoutDashboard, MapPin, MessagesSquare, ShieldCheck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Group, GroupButton, GroupLink, groupStyles, RowIcon } from "@/components/ui/Group";
@@ -26,6 +26,10 @@ const COMMUNITY: Destination[] = [
   { href: "/contact", title: "Contact a driver", subtitle: "Message a driver by plate or VIN", icon: MessagesSquare },
 ];
 
+const ADMINISTRATION: Destination[] = [
+  { href: "/admin", title: "Administration", subtitle: "Users, stations, proposals, complaints, and photos", icon: LayoutDashboard },
+];
+
 export function AccountHome() {
   const { t } = useLanguage();
   const { profile } = useProfile();
@@ -44,6 +48,7 @@ export function AccountHome() {
       </Link>
 
       <DestinationGroup header={t("Community")} items={COMMUNITY} />
+      {profile?.isAdmin === true && <DestinationGroup header={t("Administration")} items={ADMINISTRATION} />}
       <Group header={t("Settings")}>
         <GroupLink
           href="/account/profile"

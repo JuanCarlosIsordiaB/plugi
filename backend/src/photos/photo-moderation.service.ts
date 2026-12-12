@@ -72,6 +72,14 @@ export class PhotoModeration {
   ) {
     return this.sessions.authenticated(header, async (client, user) => {
       requireAdmin(user);
+      if (action === 'suspend_author') {
+        const { rows } = await client.query<{ author_id: string }>(
+          'SELECT author_id FROM charger_photos WHERE id = $1',
+          [photoId],
+        );
+        if (!rows[0]) throw new NotFoundException('Photo unavailable.');
+        await this.lockAuthor(client, rows[0].author_id);
+      }
       const row = await this.lockPhoto(client, photoId);
       if (row.status === 'processing')
         throw new ConflictException('Photo is still processing.');
@@ -124,6 +132,15 @@ export class PhotoModeration {
   ): Promise<void> {
     await this.sessions.authenticated(header, async (client, user) => {
       requireAdmin(user);
+      if (action === 'suspend_author') {
+        const reported = await client.query<{ author_id: string }>(
+          `SELECT p.author_id FROM photo_reports r JOIN charger_photos p ON p.id = r.photo_id
+           WHERE r.id = $1`,
+          [reportId],
+        );
+        if (!reported.rows[0]) throw new NotFoundException('Report not found.');
+        await this.lockAuthor(client, reported.rows[0].author_id);
+      }
       const { rows } = await client.query<{ photo_id: string }>(
         'SELECT photo_id FROM photo_reports WHERE id = $1 AND resolution IS NULL FOR UPDATE',
         [reportId],
@@ -181,14 +198,30 @@ export class PhotoModeration {
     );
   }
 
-  /** Suspends uploads and hides every published photo by the author. */
-  private async suspendAuthor(
+  /**
+   * Locks the author before any of their photos: account row, author lock, then
+   * photo rows. Account deletion and photo completion use the same order.
+   */
+  private async lockAuthor(client: PoolClient, authorId: string) {
+    const { rowCount } = await client.query(
+      'SELECT 1 FROM auth_users WHERE id = $1 FOR KEY SHARE',
+      [authorId],
+    );
+    if (!rowCount) throw new NotFoundException('User unavailable.');
+    await lockAuthorPhotos(client, authorId);
+  }
+
+  /**
+   * Suspends uploads and hides every published photo by the author. Runs in the
+   * caller's transaction, which must not hold other authors' photo locks.
+   */
+  async suspendAuthor(
     client: PoolClient,
     authorId: string,
     adminId: string,
     note: string | null,
   ) {
-    await lockAuthorPhotos(client, authorId);
+    await this.lockAuthor(client, authorId);
     await client.query(
       `INSERT INTO photo_upload_suspensions (user_id, suspended_by, note) VALUES ($1, $2, $3)
        ON CONFLICT (user_id) DO NOTHING`,
@@ -201,5 +234,14 @@ export class PhotoModeration {
       [authorId],
     );
     for (const row of rows) await this.hide(client, row, note);
+  }
+
+  /** Restores uploads; photos hidden by the suspension stay hidden until reviewed. */
+  async liftSuspension(client: PoolClient, authorId: string) {
+    await this.lockAuthor(client, authorId);
+    await client.query(
+      'DELETE FROM photo_upload_suspensions WHERE user_id = $1',
+      [authorId],
+    );
   }
 }

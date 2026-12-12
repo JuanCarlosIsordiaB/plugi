@@ -28,8 +28,8 @@ code, identifiers, filenames, comments, documentation, and new UI text. Preserve
 - BFF rule: the browser calls only same-origin `/api/*`. Session tokens live in httpOnly cookies and must never
   reach client JavaScript, responses, logs, or `NEXT_PUBLIC_*`. Put server-only code in `src/lib/server/` and never
   import it from client components.
-- Add a backend route to `src/lib/server/allowlist.ts` only after confirming it in a controller. Never proxy admin
-  routes, except the photo-moderation routes listed in `allowlist.ts`; the API enforces administrator access. Keep the same-origin check on mutating requests. Do not log paths that carry codes or tokens.
+- Add a backend route to `src/lib/server/allowlist.ts` only after confirming it in a controller. Proxy only the
+  exact admin routes the administration panel uses; the API enforces administrator access on every request. Keep the same-origin check on mutating requests. Do not log paths that carry codes or tokens.
 - Refresh de-duplication is per process: deploy one instance or sticky sessions. Clear cookies only when the API
   rejects the refresh token. Trust `X-Forwarded-*` only through `BFF_TRUSTED_PROXY_HOPS`. Validate every `next=`
   with `safeReturnPath`.

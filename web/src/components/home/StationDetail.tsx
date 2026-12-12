@@ -2,7 +2,8 @@
 
 import { dateTimeLabel } from "@/lib/i18n/format";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { Camera, ChevronLeft, Clock, Heart, RefreshCw } from "lucide-react";
+import { Camera, ChevronLeft, Clock, Flag, Heart, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AddPhotoFlow } from "@/components/photos/AddPhotoFlow";
@@ -212,6 +213,12 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
           ) : !error ? (
             <Progress label="Loading chargers…" />
           ) : null}
+          {detail && (
+            <Link href={"/support?station=" + detail.id} className={styles.linkButton}>
+              <Flag size={16} strokeWidth={2.2} aria-hidden />
+              {t("Report a problem with this station")}
+            </Link>
+          )}
         </div>
       </div>
 

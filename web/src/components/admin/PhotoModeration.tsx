@@ -1,17 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Group, GroupButton, GroupRow } from "@/components/ui/Group";
 import { Progress } from "@/components/ui/controls";
-import { api, ApiError, errorFeedback, isAbort, type FeedbackMessage } from "@/lib/client";
+import { api, isAbort, type FeedbackMessage } from "@/lib/client";
 import { dateTimeLabel } from "@/lib/i18n/format";
 import type { CopyKey } from "@/lib/i18n/messages";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cx } from "@/lib/cx";
 import { PHOTO_REPORT_REASONS, type ChargerPhoto, type PhotoStatus } from "@/lib/photos";
+import { useAdminAccess } from "./access";
 import styles from "./admin.module.css";
+import { SectionTabs } from "./parts";
 
 // Response shapes follow docs/api/charger-photos.md: { photos: [Photo + authorLabel + reportCount] } and
 // { reports: [{ id, reason, createdAt, photo }] }.
@@ -49,34 +50,16 @@ function listFrom<T>(body: unknown, key: string): T[] {
   return [];
 }
 
-const FORBIDDEN = "forbidden";
-
-function loadFailure(reason: unknown): FeedbackMessage {
-  if (reason instanceof ApiError && reason.status === 403) return FORBIDDEN;
-  return errorFeedback(reason);
-}
-
-function Forbidden() {
+function PhotoTabs({ current }: { current: "photos" | "reports" }) {
   const { t } = useLanguage();
   return (
-    <Group>
-      <GroupRow>
-        <div className={styles.rowText}>
-          <strong>{t("Administrators only")}</strong>
-          <span>{t("Photo moderation is available to Plugi administrators. If you need access, contact the team.")}</span>
-        </div>
-      </GroupRow>
-    </Group>
-  );
-}
-
-function AdminNav({ current }: { current: "photos" | "reports" }) {
-  const { t } = useLanguage();
-  return (
-    <nav className={styles.tabs} aria-label={t("Moderation")}>
-      <Link href="/admin/photos" className={cx(styles.tab, current === "photos" && styles.tabOn)} aria-current={current === "photos" ? "page" : undefined}>{t("Photos")}</Link>
-      <Link href="/admin/photo-reports" className={cx(styles.tab, current === "reports" && styles.tabOn)} aria-current={current === "reports" ? "page" : undefined}>{t("Reports")}</Link>
-    </nav>
+    <SectionTabs
+      label={t("Moderation")}
+      items={[
+        { href: "/admin/photos", label: "Photos", current: current === "photos" },
+        { href: "/admin/photo-reports", label: "Reports", current: current === "reports" },
+      ]}
+    />
   );
 }
 
@@ -98,6 +81,7 @@ type ReviewAction = "publish" | "hide" | "suspend_author";
 /** GET /admin/photos with status and reported filters; POST /admin/photos/:id/review. */
 export function AdminPhotos() {
   const { t, feedback, language } = useLanguage();
+  const { failure } = useAdminAccess();
   const [status, setStatus] = useState<PhotoStatus>("held");
   const [reported, setReported] = useState(false);
   const [photos, setPhotos] = useState<AdminPhoto[] | null>(null);
@@ -118,11 +102,11 @@ export function AdminPhotos() {
       .catch((reason: unknown) => {
         if (!isAbort(reason)) {
           setPhotos(null);
-          setError(loadFailure(reason));
+          setError(failure(reason));
         }
       });
     return () => controller.abort();
-  }, [status, reported, attempt]);
+  }, [status, reported, attempt, failure]);
 
   async function review(photo: AdminPhoto, action: ReviewAction) {
     setSuspend(null);
@@ -134,17 +118,15 @@ export function AdminPhotos() {
       if (action === "suspend_author") setAttempt((value) => value + 1);
       else setPhotos((list) => list?.filter((item) => item.id !== photo.id) ?? null);
     } catch (reason) {
-      setError(loadFailure(reason));
+      setError(failure(reason));
     } finally {
       setBusy(null);
     }
   }
 
-  if (error === FORBIDDEN) return <div className={styles.page}><Forbidden /></div>;
-
   return (
-    <div className={styles.page}>
-      <AdminNav current="photos" />
+    <>
+      <PhotoTabs current="photos" />
       <div className={styles.filters}>
         <div className={styles.segmented} role="group" aria-label={t("Photo status")}>
           {STATUSES.map((value) => (
@@ -155,7 +137,7 @@ export function AdminPhotos() {
         </div>
         <label className={styles.toggle}>
           <input type="checkbox" checked={reported} onChange={(event) => setReported(event.target.checked)} />
-          Reported only
+          {t("Reported only")}
         </label>
       </div>
 
@@ -172,7 +154,7 @@ export function AdminPhotos() {
         ) : (
           <ul className={styles.cards}>
             {photos.map((photo) => (
-              <li key={photo.id} className={styles.card} aria-busy={busy === photo.id}>
+              <li key={photo.id} className={styles.photoCard} aria-busy={busy === photo.id}>
                 <Thumb photo={photo} />
                 <div className={styles.cardText}>
                   <strong>{photo.authorLabel ? feedback(photo.authorLabel) : t("Photo author")}</strong>
@@ -204,7 +186,7 @@ export function AdminPhotos() {
         onConfirm={() => suspend && void review(suspend, "suspend_author")}
         onCancel={() => setSuspend(null)}
       />
-    </div>
+    </>
   );
 }
 
@@ -213,6 +195,7 @@ type ResolveAction = "dismiss" | "hide" | "suspend_author";
 /** GET /admin/photo-reports; POST /admin/photo-reports/:id/resolve. */
 export function AdminPhotoReports() {
   const { t, feedback, language } = useLanguage();
+  const { failure } = useAdminAccess();
   const [reports, setReports] = useState<PhotoReport[] | null>(null);
   const [error, setError] = useState<FeedbackMessage | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -229,11 +212,11 @@ export function AdminPhotoReports() {
       .catch((reason: unknown) => {
         if (!isAbort(reason)) {
           setReports(null);
-          setError(loadFailure(reason));
+          setError(failure(reason));
         }
       });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, failure]);
 
   async function resolve(report: PhotoReport, action: ResolveAction) {
     setSuspend(null);
@@ -249,17 +232,15 @@ export function AdminPhotoReports() {
         setAttempt((value) => value + 1);
       }
     } catch (reason) {
-      setError(loadFailure(reason));
+      setError(failure(reason));
     } finally {
       setBusy(null);
     }
   }
 
-  if (error === FORBIDDEN) return <div className={styles.page}><Forbidden /></div>;
-
   return (
-    <div className={styles.page}>
-      <AdminNav current="reports" />
+    <>
+      <PhotoTabs current="reports" />
       {error && (
         <Group>
           <GroupRow><span className={styles.error} role="alert">{feedback(error)}</span></GroupRow>
@@ -272,7 +253,7 @@ export function AdminPhotoReports() {
         ) : (
           <ul className={styles.cards}>
             {reports.map((report) => (
-              <li key={report.id} className={styles.card} aria-busy={busy === report.id}>
+              <li key={report.id} className={styles.photoCard} aria-busy={busy === report.id}>
                 <Thumb photo={report.photo} />
                 <div className={styles.cardText}>
                   <strong>{t("Reason: {0}", reasonLabel(report.reason) ? t(reasonLabel(report.reason) as CopyKey) : report.reason)}</strong>
@@ -300,6 +281,6 @@ export function AdminPhotoReports() {
         onConfirm={() => suspend && void resolve(suspend, "suspend_author")}
         onCancel={() => setSuspend(null)}
       />
-    </div>
+    </>
   );
 }

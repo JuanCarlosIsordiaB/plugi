@@ -107,7 +107,7 @@ export function DeleteAccount() {
       >
         <GroupRow>
           <span className={styles.rowCaption}>
-            {t("Your profile, sessions, sign-in methods, favorites, vehicle, conversations, charger photos, and blocked users are permanently deleted.")}
+            {t("Your profile, sessions, sign-in methods, favorites, vehicle, conversations, charger photos, complaints, and blocked users are permanently deleted.")}
           </span>
         </GroupRow>
       </Group>

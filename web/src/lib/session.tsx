@@ -13,6 +13,8 @@ export interface AccountProfile {
   language: string | null;
   twoFactorEnabled: boolean;
   canChangePassword?: boolean;
+  /** Only decides whether the Administration entry is shown; the API checks the role on every admin request. */
+  isAdmin?: boolean;
 }
 
 export interface CurrentSession {
