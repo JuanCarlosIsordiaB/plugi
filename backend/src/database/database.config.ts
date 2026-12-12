@@ -19,6 +19,17 @@ export function readPostgresConfig(env: NodeJS.ProcessEnv): PoolConfig {
     throw new Error('PGPORT must be an integer from 1 to 65535.');
   }
 
+  // node-postgres reads PGSSLMODE itself and connects in plain text when it is unset.
+  const local = /^(localhost|127\.0\.0\.1|::1|\/.*)$/.test(env.PGHOST ?? '');
+  if (
+    env.NODE_ENV === 'production' &&
+    !local &&
+    !['verify-full', 'disable'].includes(env.PGSSLMODE ?? '')
+  )
+    throw new Error(
+      'Set PGSSLMODE to verify-full in production, or to disable if PostgreSQL is only reachable over a private network. Trust a private CA with NODE_EXTRA_CA_CERTS.',
+    );
+
   return {
     host: env.PGHOST,
     port,

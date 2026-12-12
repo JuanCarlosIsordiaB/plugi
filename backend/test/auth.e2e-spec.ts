@@ -43,7 +43,11 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       admin = new Pool(pg);
       await admin.query('CREATE SCHEMA ' + schema);
       pool = new Pool({ ...pg, options: '-c search_path=' + schema });
-      for (const migration of ['001_first_party_auth', '009_provider_auth']) {
+      for (const migration of [
+        '001_first_party_auth',
+        '009_provider_auth',
+        '015_recovery_code',
+      ]) {
         await pool.query(
           await readFile(
             new URL('../migrations/' + migration + '.sql', import.meta.url),
@@ -52,14 +56,15 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         );
       }
       provider = providerFixture();
+      vi.stubEnv('SKIP_EMAIL_VERIFICATION', '');
       vi.stubEnv('AUTH_ENCRYPTION_KEY', randomBytes(32).toString('hex'));
       const fixture = await Test.createTestingModule({ imports: [AppModule] })
         .overrideProvider(DatabaseService)
         .useValue(new DatabaseService(pool))
         .overrideProvider(AuthMail)
         .useValue({
-          send: (to: string, _kind: string, code: string) => {
-            outbox.set(to, code);
+          send: (to: string, kind: string, code?: string) => {
+            outbox.set(to, code ?? kind);
             return Promise.resolve();
           },
         })
@@ -356,7 +361,9 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         .send({ name: 'Alice' })
         .expect(200);
       expect((await session(a.accessToken)).body.user.name).toBe('Alice');
-      const setup = await acct('2fa/enable').expect(201);
+      await acct('2fa/enable').expect(400);
+      await acct('2fa/enable').send({ password: 'wrong' }).expect(400);
+      const setup = await acct('2fa/enable').send({ password }).expect(201);
       expect(setup.body.qrCode).toMatch(/^data:image\/png;base64,/);
       const totp = new TOTP({ secret: setup.body.secret as string });
       const now = Date.now();
@@ -406,6 +413,90 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       } finally {
         clock.mockRestore();
       }
+    }, 30000);
+
+    it('does not reveal a registered address and only tells its owner', async () => {
+      await register(first);
+      outbox.clear();
+      const known = await post('auth/sign-up')
+        .send({ name: 'Other', email: first, password: replacement })
+        .expect(201);
+      expect(known.body).toEqual({ challengeId: expect.any(String) });
+      expect(outbox.get(first)).toBe('account_exists');
+      await signIn(first, replacement).expect(401);
+      await signIn(first, password).expect(200);
+      const { rows } = await pool.query(
+        'SELECT count(*)::int AS users FROM auth_users',
+      );
+      expect(rows[0].users).toBe(1);
+    }, 30000);
+
+    it('spends the recovery code once and turns two-factor authentication off', async () => {
+      const a = await register(first);
+      const acct = (path: string) =>
+        post('account/' + path).auth(a.accessToken, { type: 'bearer' });
+      const setup = await acct('2fa/enable').send({ password }).expect(201);
+      const totp = new TOTP({ secret: setup.body.secret as string });
+      const enabled = await acct('2fa/verify/' + totp.generate()).expect(201);
+      const code = enabled.body.recoveryCode as string;
+      expect(code).toMatch(/^([0-9A-HJKMNP-TV-Z]{5}-){3}[0-9A-HJKMNP-TV-Z]{5}$/);
+      const stored = await pool.query(
+        'SELECT recovery_code_hash FROM auth_users',
+      );
+      expect(stored.rows[0].recovery_code_hash).not.toContain(code);
+
+      const id = (await signIn(first, password).expect(200)).body
+        .challengeId as string;
+      const recover = (value: string) =>
+        post('auth/2fa/recover')
+          .set('x-challenge-id', id)
+          .send({ code: value });
+      await recover('00000-00000-00000-00000').expect(401);
+      const session = await recover(
+        code.toLowerCase().replaceAll('-', ' '),
+      ).expect(200);
+      expect(session.body.accessToken).toEqual(expect.any(String));
+      await recover(code).expect(401);
+      const next = await signIn(first, password).expect(200);
+      expect(next.body.accessToken).toEqual(expect.any(String));
+    }, 30000);
+
+    it('caps authenticator guesses per account across addresses and challenges', async () => {
+      const a = await register(first);
+      const setup = await post('account/2fa/enable')
+        .auth(a.accessToken, { type: 'bearer' })
+        .send({ password })
+        .expect(201);
+      const totp = new TOTP({ secret: setup.body.secret as string });
+      await post('account/2fa/verify/' + totp.generate())
+        .auth(a.accessToken, { type: 'bearer' })
+        .expect(201);
+      await pool.query('TRUNCATE auth_rate_limits');
+      const guess = async (n: number, code: string) => {
+        const pending = await post('auth/sign-in')
+          .set('X-Forwarded-For', '192.0.2.' + n)
+          .send({ email: first, password });
+        return post('auth/2fa/sign-in/' + code)
+          .set('X-Forwarded-For', '192.0.2.' + n)
+          .set('x-challenge-id', pending.body.challengeId as string);
+      };
+      const valid = totp.generate({ timestamp: Date.now() + 30000 });
+      const wrong = valid === '000000' ? '000001' : '000000';
+      for (let n = 1; n <= 10; n++) {
+        if (n === 9)
+          // Keep the sign-in mailbox limit out of the way of the one under test.
+          await pool.query(
+            "UPDATE auth_rate_limits SET hits=1 WHERE hits<=10 AND bucket<>$1",
+            [
+              digest(
+                'totp-account:' +
+                  (await pool.query('SELECT id FROM auth_users')).rows[0].id,
+              ),
+            ],
+          );
+        expect((await guess(n, wrong)).status).toBe(401);
+      }
+      expect((await guess(11, valid)).status).toBe(429);
     }, 30000);
 
     it('enforces route limits, validity windows and single-mailbox input', async () => {

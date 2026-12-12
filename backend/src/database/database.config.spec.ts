@@ -20,6 +20,25 @@ describe('readPostgresConfig', () => {
     });
   });
 
+  it('requires a TLS decision for a remote production database', () => {
+    const remote = {
+      ...validEnv,
+      NODE_ENV: 'production',
+      PGHOST: 'db.example.com',
+    };
+    for (const PGSSLMODE of [undefined, 'prefer', 'no-verify'])
+      expect(() => readPostgresConfig({ ...remote, PGSSLMODE })).toThrow(
+        'Set PGSSLMODE to verify-full',
+      );
+    for (const env of [
+      { ...remote, PGSSLMODE: 'verify-full' },
+      { ...remote, PGSSLMODE: 'disable' },
+      { ...remote, PGHOST: '127.0.0.1' },
+      { ...remote, NODE_ENV: 'development' },
+    ])
+      expect(() => readPostgresConfig(env)).not.toThrow();
+  });
+
   it.each(Object.keys(validEnv))('rejects a missing or blank %s', (name) => {
     for (const value of [undefined, '', '  ']) {
       expect(() => readPostgresConfig({ ...validEnv, [name]: value })).toThrow(

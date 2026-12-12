@@ -225,6 +225,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '010_user_favorites',
         '012_charger_photos',
         '014_station_photos',
+        '015_recovery_code',
       ])
         await pool.query(
           await readFile(
@@ -426,11 +427,11 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       });
       expect(metadata.exif).toBeUndefined();
       if (useMinio) {
-        // Only the photos/ prefix is public.
+        // Originals are refused by the shared bucket, or absent from a separate public one.
         expect((await fetch(completed.body.thumbnailUrl)).status).toBe(200);
-        expect(
+        expect([403, 404]).toContain(
           (await fetch(storage.publicUrl('uploads/' + photoId))).status,
-        ).toBe(403);
+        );
       }
 
       const anonymous = await as(undefined, 'get', photosPath()).expect(200);
@@ -1487,9 +1488,9 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
     it('requires the authenticator code to delete an account with two-factor authentication', async () => {
       const password = 'Correct-horse-1';
       const user = await account({ password });
-      const setup = await as(user.token, 'post', 'account/2fa/enable').expect(
-        201,
-      );
+      const setup = await as(user.token, 'post', 'account/2fa/enable')
+        .send({ password })
+        .expect(201);
       const totp = new TOTP({ secret: setup.body.secret as string });
       await as(
         user.token,

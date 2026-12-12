@@ -1,6 +1,9 @@
 export interface PhotoStorageConfig {
   endpoint: string;
+  /** Holds photos/, which is public. */
   bucket: string;
+  /** Holds uploads/ and held/. Public access to an R2 bucket covers every object in it. */
+  privateBucket: string;
   accessKeyId: string;
   secretAccessKey: string;
   publicBaseUrl: string;
@@ -51,8 +54,19 @@ export function readPhotoConfig(env: NodeJS.ProcessEnv): PhotoConfig {
     return developmentDefaults[name];
   };
   const bucket = read('R2_BUCKET');
-  if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket))
-    throw new Error('R2_BUCKET must be a valid bucket name.');
+  // Local MinIO publishes only photos/, so development can keep one bucket.
+  const privateBucket =
+    env.R2_PRIVATE_BUCKET?.trim() || (production ? '' : bucket);
+  if (!privateBucket)
+    throw new Error('Missing photo configuration: R2_PRIVATE_BUCKET.');
+  for (const [name, value] of [
+    ['R2_BUCKET', bucket],
+    ['R2_PRIVATE_BUCKET', privateBucket],
+  ])
+    if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(value))
+      throw new Error(name + ' must be a valid bucket name.');
+  if (production && privateBucket === bucket)
+    throw new Error('R2_PRIVATE_BUCKET must differ from R2_BUCKET.');
   const filterKind = read('PHOTO_FILTER');
   if (filterKind !== 'google' && filterKind !== 'stub')
     throw new Error('PHOTO_FILTER must be google or stub.');
@@ -69,6 +83,7 @@ export function readPhotoConfig(env: NodeJS.ProcessEnv): PhotoConfig {
     storage: {
       endpoint: httpUrl(read('R2_ENDPOINT'), 'R2_ENDPOINT', production),
       bucket,
+      privateBucket,
       accessKeyId: read('R2_ACCESS_KEY_ID'),
       secretAccessKey: read('R2_SECRET_ACCESS_KEY'),
       publicBaseUrl: httpUrl(

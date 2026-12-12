@@ -7,7 +7,13 @@ import {
 import { Secret, TOTP } from 'otpauth';
 import QRCode from 'qrcode';
 import type { PoolClient } from 'pg';
-import { AuthSecrets } from './credentials.js';
+import {
+  AuthSecrets,
+  newRecoveryCode,
+  recoveryCodeHash,
+} from './credentials.js';
+import { consumeTotpAttempt } from './limits.js';
+import { reauthenticate } from './reauthenticate.js';
 import { Sessions, type UserRow } from './session.service.js';
 
 @Injectable()
@@ -45,24 +51,44 @@ export class TotpService {
     ]);
   }
 
-  setup(header?: string) {
-    return this.sessions.authenticated(header, async (client, user) => {
-      if (user.totp_enabled)
-        throw new BadRequestException(
-          'Two-factor authentication is already enabled.',
-        );
-      const secret = new Secret({ size: 20 }).base32;
-      const qrCode = await QRCode.toDataURL(this.totp(user, secret).toString());
-      await client.query(
-        `UPDATE auth_users SET totp_secret=$2,totp_last_step=NULL,
-        totp_setup_expires_at=now()+interval '15 minutes' WHERE id=$1`,
-        [user.id, this.secrets.seal(secret)],
-      );
-      return { secret, qrCode };
-    });
+  /** Commits one attempt against the account limit before a session's code is checked. */
+  chargeAttempt(header?: string) {
+    return this.sessions.authenticated(header, (client, user) =>
+      consumeTotpAttempt(client, user.id),
+    );
   }
 
-  change(header: string | undefined, code: string, enable: boolean) {
+  setup(header: string | undefined, password?: string) {
+    return this.sessions.authenticated(
+      header,
+      async (client, user, session) => {
+        if (user.totp_enabled)
+          throw new BadRequestException(
+            'Two-factor authentication is already enabled.',
+          );
+        await reauthenticate(
+          user,
+          session,
+          password,
+          'set up two-factor authentication',
+        );
+        const secret = new Secret({ size: 20 }).base32;
+        const qrCode = await QRCode.toDataURL(
+          this.totp(user, secret).toString(),
+        );
+        await client.query(
+          `UPDATE auth_users SET totp_secret=$2,totp_last_step=NULL,
+        totp_setup_expires_at=now()+interval '15 minutes' WHERE id=$1`,
+          [user.id, this.secrets.seal(secret)],
+        );
+        return { secret, qrCode };
+      },
+    );
+  }
+
+  /** Enabling returns the only copy of a new recovery code; disabling discards it. */
+  async change(header: string | undefined, code: string, enable: boolean) {
+    await this.chargeAttempt(header);
     return this.sessions.authenticated(header, async (client, user) => {
       if (user.totp_enabled === enable)
         throw new BadRequestException(
@@ -75,10 +101,11 @@ export class TotpService {
       )
         throw new BadRequestException('Authenticator setup expired.');
       await this.accept(client, user, code);
+      const recoveryCode = enable ? newRecoveryCode() : undefined;
       await client.query(
-        `UPDATE auth_users SET totp_enabled=$2, totp_setup_expires_at=NULL,
+        `UPDATE auth_users SET totp_enabled=$2, totp_setup_expires_at=NULL, recovery_code_hash=$3,
         totp_secret=CASE WHEN $2 THEN totp_secret ELSE NULL END, updated_at=now() WHERE id=$1`,
-        [user.id, enable],
+        [user.id, enable, recoveryCode ? recoveryCodeHash(recoveryCode) : null],
       );
       await client.query(
         "DELETE FROM auth_challenges WHERE user_id=$1 AND kind='2fa'",
@@ -88,7 +115,22 @@ export class TotpService {
         msg: enable
           ? 'Two-factor authentication enabled.'
           : 'Two-factor authentication disabled.',
+        recoveryCode,
       };
     });
+  }
+
+  /** Spends the recovery code and turns two-factor authentication off, so a lost device can be replaced. */
+  async recover(client: PoolClient, user: UserRow, code: string) {
+    const { rowCount } = await client.query(
+      `UPDATE auth_users SET totp_enabled=false, totp_secret=NULL, totp_last_step=NULL,
+        recovery_code_hash=NULL, updated_at=now() WHERE id=$1 AND recovery_code_hash=$2`,
+      [user.id, recoveryCodeHash(code)],
+    );
+    if (!rowCount) throw new UnauthorizedException('Invalid recovery code.');
+    await client.query(
+      "DELETE FROM auth_challenges WHERE user_id=$1 AND kind='2fa'",
+      [user.id],
+    );
   }
 }

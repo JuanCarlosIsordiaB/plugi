@@ -8,8 +8,10 @@ import {
   HttpCode,
   Inject,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import { existsSync, readFileSync } from 'node:fs';
+import { PublicReadLimit } from '../auth/public-read-limit.js';
 import { AccountVehicleService } from './account-vehicle.service.js';
 
 interface VehicleCatalog {
@@ -28,6 +30,7 @@ function loadCatalog(): VehicleCatalog {
 export class VehicleCatalogController {
   private readonly catalog = loadCatalog();
 
+  @UseGuards(PublicReadLimit)
   @Get()
   get() {
     return this.catalog;

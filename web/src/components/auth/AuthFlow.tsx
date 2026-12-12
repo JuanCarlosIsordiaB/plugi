@@ -20,6 +20,7 @@ type Step =
   | { kind: EntryStep }
   | { kind: "confirmEmail"; challengeId: string }
   | { kind: "secondFactor"; challengeId: string }
+  | { kind: "recoveryCode"; challengeId: string }
   | { kind: "reset"; challengeId: string };
 
 type SessionStepReply = { signedIn: true; newAccount?: true } | { requiresTwoFactor: true; challengeId: string } | { challengeId: string };
@@ -30,6 +31,7 @@ const COPY: Record<Step["kind"], { title: CopyKey; subtitle: CopyKey; button: Co
   forgot: { title: "Forgot password", subtitle: "We'll send a recovery code to your email address.", button: "Send recovery email", icon: Mail },
   confirmEmail: { title: "Verify your email", subtitle: "Check your inbox for the verification code.", button: "Verify code", icon: Mail },
   secondFactor: { title: "Verify your sign-in", subtitle: "Enter the 6-digit code from your authenticator app.", button: "Verify code", icon: ShieldCheck },
+  recoveryCode: { title: "Use a recovery code", subtitle: "Enter the recovery code you saved when you turned on two-factor authentication.", button: "Sign in", icon: KeyRound },
   reset: { title: "Reset password", subtitle: "Enter the token from your email and choose a new password.", button: "Reset password", icon: KeyRound },
 };
 
@@ -83,7 +85,7 @@ export function AuthFlow({ initial, onOpenSettings }: { initial: EntryStep; onOp
   }, [providerAttempt]);
 
   useEffect(() => {
-    if (step.kind === "confirmEmail" || step.kind === "secondFactor" || step.kind === "reset") codeInput.current?.focus();
+    if (step.kind === "confirmEmail" || step.kind === "secondFactor" || step.kind === "recoveryCode" || step.kind === "reset") codeInput.current?.focus();
   }, [step]);
 
   function move(to: Step) {
@@ -117,6 +119,7 @@ export function AuthFlow({ initial, onOpenSettings }: { initial: EntryStep; onOp
       case "forgot": return trimmedEmail.length > 0;
       case "confirmEmail":
       case "secondFactor": return validAuthCode(code);
+      case "recoveryCode": return code.trim().length > 0;
       case "reset": return validRecoveryToken(code) && validNewPassword(password);
     }
   })();
@@ -152,6 +155,9 @@ export function AuthFlow({ initial, onOpenSettings }: { initial: EntryStep; onOp
           break;
         case "secondFactor":
           await finish(await api<SessionStepReply>("session/two-factor", { method: "POST", body: { code, challengeId: step.challengeId } }));
+          break;
+        case "recoveryCode":
+          await finish(await api<SessionStepReply>("session/recovery-code", { method: "POST", body: { code: code.trim(), challengeId: step.challengeId } }));
           break;
         case "forgot": {
           const reply = await api<{ id: string }>("auth/forgot-password", { method: "POST", body: { email: trimmedEmail } });
@@ -244,6 +250,21 @@ export function AuthFlow({ initial, onOpenSettings }: { initial: EntryStep; onOp
               onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
             />
           )}
+          {step.kind === "recoveryCode" && (
+            <FieldInput
+              ref={codeInput}
+              label={t("Recovery code")}
+              name="recovery-code"
+              autoComplete="off"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={64}
+              placeholder="XXXXX-XXXXX-XXXXX-XXXXX"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+            />
+          )}
           {step.kind === "reset" && (
             <FieldInput
               ref={codeInput}
@@ -292,6 +313,11 @@ export function AuthFlow({ initial, onOpenSettings }: { initial: EntryStep; onOp
       <PrimaryButton type="submit" disabled={!canSubmit} pending={pending}>{t(copy.button)}</PrimaryButton>
 
       <div className={styles.secondary}>
+        {step.kind === "secondFactor" && (
+          <button type="button" className={styles.stepLink} onClick={() => move({ kind: "recoveryCode", challengeId: step.challengeId })} disabled={pending}>
+            {t("Can't use your authenticator? Use a recovery code")}
+          </button>
+        )}
         {step.kind === "signIn" ? (
           <>
             <Link href={"/forgot-password" + nextQuery} className={styles.stepLink}>{t("Forgot password?")}</Link>
@@ -334,6 +360,8 @@ function Instructions({ step, email, password }: { step: Step; email: string; pa
     content = email ? t("Enter the confirmation code sent to {0}.", email) : t("Enter the confirmation code from your email.");
   } else if (step.kind === "secondFactor") {
     content = t("Enter the code from your authenticator app.");
+  } else if (step.kind === "recoveryCode") {
+    content = t("This signs you in and turns off two-factor authentication. You can set it up again in your account.");
   } else if (step.kind === "reset") {
     content = t("Enter the recovery token from your email.") + " " + t(PASSWORD_REQUIREMENTS);
   }

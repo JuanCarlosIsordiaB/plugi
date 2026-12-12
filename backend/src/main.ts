@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import {
+  assertProductionEnv,
   loadBackendEnv,
   readLocalWebCors,
   readTrustProxy,
@@ -10,6 +11,12 @@ import {
 
 async function bootstrap() {
   loadBackendEnv();
+  assertProductionEnv(process.env);
+  if (process.env.NODE_ENV !== 'production')
+    Logger.warn(
+      'Development mode: undelivered email codes are logged. Set NODE_ENV=production when deploying.',
+      'Bootstrap',
+    );
   const trustProxy = readTrustProxy(process.env);
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     abortOnError: false,

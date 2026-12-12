@@ -85,7 +85,7 @@ General:
 2. `complete` reads the original, rejects non-images by sniffing bytes, decodes HEIC/JPEG/PNG/WebP, applies orientation, strips all metadata, writes `photos/<photoId>/1600.webp` and `photos/<photoId>/400.webp`, and deletes the original.
 3. The 1600px derivative is sent to the content filter (Google Cloud Vision SafeSearch in production; a deterministic local stub in development and tests). `LIKELY` or `VERY_LIKELY` adult, violence, or racy content sets `blocked`; otherwise `published`. Filter errors or timeouts set `held` for administrator review. Photos are never published without a filter decision or an administrator action.
 4. Clients re-encode images before upload so original EXIF and GPS data never leave the device; the server strips metadata again.
-5. Published derivatives live under the public `photos/<id>/{1600,400}.webp` prefix; held, blocked, and hidden derivatives live under the private `held/<id>/` prefix and are served with 15-minute signed URLs. Moderation moves objects between the prefixes before the database change commits. Public derivatives are cached for 600 seconds; there is no CDN purge yet. Hidden and blocked photos are removed from the public prefix immediately. Database rows for hidden and blocked photos are kept 90 days for moderation audit, then purged.
+5. Published derivatives live under `photos/<id>/{1600,400}.webp` in the public bucket (`R2_BUCKET`); held, blocked, and hidden derivatives live under `held/<id>/` in the private bucket and are served with 15-minute signed URLs. Moderation moves objects between the two before the database change commits. Public derivatives are cached for 600 seconds; there is no CDN purge yet. Hidden and blocked photos are removed from the public prefix immediately. Database rows for hidden and blocked photos are kept 90 days for moderation audit, then purged.
 6. Suspended authors receive `403` on `uploads` and their published photos become `hidden`.
 
 ## Deploying station photos
@@ -102,4 +102,11 @@ The photo rules now allow the station as a subject. The terms version stays `pho
 
 ## Configuration names
 
-`R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `PHOTOS_PUBLIC_BASE_URL`, `PHOTO_FILTER` (`google` or `stub`), `GOOGLE_VISION_API_KEY` (or service-account credentials), and the existing `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_BUNDLE_ID` for Apple token exchange and revocation. Local development uses MinIO from `compose.yaml`.
+`R2_ENDPOINT`, `R2_BUCKET`, `R2_PRIVATE_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `PHOTOS_PUBLIC_BASE_URL`, `PHOTO_FILTER` (`google` or `stub`), `GOOGLE_VISION_API_KEY` (or service-account credentials), and the existing `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_BUNDLE_ID` for Apple token exchange and revocation. Local development uses MinIO from `compose.yaml`.
+
+Public access to an R2 bucket covers every object in it, and a hidden photo keeps the identifier of its old public URL. Production therefore needs two buckets and refuses to start with one:
+
+- `R2_BUCKET`: only `photos/`. Connect the public domain in `PHOTOS_PUBLIC_BASE_URL` to it.
+- `R2_PRIVATE_BUCKET`: `uploads/` and `held/`. Keep the `r2.dev` URL and custom domains off, allow `PUT` from the web origin in its CORS rules, and expire `uploads/` after one day.
+
+The API token needs object read and write access to both. Local MinIO publishes only the `photos/` prefix, so development can use one bucket.

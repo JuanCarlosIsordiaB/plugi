@@ -17,6 +17,8 @@ At lower zoom levels, the web map groups nearby stations and labels each group w
 
 New iPhone accounts can skip vehicle setup or save a private make and model with an optional plate or VIN. The backend serves a local EV catalog snapshot and stores the profile separately from driver contact registration. Saved identifiers never participate in the driver-contact lookup. See the [vehicle catalog and profile contract](api/vehicle-catalog.md).
 
+Public catalog and photo reads pass an in-memory limit per client address; authentication limits are stored in PostgreSQL. Two-factor setup requires the password or a recent provider sign-in and issues a one-time recovery code. In production the API and the web server refuse to run without explicit proxy settings, the API also requires a PostgreSQL TLS decision and separate public and private photo buckets, and the web sends a Content-Security-Policy and HSTS.
+
 ### Administration
 
 The web panel under `/admin` gives accounts with the database administrator role an overview, users, stations, station proposals, complaints, message reports, and photo moderation. `AdminModule` serves the overview, users, contact and photo suspensions, and stations. `ComplaintsModule` stores complaints submitted from the web Support page and serves the administrator queue. Account links to the panel depend on `isAdmin` in the session profile, which is only a display hint. See the [administration contract](api/admin.md). The panel and complaint form are web-only.
@@ -113,7 +115,7 @@ flowchart LR
     Photos --> Auth
     Photos -->|Presigned uploads, WebP derivatives, deletion queue worker| ObjectStore[(MinIO local object storage)]
     Photos -. Production content filter .-> Vision[Google Cloud Vision SafeSearch]
-    ObjectStore -. Production .-> R2[(Cloudflare R2 + CDN)]
+    ObjectStore -. Production .-> R2[(Cloudflare R2: public bucket + CDN, private bucket)]
     AccountDeletion --> Auth
     AccountDeletion --> Photos
     AccountDeletion --> Pool

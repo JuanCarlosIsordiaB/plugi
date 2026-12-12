@@ -104,6 +104,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '009_social_identities.sql',
         '012_charger_photos.sql',
         '014_station_photos.sql',
+        '015_recovery_code.sql',
       ]) {
         await pool.query(
           await readFile(

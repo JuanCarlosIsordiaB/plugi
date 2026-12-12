@@ -12,6 +12,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { bodyFields } from '../auth/input.js';
 import {
@@ -22,6 +23,7 @@ import {
   termsInput,
   uploadInput,
 } from './photo-input.js';
+import { PublicReadLimit } from '../auth/public-read-limit.js';
 import { PhotoModeration } from './photo-moderation.service.js';
 import { Photos } from './photos.service.js';
 
@@ -46,6 +48,7 @@ export class PhotosController {
     @Inject(PhotoModeration) private readonly moderation: PhotoModeration,
   ) {}
 
+  @UseGuards(PublicReadLimit)
   @Get('stations/:id/chargers/:chargerId/photos')
   @Header('Cache-Control', 'no-store')
   list(
@@ -100,6 +103,7 @@ export class PhotosController {
   }
 
   // Station photos show the site as a whole; they follow the charger photo rules.
+  @UseGuards(PublicReadLimit)
   @Get('stations/:id/photos')
   @Header('Cache-Control', 'no-store')
   listForStation(

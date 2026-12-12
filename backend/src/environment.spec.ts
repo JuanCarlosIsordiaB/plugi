@@ -1,4 +1,8 @@
-import { readLocalWebCors, readTrustProxy } from './environment.js';
+import {
+  assertProductionEnv,
+  readLocalWebCors,
+  readTrustProxy,
+} from './environment.js';
 
 describe('local web CORS configuration', () => {
   it('disables CORS by default and in production', () => {
@@ -24,7 +28,25 @@ describe('local web CORS configuration', () => {
   });
 });
 
+describe('production environment', () => {
+  it('refuses to skip email verification only in production', () => {
+    const env = { SKIP_EMAIL_VERIFICATION: 'true' };
+    expect(() => assertProductionEnv(env)).not.toThrow();
+    expect(() =>
+      assertProductionEnv({ ...env, NODE_ENV: 'production' }),
+    ).toThrow('SKIP_EMAIL_VERIFICATION');
+    expect(() => assertProductionEnv({ NODE_ENV: 'production' })).not.toThrow();
+  });
+});
+
 describe('trusted proxy configuration', () => {
+  it('requires an explicit choice in production', () => {
+    const NODE_ENV = 'production';
+    expect(() => readTrustProxy({ NODE_ENV })).toThrow('Set TRUST_PROXY');
+    expect(readTrustProxy({ NODE_ENV, TRUST_PROXY: 'none' })).toBeUndefined();
+    expect(readTrustProxy({ NODE_ENV, TRUST_PROXY: '1' })).toBe(1);
+  });
+
   it('keeps the socket address when TRUST_PROXY is unset or empty', () => {
     expect(readTrustProxy({})).toBeUndefined();
     expect(readTrustProxy({ TRUST_PROXY: '  ' })).toBeUndefined();

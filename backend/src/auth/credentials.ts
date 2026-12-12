@@ -60,6 +60,27 @@ export function bearer(header?: string): string {
   return value;
 }
 
+// Crockford base32: no I, L, O, or U, so codes survive being written down.
+const recoveryAlphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/** A 100-bit one-time code such as 7Q2MX-.... Only its digest is stored. */
+export function newRecoveryCode(): string {
+  return Array.from(randomBytes(20), (byte) => recoveryAlphabet[byte & 31])
+    .join('')
+    .replace(/.{5}(?=.)/g, '$&-');
+}
+
+/** Digest of a typed recovery code, ignoring case, spacing, and look-alike characters. */
+export function recoveryCodeHash(code: string): string {
+  return digest(
+    code
+      .toUpperCase()
+      .replace(/[\s-]/g, '')
+      .replace(/O/g, '0')
+      .replace(/[IL]/g, '1'),
+  );
+}
+
 @Injectable()
 export class AuthSecrets {
   private readonly key: Buffer;

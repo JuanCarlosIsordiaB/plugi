@@ -12,6 +12,7 @@ import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import type { QueryResult, QueryResultRow } from 'pg';
 import { DatabaseService } from '../database/database.service.js';
+import { clientAddress } from './client-address.js';
 import { digest } from './credentials.js';
 import { emailField } from './input.js';
 
@@ -54,7 +55,10 @@ export class AuthLimit implements CanActivate {
       .switchToHttp()
       .getResponse<Response>()
       .set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
-    await this.check(rule, 'ip:' + (req.ip ?? req.socket.remoteAddress));
+    await this.check(
+      rule,
+      'ip:' + clientAddress(req.ip ?? req.socket.remoteAddress),
+    );
     if (rule.mailboxMax) {
       const email = emailField(
         (req.body as { email?: unknown } | undefined)?.email,
@@ -79,6 +83,14 @@ export class AuthLimit implements CanActivate {
   private check(rule: Rule, subject: string) {
     return consumeLimit(this.db, rule.name, subject, rule.max, rule.seconds);
   }
+}
+
+/**
+ * Caps authenticator guesses per account, whatever address or sign-in challenge they use.
+ * Call it in a transaction that commits before the code is checked: a failed check rolls back.
+ */
+export function consumeTotpAttempt(db: Queryable, userId: string) {
+  return consumeLimit(db, 'totp-account', userId, 10, 3600);
 }
 
 /**

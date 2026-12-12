@@ -52,6 +52,13 @@ export class PhotoStorage {
     });
   }
 
+  /** Only published derivatives live in the public bucket. */
+  private bucket(key: string): string {
+    return key.startsWith('photos/')
+      ? this.config.bucket
+      : this.config.privateBucket;
+  }
+
   publicUrl(key: string): string {
     return this.config.publicBaseUrl + '/' + key;
   }
@@ -61,7 +68,7 @@ export class PhotoStorage {
     const url = await getSignedUrl(
       this.client,
       new PutObjectCommand({
-        Bucket: this.config.bucket,
+        Bucket: this.bucket(key),
         Key: key,
         ContentType: contentType,
         ContentLength: bytes,
@@ -81,7 +88,7 @@ export class PhotoStorage {
   signedViewUrl(key: string): Promise<string> {
     return getSignedUrl(
       this.client,
-      new GetObjectCommand({ Bucket: this.config.bucket, Key: key }),
+      new GetObjectCommand({ Bucket: this.bucket(key), Key: key }),
       { expiresIn: viewUrlSeconds },
     ).catch(storageUnavailable);
   }
@@ -91,7 +98,7 @@ export class PhotoStorage {
   ): Promise<{ size: number; contentType?: string } | undefined> {
     try {
       const head = await this.client.send(
-        new HeadObjectCommand({ Bucket: this.config.bucket, Key: key }),
+        new HeadObjectCommand({ Bucket: this.bucket(key), Key: key }),
       );
       return { size: head.ContentLength ?? 0, contentType: head.ContentType };
     } catch (error) {
@@ -105,7 +112,7 @@ export class PhotoStorage {
     let body;
     try {
       ({ Body: body } = await this.client.send(
-        new GetObjectCommand({ Bucket: this.config.bucket, Key: key }),
+        new GetObjectCommand({ Bucket: this.bucket(key), Key: key }),
       ));
     } catch (error) {
       if (isMissing(error)) return undefined;
@@ -131,7 +138,7 @@ export class PhotoStorage {
     await this.client
       .send(
         new PutObjectCommand({
-          Bucket: this.config.bucket,
+          Bucket: this.bucket(key),
           Key: key,
           Body: body,
           ContentType: contentType,
@@ -145,8 +152,8 @@ export class PhotoStorage {
     await this.client
       .send(
         new CopyObjectCommand({
-          Bucket: this.config.bucket,
-          CopySource: this.config.bucket + '/' + from,
+          Bucket: this.bucket(to),
+          CopySource: this.bucket(from) + '/' + from,
           Key: to,
         }),
       )
@@ -156,7 +163,7 @@ export class PhotoStorage {
   /** Deleting a missing key succeeds, so retries are idempotent. */
   async delete(key: string): Promise<void> {
     await this.client
-      .send(new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }))
+      .send(new DeleteObjectCommand({ Bucket: this.bucket(key), Key: key }))
       .catch(storageUnavailable);
   }
 }

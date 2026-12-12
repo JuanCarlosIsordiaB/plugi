@@ -20,6 +20,8 @@ The routes below use the `/api/v1` prefix. Write requests and proposal reads req
 | `GET /admin/station-proposals` | Administrator | `200`, pending proposals |
 | `POST /admin/station-proposals/:id/review` | Administrator. `{ decision: "approve" }` or `{ decision: "reject" }` | `200`, reviewed proposal |
 
+Public reads, including the photo lists and `GET /vehicle-catalog`, return `429` with `Retry-After` above 300 requests per minute and client address. National statistics allow 30 and state statistics 60. Counts are kept in memory per API process and module.
+
 Favorites are private to the signed-in account. List items use the station summary shape without `chargers`. A malformed `id` returns `400`, a missing or expired access token returns `401`, and favoriting an unknown station returns `404`.
 
 A station input contains `name`, `address`, numeric `latitude` and `longitude`, and `chargers`. Each charger has a `label`, a `connectorTypes` array of catalog IDs, and optional `latitude` and `longitude` together.

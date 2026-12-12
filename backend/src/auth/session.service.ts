@@ -18,6 +18,7 @@ export interface UserRow {
   totp_secret: string | null;
   totp_last_step: string | null;
   totp_setup_expires_at: Date | null;
+  recovery_code_hash: string | null;
   created_at: Date;
   updated_at: Date;
 }

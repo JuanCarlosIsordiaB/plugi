@@ -1776,6 +1776,16 @@
         }
       }
     },
+    "If you lose your authenticator, use this code on the Plugi website to sign in once and turn off two-factor authentication. Store it somewhere safe: it won't be shown again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si pierdes tu aplicación de autenticación, usa este código en el sitio web de Plugi para iniciar sesión una sola vez y desactivar la autenticación de dos factores. Guárdalo en un lugar seguro: no se volverá a mostrar."
+          }
+        }
+      }
+    },
     "If your email is registered, a recovery token will arrive shortly.": {
       "localizations": {
         "es": {
@@ -3499,6 +3509,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guarda tu vehículo eléctrico de forma privada o registra un vehículo para recibir mensajes sobre recarga."
+          }
+        }
+      }
+    },
+    "Save your recovery code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda tu código de recuperación"
           }
         }
       }

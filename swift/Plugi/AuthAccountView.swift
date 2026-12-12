@@ -58,7 +58,8 @@ private struct SignedInAccount: View {
                         .plugiRowStyle()
                     }
                     NavigationLink {
-                        AuthenticatorSettings(session: session, enabled: profile.twoFactorEnabled) {
+                        AuthenticatorSettings(session: session, enabled: profile.twoFactorEnabled,
+                                              usesPassword: profile.canChangePassword ?? true) {
                             await load()
                         }
                     } label: {
@@ -270,10 +271,16 @@ private struct ChangePasswordView: View {
 private struct AuthenticatorSettings: View {
     @ObservedObject var session: AuthSession
     @State var enabled: Bool
+    /// Password accounts confirm setup with their password; provider-only accounts need a recent sign-in.
+    let usesPassword: Bool
     let onChange: () async -> Void
     @StateObject private var action = AccountAction()
     @State private var setup: Setup?
     @State private var code = ""
+    @State private var password = ""
+    @State private var recoveryCode: String?
+
+    private struct ChangeReply: Decodable { let recoveryCode: String? }
 
     private struct Setup: Decodable {
         let secret: String
@@ -291,6 +298,15 @@ private struct AuthenticatorSettings: View {
             Section {
                 LabeledContent("Authenticator") { Text(enabled ? "Enabled" : "Disabled") }
                     .plugiRowStyle()
+            }
+            if let recoveryCode {
+                Section("Save your recovery code") {
+                    Text("If you lose your authenticator, use this code on the Plugi website to sign in once and turn off two-factor authentication. Store it somewhere safe: it won't be shown again.")
+                        .foregroundStyle(MapPalette.muted)
+                        .plugiRowStyle()
+                    Text(recoveryCode).font(.body.monospaced()).textSelection(.enabled).privacySensitive()
+                        .plugiRowStyle()
+                }
             }
             if let setup {
                 Section("Add Plugi to your authenticator") {
@@ -319,7 +335,8 @@ private struct AuthenticatorSettings: View {
                     Button(enabled ? "Disable two-factor authentication" : "Verify and enable", role: enabled ? .destructive : nil) {
                         action.run {
                             let path = enabled ? "/account/2fa/disable/" : "/account/2fa/verify/"
-                            let _: APIEmpty = try await session.authorized("POST", path + code)
+                            let reply: ChangeReply = try await session.authorized("POST", path + code)
+                            recoveryCode = reply.recoveryCode
                             enabled.toggle()
                             self.setup = nil
                             code = ""
@@ -329,10 +346,20 @@ private struct AuthenticatorSettings: View {
                     .disabled(!validAuthCode(code) || action.pending)
                     .plugiRowStyle()
                 } else {
-                    Button("Set up authenticator") {
-                        action.run { setup = try await session.authorized("POST", "/account/2fa/enable") }
+                    if usesPassword {
+                        AccountField(title: "Password") {
+                            SecureField("Password", text: $password).textContentType(.password)
+                        }
+                        .plugiRowStyle()
                     }
-                    .disabled(action.pending)
+                    Button("Set up authenticator") {
+                        action.run {
+                            setup = try await session.authorized("POST", "/account/2fa/enable",
+                                body: usesPassword ? ["password": password] : [:])
+                            password = ""
+                        }
+                    }
+                    .disabled(action.pending || (usesPassword && password.isEmpty))
                     .plugiRowStyle()
                 }
                 if let message = action.error { RequestMessageText(message: message).foregroundStyle(MapPalette.failureText).plugiRowStyle() }

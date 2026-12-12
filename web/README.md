@@ -59,13 +59,20 @@ npm run dev                  # http://localhost:3100
   requests on different instances can rotate the same refresh token twice and sign the user out.
 - Client address and host: Next.js route handlers expose no socket address. Next.js copies it into
   `X-Forwarded-For` (and the `Host` into `X-Forwarded-Host`) only when the request lacks those headers, so a
-  client reaching `next start` directly can forge them. `BFF_TRUSTED_PROXY_HOPS` (default `0`) controls trust:
+  client reaching `next start` directly can forge them. `BFF_TRUSTED_PROXY_HOPS` controls trust. It is required in
+  production: without a valid value every request returns `500` and the log names the setting:
   - `0`: no client address is forwarded and the same-origin check uses `Host`. The API sees the BFF's address,
     so all users share one rate-limit bucket.
   - `N >= 1`: the N-th `X-Forwarded-For` entry from the right is sent to the API, and the nearest
     `X-Forwarded-Host` entry is used for the same-origin check. Use this only when `next start` is reachable
     solely through those N proxies.
   - The API must run with `TRUST_PROXY` set to trust exactly the BFF hop so it uses the forwarded address.
+- Request bodies above 64 KiB are rejected while they are read, before they are buffered.
+- `next.config.ts` sends a Content-Security-Policy and, in production builds, HSTS for one year. Pages are prerendered,
+  so inline scripts stay allowed (`'unsafe-inline'`): the policy restricts script origins, connections, frames, and
+  form targets, but does not stop an injected inline script. A map style in `NEXT_PUBLIC_MAP_STYLE_URL` must load its
+  tiles, glyphs, and sprites from its own origin, or `connect-src` needs the others. `PHOTO_UPLOAD_ORIGIN` names the
+  storage endpoint. All of these values are fixed at build time.
 - `next=` return paths go through `safeReturnPath` (`src/lib/client.ts`), which rejects control characters,
   whitespace, backslashes, other origins and `/api/` paths.
 

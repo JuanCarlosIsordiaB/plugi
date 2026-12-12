@@ -11,7 +11,9 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { PublicReadLimit, PublicReads } from '../auth/public-read-limit.js';
 import { MexicoStationStatistics } from './mexico-station-statistics.service.js';
 import { StationProposals } from './station-proposals.service.js';
 import {
@@ -35,21 +37,27 @@ export class StationsController {
     private readonly statistics: MexicoStationStatistics,
   ) {}
 
+  @UseGuards(PublicReadLimit)
   @Get('connector-types')
   types() {
     return this.stations.connectorTypes();
   }
 
+  @UseGuards(PublicReadLimit)
   @Get('stations')
   list(@Query() query: unknown) {
     return this.stations.list(stationFilter(query));
   }
 
+  @UseGuards(PublicReadLimit)
+  @PublicReads(30)
   @Get('stations/statistics/mexico')
   mexicoStatistics() {
     return this.statistics.get();
   }
 
+  @UseGuards(PublicReadLimit)
+  @PublicReads(60)
   @Get('stations/statistics/mexico/:code')
   mexicoState(@Param('code') code: string) {
     return this.statistics.getState(stateCode(code));
@@ -61,6 +69,7 @@ export class StationsController {
     return this.stations.listFavorites(header);
   }
 
+  @UseGuards(PublicReadLimit)
   @Get('stations/:id')
   @Header('Cache-Control', 'no-store')
   detail(
