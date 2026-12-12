@@ -17,6 +17,7 @@ import { StationProposals } from './station-proposals.service.js';
 import {
   reportInput,
   reviewDecision,
+  stateCode,
   stationCreateInput,
   stationFilter,
   stationInput,
@@ -47,6 +48,11 @@ export class StationsController {
   @Get('stations/statistics/mexico')
   mexicoStatistics() {
     return this.statistics.get();
+  }
+
+  @Get('stations/statistics/mexico/:code')
+  mexicoState(@Param('code') code: string) {
+    return this.statistics.getState(stateCode(code));
   }
 
   @Get('stations/favorites')

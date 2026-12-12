@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Image } from 'react-native';
 import mascot from '../../assets/mascot/mascot.png';
 import { authenticated, request, useSessionVersion, useSignedIn } from './api';
+import { ChargingGuide } from './ChargingGuide';
 
 type AnchorProps = React.ComponentProps<'a'>;
 function WebAnchor({ children, href, onClick, className, 'aria-label': label, 'aria-current': current, ref }: AnchorProps) {
@@ -88,6 +89,7 @@ export function Nav({ account = false, messages = false }: {
         <svg className="bp-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0a604d" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-6.5 4v-4A2 2 0 0 1 3 15.5v-9a2 2 0 0 1 2-2Z" />
         </svg>{t("Messages")}</AppLink>
+      <ChargingGuide />
       <AppLink href="/login" aria-current={account ? 'page' : undefined}>
         <Icon name="user" />{t("Account")}
       </AppLink>

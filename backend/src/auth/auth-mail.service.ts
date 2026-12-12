@@ -48,7 +48,7 @@ export class AuthMail {
         signal: AbortSignal.timeout(8000),
       });
       if (!result.ok) throw new Error('Mail provider rejected the request.');
-    } catch (err) {
+    } catch {
       if (this.dev) {
         this.logger.warn(
           `[DEV] Email delivery failed — ${kind} code for ${to}: ${code}`,

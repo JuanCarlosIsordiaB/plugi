@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, errorFeedback, isAbort, type FeedbackMessage } from "@/lib/client";
 import {
   acceptPhotoTerms, completeUpload, deletePhoto, PhotoTermsRequiredError, requestUpload, uploadBytes, uploadErrorMessage,
-  type ChargerPhoto,
+  type Photo,
 } from "@/lib/photos";
 
 /** What Retry does after a failure: start over, only re-run `complete`, or retry removing the stored photo. */
@@ -14,7 +14,7 @@ export type PhotoUploadState =
   | { phase: "idle" }
   | { phase: "uploading"; fraction: number; finishing: boolean }
   | { phase: "terms"; accepting: boolean; error: FeedbackMessage | null }
-  | { phase: "done"; photo: ChargerPhoto }
+  | { phase: "done"; photo: Photo }
   | { phase: "removing" }
   | { phase: "error"; message: FeedbackMessage; unauthorized: boolean; retry: RetryStep };
 
@@ -35,7 +35,7 @@ function isNotFound(error: unknown): boolean {
  * Deletes a reserved photo. A DELETE can race with a `complete` still running on the server; in that case
  * it waits for `complete` to settle and tries once more. A 404 means the photo is already gone.
  */
-async function removeReserved(stationId: string, chargerId: string, reserved: Reserved): Promise<void> {
+async function removeReserved(stationId: string, chargerId: string | null, reserved: Reserved): Promise<void> {
   const completing = reserved.completing;
   try {
     await deletePhoto(stationId, chargerId, reserved.photoId);
@@ -54,11 +54,11 @@ async function removeReserved(stationId: string, chargerId: string, reserved: Re
 }
 
 /**
- * Runs the charger photo upload for one JPEG at a time: reserve → PUT to storage → complete. Pauses for the
- * photo rules when the API asks (428). Discarding or unmounting after the photo was reserved deletes it, so a
- * photo the user removed while it was being checked is never left published.
+ * Runs the photo upload for one JPEG at a time: reserve → PUT to storage → complete. A null `chargerId` uploads a
+ * photo of the station itself. Pauses for the photo rules when the API asks (428). Discarding or unmounting after
+ * the photo was reserved deletes it, so a photo the user removed while it was being checked is never left published.
  */
-export function usePhotoUpload(stationId: string, chargerId: string) {
+export function usePhotoUpload(stationId: string, chargerId: string | null) {
   const [state, setState] = useState<PhotoUploadState>({ phase: "idle" });
   const [preview, setPreview] = useState<string | null>(null);
   const pending = useRef<Blob | null>(null);

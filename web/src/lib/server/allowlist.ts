@@ -23,6 +23,7 @@ const rules: ProxyRule[] = [
   { pattern: /^connector-types$/, methods: ["GET"], session: false },
   { pattern: /^stations$/, methods: ["GET"], session: false },
   { pattern: /^stations\/statistics\/mexico$/, methods: ["GET"], session: false },
+  { pattern: /^stations\/statistics\/mexico\/\d{2}$/, methods: ["GET"], session: false },
   { pattern: /^stations\/favorites$/, methods: ["GET"], session: true },
   // Signed-in viewers get their own photo counts and exclude blocked authors; signed-out calls send no token.
   { pattern: new RegExp(`^stations/${uuid}$`), methods: ["GET"], session: true, publicRead: true },
@@ -32,6 +33,10 @@ const rules: ProxyRule[] = [
   { pattern: new RegExp(`^stations/${uuid}/chargers/${uuid}/photos/uploads$`), methods: ["POST"], session: true },
   { pattern: new RegExp(`^stations/${uuid}/chargers/${uuid}/photos/${uuid}/complete$`), methods: ["POST"], session: true },
   { pattern: new RegExp(`^stations/${uuid}/chargers/${uuid}/photos/${uuid}$`), methods: ["DELETE"], session: true },
+  { pattern: new RegExp(`^stations/${uuid}/photos$`), methods: ["GET"], session: true, publicRead: true },
+  { pattern: new RegExp(`^stations/${uuid}/photos/uploads$`), methods: ["POST"], session: true },
+  { pattern: new RegExp(`^stations/${uuid}/photos/${uuid}/complete$`), methods: ["POST"], session: true },
+  { pattern: new RegExp(`^stations/${uuid}/photos/${uuid}$`), methods: ["DELETE"], session: true },
   { pattern: new RegExp(`^photos/${uuid}/(reports|block-author)$`), methods: ["POST"], session: true },
   { pattern: /^station-proposals$/, methods: ["GET", "POST"], session: true },
   { pattern: new RegExp(`^station-proposals/${uuid}$`), methods: ["GET"], session: true },

@@ -5,6 +5,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { PrimaryButton } from "@/components/ui/controls";
 import { usePhotoUpload } from "@/hooks/usePhotoUpload";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import type { PhotoSubject } from "@/lib/photos";
 import { CameraSheet } from "./CameraSheet";
 import { PhotoTermsSheet } from "./PhotoTermsSheet";
 import { UploadStatus } from "./UploadStatus";
@@ -12,19 +13,18 @@ import styles from "./photos.module.css";
 
 interface AddPhotoFlowProps {
   stationId: string;
-  chargerId: string;
-  chargerLabel: string;
+  subject: PhotoSubject;
   onClose: () => void;
   onSignIn: () => void;
   /** Called after a photo was stored, so the station can refresh its photo counts. */
   onAdded: () => void;
 }
 
-/** Charger card "Add photo": camera first, then upload progress and the moderation result. Mount it per charger. */
-export function AddPhotoFlow({ stationId, chargerId, chargerLabel, onClose, onSignIn, onAdded }: AddPhotoFlowProps) {
+/** "Add photo" for a charger or the station: camera first, then upload progress and the moderation result. Mount it per subject. */
+export function AddPhotoFlow({ stationId, subject, onClose, onSignIn, onAdded }: AddPhotoFlowProps) {
   const { t } = useLanguage();
   const [camera, setCamera] = useState(true);
-  const upload = usePhotoUpload(stationId, chargerId);
+  const upload = usePhotoUpload(stationId, subject.chargerId);
   const { state } = upload;
   const finished = !camera && state.phase === "idle";
   const unauthorized = state.phase === "error" && state.unauthorized;
@@ -56,7 +56,7 @@ export function AddPhotoFlow({ stationId, chargerId, chargerLabel, onClose, onSi
       />
       <Sheet open={!camera && state.phase !== "idle"} title={t("Add photo")} onClose={onClose} locked={uploading}>
         <div className={styles.addFlow}>
-          <p className={styles.addFlowCharger}>{chargerLabel}</p>
+          <p className={styles.addFlowCharger}>{subject.label}</p>
           <UploadStatus state={state} preview={upload.preview} onRetry={upload.retry} />
           {state.phase === "done" && state.photo.status === "blocked" ? (
             <PrimaryButton onClick={() => {

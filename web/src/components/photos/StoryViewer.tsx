@@ -12,15 +12,14 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cx } from "@/lib/cx";
 import {
   blockPhotoAuthor, deletePhoto, listPhotos, PHOTO_PAGE_SIZE, PHOTO_REPORT_REASONS, photoStatusLabel, reportPhoto,
-  type ChargerPhoto, type PhotoReportReason,
+  type Photo, type PhotoReportReason, type PhotoSubject,
 } from "@/lib/photos";
 import { useSession } from "@/lib/session";
 import styles from "./photos.module.css";
 
 interface StoryViewerProps {
   stationId: string;
-  chargerId: string;
-  chargerLabel: string;
+  subject: PhotoSubject;
   onClose: () => void;
   onSignIn: () => void;
   /** A photo was deleted or an author blocked: refresh the station's photo counts. */
@@ -49,16 +48,18 @@ function dateLabel(value: string, locale: string, t: Translate): string {
 type Pending = "report" | "block" | "delete" | null;
 
 /**
- * Full-screen, story-style viewer for one charger's photos (newest first): segmented progress, 5 s auto-advance,
+ * Full-screen, story-style viewer for the photos of one charger or of the station (newest first): segmented progress, 5 s auto-advance,
  * tap or arrow keys to navigate, hold or Space to pause, swipe down or Escape to close. With reduced motion,
  * photos do not advance on their own; navigation stays manual.
  */
-export function StoryViewer({ stationId, chargerId, chargerLabel, onClose, onSignIn, onChanged }: StoryViewerProps) {
+export function StoryViewer({ stationId, subject: { chargerId, label }, onClose, onSignIn, onChanged }: StoryViewerProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const reducedMotion = useReducedMotion();
   const { t, feedback, locale } = useLanguage();
-  const { status: sessionStatus } = useSession();
-  const [photos, setPhotos] = useState<ChargerPhoto[]>([]);
+  const { status: sessionStatus, session } = useSession();
+  // Display hint only; the API checks the role when deleting.
+  const isAdmin = session?.user.isAdmin === true;
+  const [photos, setPhotos] = useState<Photo[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loadError, setLoadError] = useState<FeedbackMessage | null>(null);
   const [generation, setGeneration] = useState(0);
@@ -139,7 +140,7 @@ export function StoryViewer({ stationId, chargerId, chargerLabel, onClose, onSig
     return () => controller.abort();
   }, [needMore, lastId, stationId, chargerId]);
 
-  const photo = photos[index] as ChargerPhoto | undefined;
+  const photo = photos[index] as Photo | undefined;
   const ready = !!photo && (photo.imageUrl === null || loadedUrl === photo.imageUrl);
   const paused = held || userPaused || menuOpen || pending !== null || working || !visible || !ready;
 
@@ -269,7 +270,7 @@ export function StoryViewer({ stationId, chargerId, chargerLabel, onClose, onSig
     <dialog
       ref={ref}
       className={styles.story}
-      aria-label={t("Photos of {0}", chargerLabel)}
+      aria-label={t("Photos of {0}", label)}
       onCancel={(event) => {
         event.preventDefault();
         if (menuOpen) {
@@ -287,7 +288,7 @@ export function StoryViewer({ stationId, chargerId, chargerLabel, onClose, onSig
               key={photo.id}
               className={styles.storyImage}
               src={photo.imageUrl}
-              alt={t("Photo of {0}, {1}", chargerLabel, dateLabel(photo.createdAt, locale, t))}
+              alt={t("Photo of {0}, {1}", label, dateLabel(photo.createdAt, locale, t))}
               onLoad={() => setLoadedUrl(photo.imageUrl)}
               onError={() => setLoadedUrl(photo.imageUrl)}
               draggable={false}
@@ -341,7 +342,7 @@ export function StoryViewer({ stationId, chargerId, chargerLabel, onClose, onSig
           </div>
           <div className={styles.storyHeader}>
             <div className={styles.storyTitle}>
-              <strong>{chargerLabel}</strong>
+              <strong>{label}</strong>
               {photo && (
                 <span>
                   {dateLabel(photo.createdAt, locale, t)}
@@ -379,6 +380,7 @@ export function StoryViewer({ stationId, chargerId, chargerLabel, onClose, onSig
               {menuOpen && photo && (
                 <StoryMenu
                   mine={photo.mine}
+                  canDelete={photo.mine || isAdmin}
                   onReport={() => requireSignIn("report")}
                   onBlock={() => requireSignIn("block")}
                   onDelete={() => requireSignIn("delete")}
@@ -432,7 +434,7 @@ export function StoryViewer({ stationId, chargerId, chargerLabel, onClose, onSig
   );
 }
 
-function StoryMenu({ mine, onReport, onBlock, onDelete, onDismiss }: { mine: boolean; onReport: () => void; onBlock: () => void; onDelete: () => void; onDismiss: () => void }) {
+function StoryMenu({ mine, canDelete, onReport, onBlock, onDelete, onDismiss }: { mine: boolean; canDelete: boolean; onReport: () => void; onBlock: () => void; onDelete: () => void; onDismiss: () => void }) {
   const { t } = useLanguage();
   const menu = useRef<HTMLDivElement>(null);
 
@@ -454,11 +456,7 @@ function StoryMenu({ mine, onReport, onBlock, onDelete, onDismiss }: { mine: boo
 
   return (
     <div ref={menu} className={styles.menu} role="menu" aria-label={t("Photo options")} onKeyDown={onKeyDown}>
-      {mine ? (
-        <button type="button" role="menuitem" className={cx(styles.menuItem, styles.menuDestructive)} onClick={onDelete}>
-          <Trash2 size={18} aria-hidden /> {t("Delete photo")}
-        </button>
-      ) : (
+      {!mine && (
         <>
           <button type="button" role="menuitem" className={styles.menuItem} onClick={onReport}>
             <Flag size={18} aria-hidden /> {t("Report photo")}
@@ -467,6 +465,11 @@ function StoryMenu({ mine, onReport, onBlock, onDelete, onDismiss }: { mine: boo
             <UserX size={18} aria-hidden /> {t("Block author")}
           </button>
         </>
+      )}
+      {canDelete && (
+        <button type="button" role="menuitem" className={cx(styles.menuItem, styles.menuDestructive)} onClick={onDelete}>
+          <Trash2 size={18} aria-hidden /> {t("Delete photo")}
+        </button>
       )}
     </div>
   );

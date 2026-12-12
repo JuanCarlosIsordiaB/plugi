@@ -100,8 +100,12 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       const call = request(server)[method](api + path);
       return token ? call.auth(token, { type: 'bearer' }) : call;
     };
-    const photosPath = (charger = chargerId) =>
-      'stations/' + stationId + '/chargers/' + charger + '/photos';
+    /** Photo routes of a charger, or of the whole station for null. */
+    const photosPath = (charger: string | null = chargerId) =>
+      'stations/' +
+      stationId +
+      (charger === null ? '' : '/chargers/' + charger) +
+      '/photos';
 
     async function account(
       options: { admin?: boolean; password?: string; terms?: boolean } = {},
@@ -147,7 +151,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
     async function uploadPhoto(
       token: string,
       bytes: Buffer,
-      options: { contentType?: string; charger?: string } = {},
+      options: { contentType?: string; charger?: string | null } = {},
     ) {
       const created = await as(
         token,
@@ -163,13 +167,19 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       return created.body.photoId as string;
     }
 
-    async function publishedPhoto(token: string, color = green) {
-      const photoId = await uploadPhoto(token, await image(color));
+    async function publishedPhoto(
+      token: string,
+      color = green,
+      charger?: string | null,
+    ) {
+      const photoId = await uploadPhoto(token, await image(color), {
+        charger,
+      });
       return (
         await as(
           token,
           'post',
-          photosPath() + '/' + photoId + '/complete',
+          photosPath(charger) + '/' + photoId + '/complete',
         ).expect(200)
       ).body as {
         id: string;
@@ -214,6 +224,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '010_account_vehicle',
         '010_user_favorites',
         '012_charger_photos',
+        '014_station_photos',
       ])
         await pool.query(
           await readFile(
@@ -929,6 +940,309 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       await as(author.token, 'delete', photosPath() + '/' + photo.id).expect(
         404,
       );
+    });
+
+    it('lets administrators delete any photo, including hidden ones, while authors delete only their own', async () => {
+      const author = await account();
+      const other = await account();
+      const admin = await account({ admin: true });
+      const stationPhotos = 'stations/' + stationId + '/photos';
+      const bytes = await image(green);
+      const created = await as(author.token, 'post', stationPhotos + '/uploads')
+        .send({ contentType: 'image/jpeg', bytes: bytes.length })
+        .expect(201);
+      await putUpload(created.body, bytes);
+      const stationPhoto = stationPhotos + '/' + created.body.photoId;
+      await as(author.token, 'post', stationPhoto + '/complete').expect(200);
+      const chargerPhoto =
+        photosPath() + '/' + (await publishedPhoto(author.token)).id;
+
+      for (const path of [stationPhoto, chargerPhoto])
+        await as(other.token, 'delete', path).expect(403);
+      await as(
+        other.token,
+        'post',
+        'photos/' + created.body.photoId + '/reports',
+      )
+        .send({ reason: 'spam' })
+        .expect(204);
+      await as(
+        admin.token,
+        'post',
+        'admin/photos/' + created.body.photoId + '/review',
+      )
+        .send({ action: 'hide' })
+        .expect(200);
+      // Authors cannot erase a photo that moderation hid.
+      await as(author.token, 'delete', stationPhoto).expect(404);
+      for (const path of [stationPhoto, chargerPhoto])
+        await as(admin.token, 'delete', path).expect(204);
+      expect((await pool.query('SELECT 1 FROM charger_photos')).rowCount).toBe(
+        0,
+      );
+      expect((await pool.query('SELECT 1 FROM photo_reports')).rowCount).toBe(
+        0,
+      );
+      await drainDeletions();
+      expect(
+        await objectExists('held/' + created.body.photoId + '/1600.webp'),
+      ).toBe(false);
+    });
+
+    describe('station photos', () => {
+      const ids = (body: { photos: { id: string }[] }) =>
+        body.photos.map((photo) => photo.id);
+
+      it('publishes station photos separately from charger photos', async () => {
+        const author = await account();
+        const viewer = await account();
+        const upload = { contentType: 'image/jpeg', bytes: 100 };
+        await as(undefined, 'post', photosPath(null) + '/uploads')
+          .send(upload)
+          .expect(401);
+        const unknown = 'stations/' + randomUUID() + '/photos';
+        await as(undefined, 'get', unknown).expect(404);
+        await as(author.token, 'post', unknown + '/uploads')
+          .send(upload)
+          .expect(404);
+
+        const photoId = await uploadPhoto(author.token, await image(green), {
+          charger: null,
+        });
+        const complete = '/' + photoId + '/complete';
+        await as(viewer.token, 'post', photosPath(null) + complete).expect(403);
+        await as(author.token, 'post', photosPath() + complete).expect(404);
+        await as(
+          author.token,
+          'post',
+          'stations/' + randomUUID() + '/photos' + complete,
+        ).expect(404);
+        const completed = await as(
+          author.token,
+          'post',
+          photosPath(null) + complete,
+        ).expect(200);
+        expect(completed.body).toEqual({
+          id: photoId,
+          chargerId: null,
+          stationId,
+          status: 'published',
+          imageUrl: storage.publicUrl('photos/' + photoId + '/1600.webp'),
+          thumbnailUrl: storage.publicUrl('photos/' + photoId + '/400.webp'),
+          width: 1600,
+          height: 1200,
+          createdAt: expect.any(String),
+          mine: true,
+        });
+
+        const chargerPhoto = await publishedPhoto(author.token);
+        const stationList = await as(undefined, 'get', photosPath(null)).expect(
+          200,
+        );
+        expect(stationList.body.photos).toEqual([
+          { ...completed.body, mine: false },
+        ]);
+        expect(
+          ids((await as(undefined, 'get', photosPath()).expect(200)).body),
+        ).toEqual([chargerPhoto.id]);
+        // Cursors and deletions do not cross between the two subjects.
+        await as(
+          undefined,
+          'get',
+          photosPath(null) + '?before=' + chargerPhoto.id,
+        ).expect(400);
+        await as(undefined, 'get', photosPath() + '?before=' + photoId).expect(
+          400,
+        );
+        await as(
+          author.token,
+          'delete',
+          photosPath(null) + '/' + chargerPhoto.id,
+        ).expect(404);
+        await as(author.token, 'delete', photosPath() + '/' + photoId).expect(
+          404,
+        );
+
+        const detail = await as(
+          undefined,
+          'get',
+          'stations/' + stationId,
+        ).expect(200);
+        expect(detail.body).toMatchObject({
+          photoCount: 1,
+          latestPhotoThumbnailUrl: completed.body.thumbnailUrl,
+          chargers: [
+            {
+              id: chargerId,
+              photoCount: 1,
+              latestPhotoThumbnailUrl: chargerPhoto.thumbnailUrl,
+            },
+            { id: otherChargerId, photoCount: 0 },
+          ],
+        });
+        const listed = await as(undefined, 'get', 'stations').expect(200);
+        expect(listed.body[0]).not.toHaveProperty('photoCount');
+
+        // A station photo is never evidence for a charger status report.
+        await as(
+          author.token,
+          'post',
+          'stations/' + stationId + '/chargers/' + chargerId + '/reports',
+        )
+          .send({ status: 'available', photoId })
+          .expect(400);
+
+        await as(
+          viewer.token,
+          'delete',
+          photosPath(null) + '/' + photoId,
+        ).expect(403);
+        await as(
+          author.token,
+          'delete',
+          photosPath(null) + '/' + photoId,
+        ).expect(204);
+        await drainDeletions();
+        expect(await objectExists('photos/' + photoId + '/1600.webp')).toBe(
+          false,
+        );
+        expect(
+          ids((await as(undefined, 'get', photosPath()).expect(200)).body),
+        ).toEqual([chargerPhoto.id]);
+      });
+
+      it('pages station photos and shares the daily upload limit with chargers', async () => {
+        const { token } = await account();
+        const published: string[] = [];
+        for (let index = 0; index < 3; index++)
+          published.unshift((await publishedPhoto(token, green, null)).id);
+        expect(
+          ids((await as(undefined, 'get', photosPath(null)).expect(200)).body),
+        ).toEqual(published);
+        expect(
+          ids(
+            (
+              await as(
+                undefined,
+                'get',
+                photosPath(null) + '?before=' + published[0],
+              ).expect(200)
+            ).body,
+          ),
+        ).toEqual(published.slice(1));
+
+        const body = { contentType: 'image/jpeg', bytes: 100 };
+        for (let index = 3; index < 20; index++)
+          await as(token, 'post', photosPath() + '/uploads')
+            .send(body)
+            .expect(201);
+        await as(token, 'post', photosPath(null) + '/uploads')
+          .send(body)
+          .expect(429);
+      });
+
+      it('moderates station photos like charger photos', async () => {
+        const admin = await account({ admin: true });
+        const author = await account();
+        const viewer = await account();
+        const held = await publishedPhoto(author.token, blue, null);
+        const published = await publishedPhoto(author.token, green, null);
+        expect(
+          ids((await as(viewer.token, 'get', photosPath(null))).body),
+        ).toEqual([published.id]);
+        expect(
+          ids((await as(author.token, 'get', photosPath(null))).body),
+        ).toEqual([published.id, held.id]);
+
+        const queue = await as(
+          admin.token,
+          'get',
+          'admin/photos?status=held',
+        ).expect(200);
+        expect(queue.body.photos).toMatchObject([
+          { id: held.id, chargerId: null, stationId },
+        ]);
+        const reviewed = await as(
+          admin.token,
+          'post',
+          'admin/photos/' + held.id + '/review',
+        )
+          .send({ action: 'publish' })
+          .expect(200);
+        expect(reviewed.body).toMatchObject({
+          status: 'published',
+          chargerId: null,
+          stationId,
+        });
+
+        await as(viewer.token, 'post', 'photos/' + published.id + '/reports')
+          .send({ reason: 'privacy' })
+          .expect(204);
+        await as(
+          viewer.token,
+          'post',
+          'photos/' + published.id + '/block-author',
+        ).expect(204);
+        expect(
+          ids((await as(viewer.token, 'get', photosPath(null))).body),
+        ).toEqual([]);
+        expect(
+          (await as(viewer.token, 'get', 'stations/' + stationId)).body,
+        ).toMatchObject({ photoCount: 0, latestPhotoThumbnailUrl: null });
+        expect(
+          (await as(undefined, 'get', 'stations/' + stationId)).body.photoCount,
+        ).toBe(2);
+
+        const reports = await as(
+          admin.token,
+          'get',
+          'admin/photo-reports',
+        ).expect(200);
+        expect(reports.body.reports).toMatchObject([
+          { reason: 'privacy', photo: { id: published.id, chargerId: null } },
+        ]);
+        await as(
+          admin.token,
+          'post',
+          'admin/photo-reports/' + reports.body.reports[0].id + '/resolve',
+        )
+          .send({ action: 'suspend_author' })
+          .expect(204);
+        expect(
+          ids((await as(undefined, 'get', photosPath(null))).body),
+        ).toEqual([]);
+        for (const { id } of [held, published]) {
+          expect(await objectExists('photos/' + id + '/1600.webp')).toBe(false);
+          expect(await objectExists('held/' + id + '/1600.webp')).toBe(true);
+        }
+        await as(author.token, 'post', photosPath(null) + '/uploads')
+          .send({ contentType: 'image/jpeg', bytes: 100 })
+          .expect(403);
+      });
+
+      it('ties each photo to one subject and queues its objects when the station is deleted', async () => {
+        const author = await account();
+        const photo = await publishedPhoto(author.token, green, null);
+        for (const assignment of ['charger_id = $1', 'station_id = NULL'])
+          await expect(
+            pool.query(
+              'UPDATE charger_photos SET ' + assignment,
+              assignment.includes('$1') ? [chargerId] : [],
+            ),
+          ).rejects.toMatchObject({
+            constraint: 'charger_photos_subject_check',
+          });
+        await pool.query('DELETE FROM charging_stations WHERE id = $1', [
+          stationId,
+        ]);
+        expect(
+          (await pool.query('SELECT 1 FROM charger_photos')).rowCount,
+        ).toBe(0);
+        await drainDeletions();
+        expect(await objectExists('photos/' + photo.id + '/1600.webp')).toBe(
+          false,
+        );
+      });
     });
 
     it('limits uploads to 20 per account per day', async () => {

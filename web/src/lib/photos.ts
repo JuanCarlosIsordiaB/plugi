@@ -1,13 +1,14 @@
-// Charger photos (docs/api/charger-photos.md): models, client-side re-encoding, and the upload pipeline.
+// Charger and station photos (docs/api/charger-photos.md): models, client-side re-encoding, and the upload pipeline.
 
 import { api, ApiError, errorFeedback, type FeedbackMessage } from "./client";
 import type { CopyKey } from "./i18n/messages";
 
 export type PhotoStatus = "processing" | "published" | "held" | "blocked" | "hidden";
 
-export interface ChargerPhoto {
+export interface Photo {
   id: string;
-  chargerId: string;
+  /** Null for photos of the whole station. */
+  chargerId: string | null;
   stationId: string;
   status: PhotoStatus;
   imageUrl: string | null;
@@ -18,6 +19,12 @@ export interface ChargerPhoto {
   mine: boolean;
 }
 
+/** What a photo shows: one charger, or the whole station when `chargerId` is null. */
+export interface PhotoSubject {
+  chargerId: string | null;
+  label: string;
+}
+
 export const PHOTO_PAGE_SIZE = 30;
 export const PHOTO_TERMS_VERSION = "photos-2026-12";
 
@@ -26,22 +33,22 @@ export type PhotoReportReason = "abuse" | "spam" | "inappropriate" | "privacy" |
 export const PHOTO_REPORT_REASONS: readonly { value: PhotoReportReason; label: CopyKey }[] = [
   { value: "inappropriate", label: "Inappropriate content" },
   { value: "privacy", label: "Shows a face or license plate" },
-  { value: "spam", label: "Spam or not this charger" },
+  { value: "spam", label: "Spam or unrelated" },
   { value: "abuse", label: "Abuse or harassment" },
   { value: "other", label: "Something else" },
 ];
 
-function photosPath(stationId: string, chargerId: string): string {
-  return `stations/${stationId}/chargers/${chargerId}/photos`;
+function photosPath(stationId: string, chargerId: string | null): string {
+  return chargerId === null ? `stations/${stationId}/photos` : `stations/${stationId}/chargers/${chargerId}/photos`;
 }
 
-export async function listPhotos(stationId: string, chargerId: string, before?: string, signal?: AbortSignal): Promise<ChargerPhoto[]> {
+export async function listPhotos(stationId: string, chargerId: string | null, before?: string, signal?: AbortSignal): Promise<Photo[]> {
   const query = before ? "?before=" + encodeURIComponent(before) : "";
-  const result = await api<{ photos: ChargerPhoto[] }>(photosPath(stationId, chargerId) + query, { signal });
+  const result = await api<{ photos: Photo[] }>(photosPath(stationId, chargerId) + query, { signal });
   return result.photos;
 }
 
-export function deletePhoto(stationId: string, chargerId: string, photoId: string): Promise<void> {
+export function deletePhoto(stationId: string, chargerId: string | null, photoId: string): Promise<void> {
   return api(`${photosPath(stationId, chargerId)}/${photoId}`, { method: "DELETE" });
 }
 
@@ -62,7 +69,7 @@ export function photoResultMessage(status: PhotoStatus): CopyKey {
   switch (status) {
     case "published": return "Photo added. Thanks for helping other drivers.";
     case "held": return "Your photo is under review. It will appear once it's approved.";
-    case "blocked": return "This photo can't be published. Take a photo of the charger only, without people, license plates, or offensive content.";
+    case "blocked": return "This photo can't be published. Take a photo of the station or charger only, without people, license plates, or offensive content.";
     default: return "Your photo is being processed.";
   }
 }
@@ -179,7 +186,7 @@ function putObject(url: string, headers: Record<string, string>, body: Blob, onP
 }
 
 /** Step 1: reserves a photo and returns the presigned upload. Throws PhotoTermsRequiredError on 428. */
-export async function requestUpload(stationId: string, chargerId: string, jpeg: Blob, signal: AbortSignal): Promise<UploadTicket> {
+export async function requestUpload(stationId: string, chargerId: string | null, jpeg: Blob, signal: AbortSignal): Promise<UploadTicket> {
   try {
     return await api<UploadTicket>(`${photosPath(stationId, chargerId)}/uploads`, {
       method: "POST",
@@ -198,8 +205,8 @@ export function uploadBytes(ticket: UploadTicket, jpeg: Blob, onProgress: (fract
 }
 
 /** Step 3: asks the API to process and moderate the uploaded bytes. Not abortable on purpose: the server finishes anyway. */
-export function completeUpload(stationId: string, chargerId: string, photoId: string): Promise<ChargerPhoto> {
-  return api<ChargerPhoto>(`${photosPath(stationId, chargerId)}/${photoId}/complete`, { method: "POST" });
+export function completeUpload(stationId: string, chargerId: string | null, photoId: string): Promise<Photo> {
+  return api<Photo>(`${photosPath(stationId, chargerId)}/${photoId}/complete`, { method: "POST" });
 }
 
 /** User-facing copy for upload failures; rendered through `feedback()` so it follows the language. */

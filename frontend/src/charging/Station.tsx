@@ -16,7 +16,7 @@ import { ApiError, type Charger, type StationDetail, request, useSignedIn } from
 import PhotoCapture from './PhotoCapture';
 import { StoryRing, StoryViewer } from './PhotoStories';
 import { PhotoTermsDeclined, usePhotoTermsGate } from './PhotoTerms';
-import { type PreparedImage, photoError, uploadChargerPhoto } from './photos';
+import { type PhotoSubject, type PreparedImage, photoError, uploadPhoto } from './photos';
 import { isFavorite, toggleFavorite, useFavoriteIds } from './favorites';
 import { P } from '../theme';
 
@@ -67,10 +67,10 @@ export default function Station() {
   const [favError, setFavError] = useState<unknown>(null);
 
   const terms = usePhotoTermsGate();
-  const [viewing, setViewing] = useState<Charger | null>(null);
-  const [capturing, setCapturing] = useState<Charger | null>(null);
-  const [uploading, setUploading] = useState<string | null>(null);
-  const [photoMessage, setPhotoMessage] = useState<{ chargerId: string; message: unknown; error: boolean } | null>(null);
+  const [viewing, setViewing] = useState<PhotoSubject | null>(null);
+  const [capturing, setCapturing] = useState<PhotoSubject | null>(null);
+  const [uploading, setUploading] = useState<PhotoSubject | null>(null);
+  const [photoMessage, setPhotoMessage] = useState<{ chargerId: string | null; message: unknown; error: boolean } | null>(null);
 
   const fav = detail ? isFavorite(detail.id) : false;
 
@@ -86,26 +86,26 @@ export default function Station() {
   useFocusEffect(load);
   const reload = () => { load(); };
 
-  const addPhoto = (charger: Charger) => {
+  const addPhoto = (subject: PhotoSubject) => {
     if (!isSignedIn) { router.push('/login'); return; }
     setPhotoMessage(null);
-    setCapturing(charger);
+    setCapturing(subject);
   };
 
-  const upload = async (charger: Charger, image: PreparedImage) => {
+  const upload = async (subject: PhotoSubject, image: PreparedImage) => {
     if (!detail) return;
-    setUploading(charger.id);
+    setUploading(subject);
     try {
-      const photo = await terms.run(() => uploadChargerPhoto(detail.id, charger.id, image));
+      const photo = await terms.run(() => uploadPhoto(detail.id, subject.chargerId, image));
       const text: Message = photo.status === 'published' ? 'Photo added.'
         : photo.status === 'held' ? 'Photo uploaded. It will appear after review.'
           : 'This photo did not pass the content filter and was not published.';
-      setPhotoMessage({ chargerId: charger.id, message: localizedError(text), error: photo.status === 'blocked' });
+      setPhotoMessage({ chargerId: subject.chargerId, message: localizedError(text), error: photo.status === 'blocked' });
       reload();
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) { router.push('/login'); return; }
       if (cause instanceof PhotoTermsDeclined) return;
-      setPhotoMessage({ chargerId: charger.id, message: photoError(cause), error: true });
+      setPhotoMessage({ chargerId: subject.chargerId, message: photoError(cause), error: true });
     } finally {
       setUploading(null);
     }
@@ -118,6 +118,9 @@ export default function Station() {
     try { await toggleFavorite(detail.id); }
     catch (e) { setFavError(e); }
   };
+
+  const stationUploading = uploading !== null && uploading.chargerId === null;
+  const stationMessage = photoMessage?.chargerId === null ? photoMessage : null;
 
   const mapRegion: Region | undefined = detail
     ? { latitude: detail.latitude, longitude: detail.longitude, latitudeDelta: 0.008, longitudeDelta: 0.008 }
@@ -160,8 +163,14 @@ export default function Station() {
       ) : detail ? (
         <ScrollView contentContainerStyle={styles.scroll}>
           {/* Heading */}
-          <Text style={styles.stationName}>{detail.name}</Text>
-          <Text style={styles.stationAddress}>{detail.address}</Text>
+          <View style={styles.heading}>
+            <StoryRing label={detail.name} count={detail.photoCount} thumbnailUrl={detail.latestPhotoThumbnailUrl}
+              onPress={() => setViewing({ chargerId: null, label: detail.name })} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.stationName}>{detail.name}</Text>
+              <Text style={styles.stationAddress}>{detail.address}</Text>
+            </View>
+          </View>
 
           {/* Availability pills */}
           {availableCounts && (
@@ -174,6 +183,21 @@ export default function Station() {
               )}
             </View>
           )}
+
+          {/* Station photo */}
+          {stationMessage && (
+            <Text style={[styles.photoMessage, stationMessage.error && styles.photoMessageError]} accessibilityLiveRegion="polite">{errorMessage(t, stationMessage.message)}</Text>
+          )}
+          <TouchableOpacity style={[styles.reportBtn, styles.photoBtn, styles.stationPhotoBtn]} disabled={stationUploading}
+            onPress={() => addPhoto({ chargerId: null, label: detail.name })} accessibilityRole="button"
+            accessibilityLabel={t('Add photo of {name}', { name: detail.name })}>
+            {stationUploading ? <ActivityIndicator color={P.green} /> : (
+              <>
+                <Ionicons name="camera-outline" size={16} color={P.green} />
+                <Text style={[styles.reportBtnText, { color: P.green }]}>{t("Add photo")}</Text>
+              </>
+            )}
+          </TouchableOpacity>
 
           {/* Mini map */}
           {mapRegion && (
@@ -211,11 +235,11 @@ export default function Station() {
                   key={charger.id}
                   charger={charger}
                   number={i + 1}
-                  uploading={uploading === charger.id}
+                  uploading={uploading?.chargerId === charger.id}
                   message={photoMessage?.chargerId === charger.id ? photoMessage : null}
                   onReport={() => router.push({ pathname: '/stations/[id]/report', params: { id: detail.id, charger: charger.id } })}
-                  onAddPhoto={() => addPhoto(charger)}
-                  onViewPhotos={() => setViewing(charger)}
+                  onAddPhoto={() => addPhoto({ chargerId: charger.id, label: charger.label })}
+                  onViewPhotos={() => setViewing({ chargerId: charger.id, label: charger.label })}
                 />
               ))
             )}
@@ -227,7 +251,7 @@ export default function Station() {
         <StoryViewer
           visible={!!viewing}
           stationId={detail.id}
-          charger={viewing}
+          subject={viewing}
           onClose={() => setViewing(null)}
           onChanged={reload}
           onRequireSignIn={() => { setViewing(null); router.push('/login'); }}
@@ -261,7 +285,7 @@ function ChargerCard({ charger, number, uploading, message, onReport, onAddPhoto
   return (
     <View style={[styles.chargerCard, { borderColor: P.line }]}>
       <View style={styles.chargerTop}>
-        <StoryRing charger={charger} onPress={onViewPhotos} />
+        <StoryRing label={charger.label} count={charger.photoCount} thumbnailUrl={charger.latestPhotoThumbnailUrl} onPress={onViewPhotos} />
         {charger.latitude && (
           <View style={styles.pinBadge}>
             <Text style={styles.pinText}>{number}</Text>
@@ -287,7 +311,7 @@ function ChargerCard({ charger, number, uploading, message, onReport, onAddPhoto
           <Text style={styles.reportBtnText}>{t("Report status")}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.reportBtn, styles.photoBtn]} onPress={onAddPhoto} disabled={uploading} accessibilityRole="button"
-          accessibilityLabel={t('Add photo of {charger}', { charger: charger.label })}>
+          accessibilityLabel={t('Add photo of {name}', { name: charger.label })}>
           {uploading ? <ActivityIndicator color={P.green} /> : (
             <>
               <Ionicons name="camera-outline" size={16} color={P.green} />
@@ -311,7 +335,8 @@ const styles = StyleSheet.create({
 
   scroll: { padding: 16, paddingBottom: 40 },
   stationName: { fontSize: 22, fontWeight: '800', color: P.ink, marginBottom: 4 },
-  stationAddress: { fontSize: 14, color: P.muted, marginBottom: 14 },
+  stationAddress: { fontSize: 14, color: P.muted },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 20 },
 
   miniMap: { height: 200, borderRadius: 16, overflow: 'hidden', marginBottom: 20 },
@@ -347,6 +372,7 @@ const styles = StyleSheet.create({
   },
   cardActions: { flexDirection: 'row', gap: 8 },
   photoBtn: { flexDirection: 'row', gap: 6, paddingHorizontal: 14, justifyContent: 'center', minWidth: 120 },
+  stationPhotoBtn: { alignSelf: 'flex-start', marginBottom: 20, minHeight: 44, alignItems: 'center' },
   photoMessage: { fontSize: 13, color: P.green, backgroundColor: P.available, borderRadius: 10, padding: 10, marginBottom: 10 },
   photoMessageError: { color: P.failureText, backgroundColor: P.failure },
   reportBtnText: { fontSize: 14, fontWeight: '600', color: P.muted },

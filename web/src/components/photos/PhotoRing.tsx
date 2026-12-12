@@ -6,19 +6,19 @@ import styles from "./photos.module.css";
 interface PhotoRingProps {
   thumbnailUrl: string | null;
   count: number;
-  chargerLabel: string;
+  label: string;
   onOpen: () => void;
 }
 
-/** Latest charger photo inside a lime → green story ring with the photo count. */
-export function PhotoRing({ thumbnailUrl, count, chargerLabel, onOpen }: PhotoRingProps) {
+/** Latest charger or station photo inside a lime → green story ring with the photo count. */
+export function PhotoRing({ thumbnailUrl, count, label, onOpen }: PhotoRingProps) {
   const { t } = useLanguage();
   return (
     <button
       type="button"
       className={styles.ring}
       onClick={onOpen}
-      aria-label={count === 1 ? t("View 1 photo of {0}", chargerLabel) : t("View {0} photos of {1}", count, chargerLabel)}
+      aria-label={count === 1 ? t("View 1 photo of {0}", label) : t("View {0} photos of {1}", count, label)}
     >
       <span className={styles.ringInner}>
         {thumbnailUrl ? (

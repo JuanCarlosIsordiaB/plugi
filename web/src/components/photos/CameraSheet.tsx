@@ -221,7 +221,7 @@ function CameraBody({ onClose, onUse }: { onClose: () => void; onUse: (jpeg: Blo
         {mode === "starting" && !shot && (
           <div className={styles.cameraMessage} role="status">
             <Spinner />
-            <p>{t("Allow camera access to photograph the charger. Plugi uses the camera only while this screen is open.")}</p>
+            <p>{t("Allow camera access to photograph the station or charger. Plugi uses the camera only while this screen is open.")}</p>
           </div>
         )}
         {fallback && !shot && (

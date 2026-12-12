@@ -42,6 +42,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '009_social_identities',
         '002_charging_stations',
         '012_charger_photos',
+        '014_station_photos',
       ])
         await pool.query(
           await readFile(

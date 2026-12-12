@@ -61,7 +61,7 @@ export function Copy({ text }: { text: CopyKey }) {
   return t(text);
 }
 
-export function PageTitle({ text }: { text: CopyKey }) {
+export function PageTitle({ text, values = [] }: { text: CopyKey; values?: (string | number)[] }) {
   const { t } = useLanguage();
-  return <title>{t(text) + " · Plugi"}</title>;
+  return <title>{t(text, ...values) + " · Plugi"}</title>;
 }

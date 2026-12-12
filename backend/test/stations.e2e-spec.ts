@@ -22,10 +22,18 @@ function sameStation(expected: object) {
     });
   };
 }
-// Station detail adds per-charger photo fields that list responses do not carry.
-function listView(detail: {
+// Station detail adds station and per-charger photo fields that list responses do not carry.
+function listView({
+  photoCount: stationPhotoCount,
+  latestPhotoThumbnailUrl: stationThumbnailUrl,
+  ...detail
+}: {
+  photoCount?: number;
+  latestPhotoThumbnailUrl?: unknown;
   chargers: { photoCount?: number; latestPhotoThumbnailUrl?: unknown }[];
 }) {
+  expect(stationPhotoCount).toBe(0);
+  expect(stationThumbnailUrl).toBeNull();
   return {
     ...detail,
     chargers: detail.chargers.map(
@@ -95,6 +103,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '009_provider_auth.sql',
         '009_social_identities.sql',
         '012_charger_photos.sql',
+        '014_station_photos.sql',
       ]) {
         await pool.query(
           await readFile(
@@ -193,6 +202,101 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
           (state: { code: string }) => !['09', '14'].includes(state.code),
         ),
       );
+    });
+
+    it('lists every station of a Mexican state, matching the national totals', async () => {
+      const path = 'stations/statistics/mexico';
+      const create = (fields: object) =>
+        post('stations')
+          .auth(moderator, { type: 'bearer' })
+          .send({ ...draft, ...fields })
+          .expect(201);
+      const guadalajara = { longitude: -103.3496, latitude: 20.6767 };
+      const [bay] = draft.chargers;
+      // Names which sort differently by code unit than in Spanish.
+      for (const name of ['Zapopan', 'Ópalo', 'Nube', 'Ñandú'])
+        await create({ ...guadalajara, name });
+      await create({
+        ...guadalajara,
+        name: 'Zócalo',
+        chargers: [bay, bay, bay],
+      });
+      // Aguascalientes lies within Jalisco's bounding box. El Paso is within Chihuahua's.
+      await create({ longitude: -102.2916, latitude: 21.8853 });
+      await create({ longitude: -106.485, latitude: 31.7619 });
+      await pool.query(
+        `WITH sites AS (
+          INSERT INTO charging_stations (id, name, address, longitude, latitude)
+          SELECT gen_random_uuid(), 'Fixture', 'Guadalajara', $1, $2
+          FROM generate_series(1, 201) RETURNING id
+        )
+        INSERT INTO station_chargers (id, station_id, position, label)
+        SELECT gen_random_uuid(), id, 0, 'Bay' FROM sites`,
+        [guadalajara.longitude, guadalajara.latitude],
+      );
+
+      const jalisco = (await get(path + '/14').expect(200)).body;
+      expect(jalisco).toMatchObject({
+        code: '14',
+        name: 'Jalisco',
+        chargerCount: 212,
+        stationCount: 206,
+      });
+      const { stations } = jalisco as {
+        stations: { id: string; name: string }[];
+      };
+      expect(stations).toHaveLength(206);
+      expect(stations.slice(0, 5).map(({ name }) => name)).toEqual([
+        'Zócalo',
+        'Nube',
+        'Ñandú',
+        'Ópalo',
+        'Zapopan',
+      ]);
+      const ids = stations.slice(5).map(({ id }) => id);
+      expect(ids).toEqual(ids.toSorted());
+
+      // Each entry is exactly the public list's summary.
+      const listed = (await get('stations?limit=200').expect(200)).body as {
+        id: string;
+      }[];
+      const byId = new Map(stations.map((station) => [station.id, station]));
+      const shared = listed.filter(({ id }) => byId.has(id));
+      expect(shared.length).toBeGreaterThan(190);
+      for (const summary of shared)
+        sameStation(summary)({ body: byId.get(summary.id) });
+
+      const chihuahua = { code: '08', name: 'Chihuahua' };
+      await get(path + '/08').expect(200, {
+        ...chihuahua,
+        chargerCount: 0,
+        stationCount: 0,
+        stations: [],
+      });
+
+      const national = (await get(path).expect(200)).body as {
+        states: { code: string }[];
+      };
+      for (const state of national.states) {
+        const { stations: entries, ...totals } = (
+          await get(path + '/' + state.code).expect(200)
+        ).body;
+        expect(totals).toEqual(state);
+        expect(entries).toHaveLength(totals.stationCount);
+      }
+
+      // Cached locations must not hide a later move to another state.
+      await pool.query(
+        'UPDATE charging_stations SET longitude=-102.2916, latitude=21.8853 WHERE id=$1',
+        [stations[0].id],
+      );
+      expect((await get(path + '/14').expect(200)).body.stationCount).toBe(205);
+      expect((await get(path + '/01').expect(200)).body.stationCount).toBe(2);
+
+      for (const code of ['1', '014', 'ab', '1a', '-1', '14%0A'])
+        await get(path + '/' + code).expect(400);
+      for (const code of ['00', '33', '99'])
+        await get(path + '/' + code).expect(404);
     });
 
     it('validates stations against the catalog and returns capped public viewport results, including across the dateline', async () => {

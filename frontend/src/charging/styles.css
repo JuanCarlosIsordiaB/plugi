@@ -206,6 +206,7 @@ button.bp-station-card { width: 100%; text-align: left; }
 .bp-chargers { display: grid; gap: 10px; }
 .bp-charger { padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .bp-charger > div { min-width: 0; }
+.bp-charger .bp-availability { max-width: 100%; overflow-wrap: anywhere; }
 .bp-charger-title { display: flex; align-items: center; gap: 8px; }
 .bp-charger-title h4 { margin: 0; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
 .bp-pin-number { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; background: var(--ink); color: white; border-radius: 99px; padding: 3px 7px; }

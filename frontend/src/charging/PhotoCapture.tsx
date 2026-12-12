@@ -136,7 +136,7 @@ function CaptureContent({ onClose, onCaptured }: { onClose: () => void; onCaptur
         {topBar}
         <View style={[styles.center, styles.permission]}>
           <Ionicons name="camera-outline" size={44} color="#fff" />
-          <Text style={styles.permissionTitle}>{t(mountFailed ? 'Camera unavailable' : 'Show what the charger looks like')}</Text>
+          <Text style={styles.permissionTitle}>{t(mountFailed ? 'Camera unavailable' : 'Show what the station or charger looks like')}</Text>
           <Text style={styles.permissionText}>
             {mountFailed
               ? t('The camera could not start.')

@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { Ref } from "react";
 import { cx } from "@/lib/cx";
 import { useSession } from "@/lib/session";
+import { ChargingGuide } from "./ChargingGuide";
 import styles from "./home.module.css";
 
 interface AppHeaderProps {
@@ -40,8 +41,8 @@ export function AppHeader({ ref, active }: AppHeaderProps) {
           <span className={styles.brandName}>Plugi</span>
         </Link>
         {!messagesOpen && <MexicoStatisticsLink />}
-        {status === "signedIn" && (
-          <nav className={styles.headerNav} aria-label={t("Main")}>
+        <nav className={styles.headerNav} aria-label={t("Main")}>
+          {status === "signedIn" && (
             <Link
               href="/messages"
               className={cx(styles.headerButton, messagesOpen && styles.headerButtonSelected)}
@@ -50,14 +51,17 @@ export function AppHeader({ ref, active }: AppHeaderProps) {
             >
               <span><MessageCircle size={21} strokeWidth={1.9} fill={messagesOpen ? "currentColor" : "none"} aria-hidden /></span>
             </Link>
+          )}
+          <ChargingGuide />
+          {status === "signedIn" && (
             <Link href="/account" className={styles.headerButton} aria-label={t("Account")}>
               <span><CircleUser size={22} strokeWidth={1.8} aria-hidden /></span>
             </Link>
-          </nav>
-        )}
-        {status === "signedOut" && (
-          <Link href="/login" className={styles.headerSignIn}>{t("Sign in")}</Link>
-        )}
+          )}
+          {status === "signedOut" && (
+            <Link href="/login" className={styles.headerSignIn}>{t("Sign in")}</Link>
+          )}
+        </nav>
       </div>
     </header>
   );

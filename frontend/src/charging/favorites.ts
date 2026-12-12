@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { authenticated, useSignedIn } from './api';
+import { authenticated } from './api';
 
 let favIds: Set<string> = new Set();
 const listeners = new Set<() => void>();

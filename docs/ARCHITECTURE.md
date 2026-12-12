@@ -3,9 +3,9 @@
 ## Current state
 
 Plugi has three independent TypeScript projects (frontend/, web/, backend/) and an independent SwiftUI Xcode project in one Git repository.
-The Expo React Native app provides a full-screen native map (react-native-maps / Apple Maps on iOS) with a snap-point bottom drawer for station search, filtering, and selection. Station detail shows charger cards with connector type tags and status chips. Signed-in users can photograph chargers with expo-camera or pick a library image, view charger photos as stories, report photos, block authors, and delete their account. Auth uses a branded Airbnb-style flow (sign-in, sign-up, 2FA verify). Favorites are stored in a useSyncExternalStore external store that mirrors the iOS FavoritesStore pattern. MapPalette color tokens in src/theme.ts are shared across all screens. The Expo web target is superseded by the native screens. The API exposes GET / returning Hello World!.
+The Expo React Native app provides a full-screen native map (react-native-maps / Apple Maps on iOS) with a snap-point bottom drawer for station search, filtering, and selection. Station detail shows charger cards with connector type tags and status chips. Signed-in users can photograph stations and chargers with expo-camera or pick a library image, view station and charger photos as stories, report photos, block authors, and delete their account. Auth uses a branded Airbnb-style flow (sign-in, sign-up, 2FA verify). Favorites are stored in a useSyncExternalStore external store that mirrors the iOS FavoritesStore pattern. MapPalette color tokens in src/theme.ts are shared across all screens. The Expo web target is superseded by the native screens. The API exposes GET / returning Hello World!.
 
-The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. Charger photos use an AVFoundation camera with a PhotosPicker alternative, on-device JPEG re-encoding, direct presigned uploads, and a story viewer with reporting and blocking. Account deletion is available in the app. The app connects to the existing authentication, charging, charger photo, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache.
+The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. Station and charger photos use an AVFoundation camera with a PhotosPicker alternative, on-device JPEG re-encoding, direct presigned uploads, and a story viewer with reporting and blocking. Account deletion is available in the app. The app connects to the existing authentication, charging, charger photo, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache.
 
 The Next.js web app (web/, port 3100) mirrors the SwiftUI design in the browser. Its pages call only same-origin `/api/*` route handlers, a backend-for-frontend (BFF) layer. Session route handlers exchange credentials with the API and store the opaque access and refresh tokens in httpOnly cookies, so browser JavaScript never receives them. An allowlisted proxy forwards other calls server-to-server with `Authorization: Bearer`, refreshes when the access cookie is missing or once on `401`, and checks same-origin headers on writes. The BFF forwards a client address in `X-Forwarded-For` only when `BFF_TRUSTED_PROXY_HOPS` identifies a trusted proxy in front of it, and the API uses it only when `TRUST_PROXY` names the BFF hop; otherwise rate limits see the BFF address. Refresh de-duplication assumes a single BFF instance or sticky sessions. The map uses MapLibre GL with OpenFreeMap vector tiles recolored to the MapPalette. Google sign-in uses Google Identity Services when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple sign-in remains native-only. Messages, vehicles, driver contact and station proposals use the same proxy. Administrator routes are proxied only when listed in the BFF allowlist, and the API checks the administrator role on every request.
 
@@ -23,9 +23,11 @@ The web panel under `/admin` gives accounts with the database administrator role
 
 ### Mexico dashboard
 
-The public Next.js page `/mexico` requests [catalog totals for Mexico](api/charging.md#mexico-dashboard) through the BFF. The stations module counts chargers per station in PostgreSQL and assigns each station to a state using its coordinates and a local index of INEGI polygons. It reuses classifications for unchanged coordinates. The browser receives only aggregate counts and state labels. Boundary updates use the offline packaging script and require an API rebuild.
+The public Next.js page `/mexico` requests [catalog totals for Mexico](api/charging.md#mexico-dashboard) through the BFF. The stations module counts chargers per station in PostgreSQL and assigns each station to a state using its coordinates and a local index of INEGI polygons. It reuses classifications for unchanged coordinates. The browser receives only aggregate counts and state labels. Each state links to `/mexico/:code`, which lists all of that state's stations using the same classification and opens their details on the main map. Both pages draw simplified state outlines bundled with the web app, generated offline from the API's packaged polygons. Boundary updates use the offline packaging scripts and require API and web rebuilds.
 
 ### Interface language
+
+The header opens a four-step charging guide on demand. Card navigation is local and does not request station data or camera access. SwiftUI uses ImageIO to play the original APNG files bundled from `docs/plug-onboarding-mirada/`. Next.js and Expo web serve animated WebP illustrations, and Expo native uses `expo-image` for local WebP playback. The clients show still artwork for reduced motion. The guide describes device text scanning where available. Plugi accepts typed or pasted vehicle identifiers.
 
 Each client defaults to Spanish when there is no valid saved choice. Language selection lives under Account → Settings → Language. Guests can open Settings from the sign-in form without signing in. Switching languages updates the current view and saves the choice locally under `plugi.language` (`en` or `es`). Next.js and Expo web use browser storage per origin. Expo native uses an app-private file through Expo FileSystem. SwiftUI uses AppStorage and the locale environment. Each app owns its translations. The preference stays on the device and is independent of the signed-in account. Station names, addresses, messages, and API status codes retain their original values.
 
@@ -38,16 +40,16 @@ flowchart LR
     Scripts[Root npm scripts] --> Mobile[frontend: React Native + Expo]
     Scripts --> API[backend: NestJS]
     Scripts --> Web[web: Next.js]
-    Web --> WebPages[App Router pages: map, Mexico dashboard, administration, support, drawer, detail, auth, account, messages, vehicles, contact, proposals]
+    Web --> WebPages[App Router pages: map, Mexico dashboard and state pages, administration, support, drawer, detail, auth, account, messages, vehicles, contact, proposals]
     WebPages --> WebLanguage[EN/ES preference: localStorage]
     WebPages -->|Same-origin /api/*| BFF[BFF route handlers: session + allowlisted proxy]
     BFF --> Cookies[httpOnly session cookies]
-    BFF -->|Viewport, details, reports, favorites, Mexico totals| Stations
+    BFF -->|Viewport, details, reports, favorites, Mexico totals and state listings| Stations
     BFF -->|Sign-in, sign-up, 2FA, profile, sessions| Auth
     BFF -->|Vehicles, lookup and private conversations| Contact
     BFF -->|EV catalog and private profile| VehicleProfile
     BFF -->|Station proposals| Stations
-    BFF -->|Charger photos, reports, blocks, terms, account deletion, photo moderation| Photos
+    BFF -->|Station and charger photos, reports, blocks, terms, account deletion, photo moderation| Photos
     BFF -->|Overview, users, suspensions, station list| Admin
     BFF -->|Complaint submission and review| Complaints
     WebPages -->|Presigned PUT of re-encoded JPEG| ObjectStore
@@ -58,17 +60,20 @@ flowchart LR
     Swift -->|First-party account and sessions| Auth
     Swift -->|Vehicles and private conversations| Contact
     Swift -->|EV selection and private profile| VehicleProfile[AccountVehicleModule]
-    Swift -->|Charger photos, reports, blocks, terms| Photos
+    Swift -->|Station and charger photos, reports, blocks, terms| Photos
     Swift -->|Account deletion| AccountDeletion
     Swift -->|Presigned PUT of re-encoded JPEG| ObjectStore
     Swift --> Keychain[Keychain token storage]
     Swift --> SwiftLanguage[EN/ES preference: AppStorage]
     ForegroundLocation[Foreground location permission] -->|User-requested position| Swift
+    Swift --> GuideImageIO[Charging guide: ImageIO and bundled APNG]
+    Web --> GuideWeb[Charging guide: local WebP and still images]
+    Mobile --> GuideNative[Native charging guide: expo-image and local WebP]
     Mobile --> Router[Expo Router: src/app]
     Mobile --> ExpoLanguage[EN/ES preference: Expo FileSystem on native, localStorage on web]
     Router --> Explore[Explore: native map + snap drawer]
     Router --> StationDetail[Station detail: charger cards]
-    Mobile -->|Charger photos, reports, blocks, terms| Photos
+    Mobile -->|Station and charger photos, reports, blocks, terms| Photos
     Mobile -->|Account deletion| AccountDeletion
     Mobile -->|Presigned PUT of re-encoded JPEG| ObjectStore
     Router --> AuthScreen[Auth: sign-in / sign-up / 2FA]

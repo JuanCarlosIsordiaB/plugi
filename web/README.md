@@ -93,10 +93,12 @@ npm run dev                  # http://localhost:3100
 Contract: `docs/api/admin.md`. `src/app/admin/layout.tsx` provides the shared shell and `noindex` for every `/admin` route.
 The Administration entry in `/account` depends on `isAdmin` in the profile; it is a shortcut, not an access check.
 
-## Charger photos
+## Charger and station photos
 
 Contract: `docs/api/charger-photos.md`.
 
+- Each charger has its own stories, and the station has separate ones opened from the ring beside its name. Both use
+  the same components: a `PhotoSubject` with `chargerId: null` selects the `/stations/:id/photos` routes.
 - The camera (`src/components/photos/CameraSheet.tsx`) uses `getUserMedia`, which needs a secure context (HTTPS or
   `localhost`); elsewhere it falls back to file inputs. `next.config.ts` sets `Permissions-Policy: camera=(self)`.
 - Images are re-encoded on the device to JPEG (max 2048 px long edge, quality 0.85) through a canvas, so EXIF and

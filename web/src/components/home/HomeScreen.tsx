@@ -11,7 +11,7 @@ import { api, errorFeedback, isAbort, type FeedbackMessage } from "@/lib/client"
 import { cx } from "@/lib/cx";
 import { useFavorites } from "@/lib/favorites";
 import {
-  distanceMeters, groupPins, nextRefreshDelay, showsChargers, stationPins, stationsQuery,
+  distanceMeters, groupPins, nextRefreshDelay, searchStations, showsChargers, stationPins, stationsQuery,
   type PinGroup, type Station, type Viewport,
 } from "@/lib/stations";
 import { AppHeader } from "./AppHeader";
@@ -35,10 +35,6 @@ interface MapRequest {
 
 function sameViewport(a: Viewport, b: Viewport) {
   return a.south === b.south && a.west === b.west && a.north === b.north && a.east === b.east;
-}
-
-function normalize(value: string) {
-  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("en-US");
 }
 
 /** The map home screen: PlugiHome + StationMapView from the iOS app. */
@@ -80,6 +76,8 @@ export function HomeScreen() {
   const [mapRevision, setMapRevision] = useState(0);
   const pushedDetail = useRef(false);
   const hasStations = useRef(false);
+  // Stations opened from a pin or the list, which are already in view. Any other ?station= is a link from elsewhere.
+  const openedHere = useRef(new Set<string>());
 
   const container = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -156,12 +154,23 @@ export function HomeScreen() {
   }, []);
   const location = useGeolocation(onLocated);
 
+  // Next.js keeps this screen hidden between navigations and recreates its map when it is shown again.
+  useEffect(() => {
+    const ids = openedHere.current;
+    return () => ids.clear();
+  }, []);
+
+  useEffect(() => {
+    if (!opened || opened.id !== openStationId || openedHere.current.has(opened.id)) return;
+    openedHere.current.add(opened.id);
+    setSelectedId(opened.id);
+    mapApi.current?.show([opened.longitude, opened.latitude], 0.065);
+  }, [opened, openStationId]);
+
   const filtered = useMemo(() => {
-    const term = normalize(search.trim());
-    const matches = (stations ?? []).filter((station) =>
+    const matches = searchStations(stations ?? [], search).filter((station) =>
       (!availableOnly || station.counts.available > 0)
-      && (!favoritesOnly || favorites.ids.has(station.id))
-      && (!term || normalize(`${station.name} ${station.address}`).includes(term)));
+      && (!favoritesOnly || favorites.ids.has(station.id)));
     const origin = location.position;
     if (!origin) return matches;
     return matches
@@ -210,6 +219,7 @@ export function HomeScreen() {
   }
 
   function openStation(station: Station) {
+    openedHere.current.add(station.id);
     setSelectedId(station.id);
     setOpened({ id: station.id, name: station.name, address: station.address, latitude: station.latitude, longitude: station.longitude });
     closeSearch();
@@ -262,6 +272,7 @@ export function HomeScreen() {
       stationId={openStationId}
       initial={initialReference}
       refreshRevision={mapRevision}
+      onLoaded={setOpened}
       onBack={closeStation}
       onReported={() => {
         setMapRevision((value) => value + 1);

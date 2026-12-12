@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Group, GroupButton, GroupRow } from "@/components/ui/Group";
 import { Progress } from "@/components/ui/controls";
-import { api, isAbort, type FeedbackMessage } from "@/lib/client";
+import { api, ApiError, isAbort, type FeedbackMessage } from "@/lib/client";
 import { dateTimeLabel } from "@/lib/i18n/format";
 import type { CopyKey } from "@/lib/i18n/messages";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { cx } from "@/lib/cx";
-import { PHOTO_REPORT_REASONS, type ChargerPhoto, type PhotoStatus } from "@/lib/photos";
+import { deletePhoto, PHOTO_REPORT_REASONS, type Photo, type PhotoStatus } from "@/lib/photos";
 import { useAdminAccess } from "./access";
 import styles from "./admin.module.css";
 import { SectionTabs } from "./parts";
@@ -17,7 +17,7 @@ import { SectionTabs } from "./parts";
 // Response shapes follow docs/api/charger-photos.md: { photos: [Photo + authorLabel + reportCount] } and
 // { reports: [{ id, reason, createdAt, photo }] }.
 
-interface AdminPhoto extends ChargerPhoto {
+interface AdminPhoto extends Photo {
   authorLabel?: string | null;
   reportCount?: number;
 }
@@ -75,6 +75,15 @@ function Thumb({ photo }: { photo: AdminPhoto | null | undefined }) {
   );
 }
 
+/** Permanently deletes a photo; one that is already gone counts as deleted. */
+async function deleteAnyPhoto(photo: AdminPhoto): Promise<void> {
+  try {
+    await deletePhoto(photo.stationId, photo.chargerId, photo.id);
+  } catch (reason) {
+    if (!(reason instanceof ApiError && reason.status === 404)) throw reason;
+  }
+}
+
 const STATUSES: PhotoStatus[] = ["held", "blocked", "hidden", "published"];
 type ReviewAction = "publish" | "hide" | "suspend_author";
 
@@ -89,6 +98,7 @@ export function AdminPhotos() {
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [suspend, setSuspend] = useState<AdminPhoto | null>(null);
+  const [removing, setRemoving] = useState<AdminPhoto | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -117,6 +127,20 @@ export function AdminPhotos() {
       // Suspension also hides the author's other photos, so the list is reloaded.
       if (action === "suspend_author") setAttempt((value) => value + 1);
       else setPhotos((list) => list?.filter((item) => item.id !== photo.id) ?? null);
+    } catch (reason) {
+      setError(failure(reason));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function remove(photo: AdminPhoto) {
+    setRemoving(null);
+    setBusy(photo.id);
+    setError(null);
+    try {
+      await deleteAnyPhoto(photo);
+      setPhotos((list) => list?.filter((item) => item.id !== photo.id) ?? null);
     } catch (reason) {
       setError(failure(reason));
     } finally {
@@ -158,7 +182,7 @@ export function AdminPhotos() {
                 <Thumb photo={photo} />
                 <div className={styles.cardText}>
                   <strong>{photo.authorLabel ? feedback(photo.authorLabel) : t("Photo author")}</strong>
-                  <span>{dateTimeLabel(photo.createdAt, language)} · {t(STATUS_LABELS[photo.status])}</span>
+                  <span>{t(photo.chargerId === null ? "Station" : "Charger")} · {dateTimeLabel(photo.createdAt, language)} · {t(STATUS_LABELS[photo.status])}</span>
                   <span>{photo.reportCount === 1 ? t("1 report") : t("{0} reports", photo.reportCount ?? 0)}</span>
                 </div>
                 <div className={styles.actions}>
@@ -169,6 +193,7 @@ export function AdminPhotos() {
                     <button type="button" onClick={() => void review(photo, "hide")} disabled={busy !== null}>{t("Hide")}</button>
                   )}
                   <button type="button" className={styles.danger} onClick={() => setSuspend(photo)} disabled={busy !== null}>{t("Suspend author")}</button>
+                  <button type="button" className={styles.danger} onClick={() => setRemoving(photo)} disabled={busy !== null}>{t("Delete photo")}</button>
                 </div>
               </li>
             ))}
@@ -186,6 +211,14 @@ export function AdminPhotos() {
         onConfirm={() => suspend && void review(suspend, "suspend_author")}
         onCancel={() => setSuspend(null)}
       />
+      <ConfirmDialog
+        open={removing !== null}
+        title={t("Delete this photo?")}
+        message={t("It will be removed for everyone. This can't be undone.")}
+        confirmLabel={t("Delete")}
+        onConfirm={() => removing && void remove(removing)}
+        onCancel={() => setRemoving(null)}
+      />
     </>
   );
 }
@@ -201,6 +234,7 @@ export function AdminPhotoReports() {
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [suspend, setSuspend] = useState<PhotoReport | null>(null);
+  const [removing, setRemoving] = useState<AdminPhoto | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -238,6 +272,21 @@ export function AdminPhotoReports() {
     }
   }
 
+  async function remove(photo: AdminPhoto) {
+    setRemoving(null);
+    setBusy(photo.id);
+    setError(null);
+    try {
+      await deleteAnyPhoto(photo);
+      // Every report on the photo is deleted with it.
+      setReports((list) => list?.filter((item) => item.photo?.id !== photo.id) ?? null);
+    } catch (reason) {
+      setError(failure(reason));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <>
       <PhotoTabs current="reports" />
@@ -253,17 +302,20 @@ export function AdminPhotoReports() {
         ) : (
           <ul className={styles.cards}>
             {reports.map((report) => (
-              <li key={report.id} className={styles.photoCard} aria-busy={busy === report.id}>
+              <li key={report.id} className={styles.photoCard} aria-busy={busy === report.id || (busy !== null && busy === report.photo?.id)}>
                 <Thumb photo={report.photo} />
                 <div className={styles.cardText}>
                   <strong>{t("Reason: {0}", reasonLabel(report.reason) ? t(reasonLabel(report.reason) as CopyKey) : report.reason)}</strong>
                   <span>{t("Reported {0}", dateTimeLabel(report.createdAt, language))}</span>
-                  {report.photo && <span>{report.photo.authorLabel ? feedback(report.photo.authorLabel) : t("Photo author")} · {t(STATUS_LABELS[report.photo.status])}</span>}
+                  {report.photo && <span>{t(report.photo.chargerId === null ? "Station" : "Charger")} · {report.photo.authorLabel ? feedback(report.photo.authorLabel) : t("Photo author")} · {t(STATUS_LABELS[report.photo.status])}</span>}
                 </div>
                 <div className={styles.actions}>
                   <button type="button" onClick={() => void resolve(report, "dismiss")} disabled={busy !== null}>{t("Dismiss")}</button>
                   <button type="button" onClick={() => void resolve(report, "hide")} disabled={busy !== null}>{t("Hide photo")}</button>
                   <button type="button" className={styles.danger} onClick={() => setSuspend(report)} disabled={busy !== null}>{t("Suspend author")}</button>
+                  {report.photo && (
+                    <button type="button" className={styles.danger} onClick={() => setRemoving(report.photo ?? null)} disabled={busy !== null}>{t("Delete photo")}</button>
+                  )}
                 </div>
               </li>
             ))}
@@ -280,6 +332,14 @@ export function AdminPhotoReports() {
         confirmLabel={t("Suspend")}
         onConfirm={() => suspend && void resolve(suspend, "suspend_author")}
         onCancel={() => setSuspend(null)}
+      />
+      <ConfirmDialog
+        open={removing !== null}
+        title={t("Delete this photo?")}
+        message={t("It will be removed for everyone. This can't be undone.")}
+        confirmLabel={t("Delete")}
+        onConfirm={() => removing && void remove(removing)}
+        onCancel={() => setRemoving(null)}
       />
     </>
   );

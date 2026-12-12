@@ -3,7 +3,12 @@ import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 
-type Bounds = { west: number; south: number; east: number; north: number };
+export type Bounds = {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+};
 type Ring = { points: Float64Array; bounds: Bounds; bands: number[][] };
 type Polygon = Ring[];
 type State = {
@@ -24,7 +29,7 @@ function include(box: Bounds, x: number, y: number) {
   box.north = Math.max(box.north, y);
 }
 
-function inBounds(box: Bounds, x: number, y: number) {
+export function inBounds(box: Bounds, x: number, y: number) {
   return x >= box.west && x <= box.east && y >= box.south && y <= box.north;
 }
 

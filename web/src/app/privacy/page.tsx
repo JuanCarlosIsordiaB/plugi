@@ -11,7 +11,7 @@ export default function Page() {
         <div className={styles.list}>
           <p className={styles.placeholderNote} role="note"><Copy text="Placeholder privacy policy. Replace with the reviewed policy before release." /></p>
           <div className={styles.prose}>
-            <h2><Copy text="Charger photos" /></h2>
+            <h2><Copy text="Station and charger photos" /></h2>
             <p><Copy text="Photos are re-encoded on your device before upload, which removes location and camera metadata. Published photos are public and never show your name." /></p>
             <h2><Copy text="Camera" /></h2>
             <p><Copy text="The camera is used only while the photo screen is open, and only after you allow access." /></p>

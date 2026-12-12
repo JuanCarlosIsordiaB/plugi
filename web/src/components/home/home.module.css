@@ -68,6 +68,7 @@
 .headerNav {
   margin-left: auto;
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
@@ -98,7 +99,6 @@
 }
 
 .headerSignIn {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -131,7 +131,7 @@
   display: none;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .headerMexicoFull {
     display: none;
   }
@@ -141,17 +141,35 @@
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 410px) {
   .headerMexico {
-    padding-inline: 7px;
+    justify-content: center;
+    min-width: 44px;
+    padding-inline: 0;
   }
 
-  .headerMexico > svg {
+  .headerMexicoShort {
     display: none;
   }
+}
 
-  .headerMexico ~ .headerSignIn {
+@media (max-width: 360px) {
+  .header {
     padding-inline: 8px;
+  }
+
+  .headerBar,
+  .headerNav {
+    gap: 2px;
+  }
+
+  .headerBar {
+    padding-inline: 6px;
+  }
+
+  .headerSignIn {
+    padding-inline: 8px;
+    font: 600 15px/20px var(--font);
   }
 }
 
@@ -853,7 +871,16 @@
   gap: 10px;
 }
 
+.headingTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .headingText {
+  order: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1025,8 +1052,20 @@
 
 .chargerTop {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.chargerTop > span:last-child {
+  max-width: 100%;
+  margin-inline-start: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.chargerTop > span:last-child > svg {
+  flex: none;
 }
 
 .pinNumber {
@@ -1044,6 +1083,8 @@
 
 .chargerLabel {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font: var(--headline);
 }
 
@@ -1297,6 +1338,10 @@
   color: var(--green);
   font: var(--caption);
   font-weight: 600;
+}
+
+.stationPhotoButton {
+  align-self: flex-start;
 }
 
 .chargerActions {

@@ -2,14 +2,15 @@
 
 import type { FeedbackMessage } from "@/lib/client";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { CirclePlus, Heart } from "lucide-react";
+import { CirclePlus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { MapError, Progress, toneClass } from "@/components/ui/controls";
+import { MapError, Progress } from "@/components/ui/controls";
 import { cx } from "@/lib/cx";
 import type { Position } from "@/hooks/useGeolocation";
-import { availabilityLabel, chargerCount, countsTone, distanceMeters, formatDistance, STATION_LIMIT, totalChargers, type Station } from "@/lib/stations";
+import { STATION_LIMIT, type Station } from "@/lib/stations";
+import { StationSummary } from "./StationSummary";
 import styles from "./home.module.css";
 
 interface StationResultsProps {
@@ -32,7 +33,7 @@ interface StationResultsProps {
 
 /** Port of StationMapView.stationResults. */
 export function StationResults(props: StationResultsProps) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const { stations, listed, error, grouped, selectedId, scrollRequest, position, hasFilters, favoritesOnlyEmpty, isFavorite, onShowAll, onClearFilters, onRetry, onOpen } = props;
   const rows = useRef(new Map<string, HTMLElement>());
   const firstId = listed[0]?.id;
@@ -70,8 +71,6 @@ export function StationResults(props: StationResultsProps) {
         <ul className={styles.resultList}>
           {listed.map((station) => {
             const selected = station.id === selectedId;
-            const total = totalChargers(station.counts);
-            const tone = countsTone(station.counts);
             return (
               <li
                 key={station.id}
@@ -86,22 +85,7 @@ export function StationResults(props: StationResultsProps) {
                   onClick={() => onOpen(station)}
                   aria-current={selected || undefined}
                 >
-                  <span className={styles.resultMain}>
-                    <span className={styles.resultName}>{station.name}</span>
-                    <span className={styles.resultMeta}>{station.address}</span>
-                    <span className={styles.resultMeta}>{chargerCount(total, language)}</span>
-                  </span>
-                  <span className={styles.resultSide}>
-                    <span className={cx(styles.statusPill, toneClass(tone))}>{availabilityLabel(station.counts, language)}</span>
-                    {position && (
-                      <span className={styles.resultDistance}>
-                        {formatDistance(distanceMeters(position, station), language)}
-                      </span>
-                    )}
-                    {isFavorite(station.id) && (
-                      <Heart size={18} className={styles.resultHeart} fill="currentColor" strokeWidth={0} aria-label={t("Saved station")} />
-                    )}
-                  </span>
+                  <StationSummary station={station} position={position} favorite={isFavorite(station.id)} />
                 </button>
               </li>
             );

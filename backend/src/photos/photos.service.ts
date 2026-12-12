@@ -29,10 +29,12 @@ import {
   lockAuthorPhotos,
   moveDerivatives,
   photoColumns,
+  photoStation,
   toPhoto,
   uploadKey,
   type Photo,
   type PhotoRow,
+  type PhotoSubject,
 } from './photo-records.js';
 import {
   ObjectTooLarge,
@@ -48,7 +50,7 @@ function photoNotFound(): never {
   throw new NotFoundException('Photo unavailable.');
 }
 
-export interface ChargerPhotoSummary {
+export interface PhotoSummary {
   photoCount: number;
   latestPhotoThumbnailUrl: string | null;
 }
@@ -63,11 +65,18 @@ export class Photos {
     @Inject(PhotoCleanup) private readonly cleanup: PhotoCleanup,
   ) {}
 
-  private async requireCharger(
+  private async requireSubject(
     db: Queryable,
-    stationId: string,
-    chargerId: string,
+    { stationId, chargerId }: PhotoSubject,
   ) {
+    if (chargerId === null) {
+      const { rowCount } = await db.query(
+        'SELECT 1 FROM charging_stations WHERE id=$1',
+        [stationId],
+      );
+      if (!rowCount) throw new NotFoundException('Station unavailable.');
+      return;
+    }
     const { rowCount } = await db.query(
       'SELECT 1 FROM station_chargers WHERE id=$1 AND station_id=$2',
       [chargerId, stationId],
@@ -79,34 +88,33 @@ export class Photos {
   /** Published photos newest first, plus the viewer's own non-published photos; blocked authors excluded. */
   async list(
     header: string | undefined,
-    stationId: string,
-    chargerId: string,
+    subject: PhotoSubject,
     before?: string,
   ): Promise<{ photos: Photo[] }> {
     const viewerId = await this.sessions.viewer(header);
-    await this.requireCharger(this.db, stationId, chargerId);
+    await this.requireSubject(this.db, subject);
+    const column = subject.chargerId === null ? 'station_id' : 'charger_id';
+    const subjectId = subject.chargerId ?? subject.stationId;
     let cursor: { created_at: Date; id: string } | null = null;
     if (before) {
-      // Keyset paging on (created_at, id); the cursor must be a photo of this charger.
+      // Keyset paging on (created_at, id); the cursor must be a photo of this subject.
       const found = await this.db.query<{ created_at: Date; id: string }>(
-        'SELECT created_at, id FROM charger_photos WHERE id = $1 AND charger_id = $2',
-        [before, chargerId],
+        `SELECT created_at, id FROM charger_photos WHERE id = $1 AND ${column} = $2`,
+        [before, subjectId],
       );
       if (!found.rows[0]) throw new BadRequestException('Unknown cursor.');
       cursor = found.rows[0];
     }
     const { rows } = await this.db.query<PhotoRow>(
       `SELECT ${photoColumns} FROM charger_photos p
-       JOIN station_chargers c ON c.id = p.charger_id
-       WHERE p.charger_id = $1 AND c.station_id = $2
+       WHERE p.${column} = $1
          AND ((p.status = 'published' AND NOT EXISTS (
-                SELECT 1 FROM user_blocks b WHERE b.blocker_id = $3 AND b.blocked_id = p.author_id))
-              OR (p.author_id = $3 AND p.status IN ('processing', 'held', 'blocked')))
-         AND ($4::timestamptz IS NULL OR (p.created_at, p.id) < ($4, $5::uuid))
+                SELECT 1 FROM user_blocks b WHERE b.blocker_id = $2 AND b.blocked_id = p.author_id))
+              OR (p.author_id = $2 AND p.status IN ('processing', 'held', 'blocked')))
+         AND ($3::timestamptz IS NULL OR (p.created_at, p.id) < ($3, $4::uuid))
        ORDER BY p.created_at DESC, p.id DESC LIMIT ${pageSize}`,
       [
-        chargerId,
-        stationId,
+        subjectId,
         viewerId ?? null,
         cursor?.created_at ?? null,
         cursor?.id ?? null,
@@ -119,28 +127,29 @@ export class Photos {
     };
   }
 
-  /** Per-charger published photo counts and latest thumbnails for station detail. */
-  async chargerSummaries(
-    chargerIds: string[],
+  /** Published photo counts and latest thumbnails by charger or station ID, for station detail. */
+  async summaries(
+    subjectIds: string[],
     viewerId: string | undefined,
-  ): Promise<Map<string, ChargerPhotoSummary>> {
+  ): Promise<Map<string, PhotoSummary>> {
     const { rows } = await this.db.query<{
-      charger_id: string;
+      subject_id: string;
       count: number;
       latest: string | null;
     }>(
-      `SELECT p.charger_id, count(*)::int AS count,
+      `SELECT coalesce(p.charger_id, p.station_id) AS subject_id, count(*)::int AS count,
          (array_agg(p.id ORDER BY p.created_at DESC, p.id DESC))[1] AS latest
        FROM charger_photos p
-       WHERE p.charger_id = ANY($1::uuid[]) AND p.status = 'published'
+       WHERE (p.charger_id = ANY($1::uuid[]) OR p.station_id = ANY($1::uuid[]))
+         AND p.status = 'published'
          AND NOT EXISTS (SELECT 1 FROM user_blocks b
            WHERE b.blocker_id = $2 AND b.blocked_id = p.author_id)
-       GROUP BY p.charger_id`,
-      [chargerIds, viewerId ?? null],
+       GROUP BY subject_id`,
+      [subjectIds, viewerId ?? null],
     );
     return new Map(
       rows.map((row) => [
-        row.charger_id,
+        row.subject_id,
         {
           photoCount: row.count,
           latestPhotoThumbnailUrl: row.latest
@@ -153,8 +162,7 @@ export class Photos {
 
   createUpload(
     header: string | undefined,
-    stationId: string,
-    chargerId: string,
+    subject: PhotoSubject,
     input: { contentType: string; bytes: number },
   ) {
     return this.sessions.authenticated(header, async (client, user) => {
@@ -176,7 +184,7 @@ export class Photos {
           },
           HttpStatus.PRECONDITION_REQUIRED,
         );
-      await this.requireCharger(client, stationId, chargerId);
+      await this.requireSubject(client, subject);
       // Counted in this transaction, so rejected requests do not use quota.
       await consumeLimit(client, 'photo-upload', user.id, 20, 24 * 3600);
       const photoId = randomUUID();
@@ -186,12 +194,13 @@ export class Photos {
         input.bytes,
       );
       const { rows } = await client.query<{ expiresAt: Date }>(
-        `INSERT INTO charger_photos (id, charger_id, author_id, content_type, declared_bytes, upload_expires_at)
-         VALUES ($1, $2, $3, $4, $5, clock_timestamp() + $6::int * interval '1 second')
+        `INSERT INTO charger_photos (id, charger_id, station_id, author_id, content_type, declared_bytes, upload_expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp() + $7::int * interval '1 second')
          RETURNING upload_expires_at AS "expiresAt"`,
         [
           photoId,
-          chargerId,
+          subject.chargerId,
+          subject.chargerId === null ? subject.stationId : null,
           user.id,
           input.contentType,
           input.bytes,
@@ -209,8 +218,7 @@ export class Photos {
 
   async complete(
     header: string | undefined,
-    stationId: string,
-    chargerId: string,
+    { stationId, chargerId }: PhotoSubject,
     photoId: string,
   ): Promise<Photo> {
     // Claim the upload briefly; image work runs without holding a transaction.
@@ -222,8 +230,9 @@ export class Photos {
         >(
           `SELECT ${photoColumns}, p.completing_at,
              p.completing_at > clock_timestamp() - $4::int * interval '1 second' AS claim_active
-           FROM charger_photos p JOIN station_chargers c ON c.id = p.charger_id
-           WHERE p.id = $1 AND p.charger_id = $2 AND c.station_id = $3
+           FROM charger_photos p
+           WHERE p.id = $1 AND p.charger_id IS NOT DISTINCT FROM $2::uuid
+             AND ${photoStation} = $3
              AND p.status <> 'hidden' FOR UPDATE OF p`,
           [photoId, chargerId, stationId, completionClaimSeconds],
         );
@@ -323,8 +332,7 @@ export class Photos {
         `UPDATE charger_photos p SET status = $2, width = $3, height = $4,
            completed_at = clock_timestamp(), completing_at = NULL,
            moderated_at = CASE WHEN $2 IN ('blocked', 'hidden') THEN clock_timestamp() END
-         FROM station_chargers c
-         WHERE p.id = $1 AND p.status = 'processing' AND c.id = p.charger_id
+         WHERE p.id = $1 AND p.status = 'processing'
          RETURNING ${photoColumns}`,
         [photoId, status, width, height],
       );
@@ -361,22 +369,25 @@ export class Photos {
     this.cleanup.kick();
   }
 
+  /** Authors delete their own photos; administrators delete any photo, including hidden ones. */
   async remove(
     header: string | undefined,
-    stationId: string,
-    chargerId: string,
+    { stationId, chargerId }: PhotoSubject,
     photoId: string,
   ): Promise<void> {
     await this.sessions.authenticated(header, async (client, user) => {
       const { rows } = await client.query<{ author_id: string }>(
-        `SELECT p.author_id FROM charger_photos p JOIN station_chargers c ON c.id = p.charger_id
-         WHERE p.id = $1 AND p.charger_id = $2 AND c.station_id = $3 AND p.status <> 'hidden'
+        `SELECT p.author_id FROM charger_photos p
+         WHERE p.id = $1 AND p.charger_id IS NOT DISTINCT FROM $2::uuid
+           AND ${photoStation} = $3 AND (p.status <> 'hidden' OR $4)
          FOR UPDATE OF p`,
-        [photoId, chargerId, stationId],
+        [photoId, chargerId, stationId, user.is_admin],
       );
       if (!rows[0]) photoNotFound();
-      if (rows[0].author_id !== user.id)
-        throw new ForbiddenException('Only the author can delete this photo.');
+      if (rows[0].author_id !== user.id && !user.is_admin)
+        throw new ForbiddenException(
+          'Only the author or an administrator can delete this photo.',
+        );
       // The delete trigger queues every object key for the cleanup worker.
       await client.query('DELETE FROM charger_photos WHERE id = $1', [photoId]);
     });

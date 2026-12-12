@@ -12,7 +12,7 @@ export class PhotoTermsDeclined extends Error {
 }
 
 const rules: Message[] = [
-  'Only photograph the charger, its connectors, screen, or signage.',
+  'Only photograph the station and its access, or the charger, its connectors, screen, or signage.',
   'Do not include people, faces, license plates, or other private information.',
   'No sexual, violent, hateful, or harassing content. There is no tolerance for objectionable content or abusive users.',
   'Photos are public, checked by an automatic filter, and can be reported. Reported content is reviewed and removed, and authors who break these rules lose upload access.',
@@ -77,7 +77,7 @@ function PhotoTermsSheet({ visible, onAccepted, onDeclined }: { visible: boolean
           </TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={styles.body}>
-          <Text style={styles.lead}>{t("Charger photos help drivers recognize the right charger. Before you add one, agree to these rules.")}</Text>
+          <Text style={styles.lead}>{t("Station and charger photos help drivers find the right place to charge. Before you add one, agree to these rules.")}</Text>
           {rules.map(rule => (
             <View key={rule} style={styles.rule}>
               <Ionicons name="checkmark-circle" size={18} color={P.green} />

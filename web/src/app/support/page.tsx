@@ -17,7 +17,7 @@ export default function Page() {
             <p><Copy text="Need help with Plugi, a charger listing, a photo, or your account? Write to us and include the station name when it applies." /></p>
             <p><Copy text="Contact: support@plugi.example — replace before release" /></p>
             <h2><Copy text="Report a photo" /></h2>
-            <p><Copy text="Open the charger's photos, choose More options, then Report photo. Our team reviews every report." /></p>
+            <p><Copy text="Open the station's or charger's photos, choose More options, then Report photo. Our team reviews every report." /></p>
             <h2><Copy text="Delete your account" /></h2>
             <p><Copy text="Go to Account, Profile and security, then Delete account." /></p>
           </div>

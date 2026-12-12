@@ -1,0 +1,126 @@
+.bp-shell .bp-guide-trigger,
+.bp-shell .bp-guide-close {
+  align-self: center;
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--wash);
+  color: var(--green);
+}
+
+.bp-guide-trigger span {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.bp-guide-dialog {
+  width: min(480px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 18px 70px #17271e3d;
+}
+
+.bp-guide-dialog::backdrop { background: #17271e99; }
+html:has(.bp-guide-dialog[open]) { overflow: hidden; }
+
+.bp-guide-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.bp-guide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+}
+
+.bp-shell .bp-guide-header h2 {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--green);
+  letter-spacing: normal;
+}
+
+.bp-guide-close span { font-size: 25px; line-height: 1; }
+.bp-guide-trigger:hover, .bp-guide-close:hover, .bp-guide-back:hover:not(:disabled) { filter: brightness(.95); }
+
+.bp-guide-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 16px;
+}
+
+.bp-guide-illustration {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.bp-guide-copy {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.bp-guide-step { color: var(--green); font-size: 13px; font-weight: 800; }
+.bp-guide-progress { display: flex; gap: 5px; margin-bottom: 2px; }
+.bp-guide-progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.bp-guide-progress span[data-filled=true] { background: var(--green); }
+.bp-shell .bp-guide-copy h3 { color: var(--ink); font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.bp-guide-tip { color: var(--green); font-size: 14px; }
+
+.bp-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.bp-shell .bp-guide-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 104px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+.bp-guide-back { background: var(--wash); }
+.bp-shell .bp-guide-back:disabled { opacity: .5; cursor: default; }
+.bp-guide-next { background: var(--lime); }
+.bp-guide-next:hover { filter: brightness(.95); }
+
+@media (max-width: 700px) {
+  .bp-nav:has(.bp-guide-trigger) { gap: 4px; }
+}

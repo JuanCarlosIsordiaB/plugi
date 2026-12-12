@@ -16,8 +16,8 @@ interface PhotoTermsSheetProps {
 }
 
 const RULES = [
-  { icon: Plug, title: "Photograph the charger only", text: "Show the charger, its connectors, and its screen or signs." },
-  { icon: ScanFace, title: "No faces in focus", text: "Wait until nobody is in the shot, or frame the charger without people." },
+  { icon: Plug, title: "Photograph the station or charger only", text: "Show the station and its access, or the charger, its connectors, and its screen or signs." },
+  { icon: ScanFace, title: "No faces in focus", text: "Wait until nobody is in the shot, or frame it without people." },
   { icon: Car, title: "No license plates", text: "Keep vehicle plates out of the frame." },
   { icon: Ban, title: "No offensive content", text: "Photos with offensive or unrelated content are removed, and repeated violations suspend uploads." },
 ] as const;
@@ -29,7 +29,7 @@ export function PhotoTermsSheet({ open, accepting, error, onAgree, onCancel }: P
     <Sheet open={open} title={t("Photo rules")} onClose={onCancel} locked={accepting}>
       <div className={styles.terms}>
         <p className={styles.termsIntro}>
-          {t("Charger photos are public and help other drivers find the right charger. Before you share one, please agree to these rules.")}
+          {t("Station and charger photos are public and help other drivers find the right place to charge. Before you share one, please agree to these rules.")}
         </p>
         <ul className={styles.termsList}>
           {RULES.map(({ icon: Icon, title, text }) => (

@@ -1,4 +1,5 @@
 import { api } from "./client";
+import type { Station } from "./stations";
 
 interface StationCounts {
   chargerCount: number;
@@ -8,6 +9,11 @@ interface StationCounts {
 export interface StateStatistics extends StationCounts {
   code: string;
   name: string;
+}
+
+/** One state with a summary of each of its stations, ordered by charger count. */
+export interface StateStations extends StateStatistics {
+  stations: Station[];
 }
 
 export interface MexicoStatistics extends StationCounts {
@@ -34,4 +40,12 @@ export async function fetchMexicoStatistics(signal: AbortSignal): Promise<Mexico
     throw new Error("Invalid Mexico charging statistics response.");
   }
   return { chargerCount: response.chargerCount, stationCount: response.stationCount, states: response.states };
+}
+
+export async function fetchStateStations(code: string, signal: AbortSignal): Promise<StateStations> {
+  const response = await api<StateStations | null>("stations/statistics/mexico/" + code, { signal });
+  if (!isState(response) || response.code !== code || !Array.isArray(response.stations)) {
+    throw new Error("Invalid state stations response.");
+  }
+  return response;
 }

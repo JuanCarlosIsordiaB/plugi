@@ -502,6 +502,17 @@
         }
       }
     },
+      "Ask when the driver will finish": {
+        "extractionState": "manual",
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Pregunta cuándo termina el conductor"
+            }
+          }
+        }
+      },
     "Authenticator": {
       "localizations": {
         "es": {
@@ -572,6 +583,16 @@
         }
       }
     },
+      "Back": {
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Atrás"
+            }
+          }
+        }
+      },
     "Back to make and model": {
       "localizations": {
         "es": {
@@ -612,6 +633,17 @@
         }
       }
     },
+      "Before you leave, check the map in Plugi for a station with an available charger.": {
+        "extractionState": "manual",
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Antes de salir, consulta el mapa de Plugi para encontrar una estación con un cargador libre."
+            }
+          }
+        }
+      },
     "Block author": {
       "localizations": {
         "es": {
@@ -867,6 +899,16 @@
         }
       }
     },
+      "Charging guide": {
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Guía de recarga"
+            }
+          }
+        }
+      },
     "Check your connection to Plugi and try again.": {
       "localizations": {
         "es": {
@@ -1580,6 +1622,17 @@
         }
       }
     },
+      "Find an available charger": {
+        "extractionState": "manual",
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Encuentra un cargador libre"
+            }
+          }
+        }
+      },
     "Flash off": {
       "localizations": {
         "es": {
@@ -1733,6 +1786,17 @@
         }
       }
     },
+      "In Messages, start a new message and enter the Mexican plate or VIN. If the driver registered the vehicle for messages in Plugi, you can ask when they’ll finish. If your iPhone offers Scan Text, you can use it to fill the field.": {
+        "extractionState": "manual",
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "En Mensajes, inicia un mensaje nuevo e ingresa la placa mexicana o el VIN. Si el conductor registró el vehículo para recibir mensajes en Plugi, puedes preguntarle cuándo terminará. Si tu iPhone ofrece Escanear texto, puedes usarlo para llenar el campo."
+            }
+          }
+        }
+      },
     "In review": {
       "localizations": {
         "es": {
@@ -2297,6 +2361,16 @@
         }
       }
     },
+      "Next": {
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Siguiente"
+            }
+          }
+        }
+      },
     "Next estimate: %lld sec remaining": {
       "localizations": {
         "es": {
@@ -2668,7 +2742,7 @@
         }
       }
     },
-    "Photo added. Thanks for showing other drivers this charger.": {
+    "Photo added. Thanks for helping other drivers.": {
       "localizations": {
         "es": {
           "stringUnit": {
@@ -2738,12 +2812,12 @@
         }
       }
     },
-    "Photograph the charger, its connectors, or its signage.": {
+    "Photograph the station or charger, its connectors, or its signage.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fotografía el cargador, sus conectores o su señalización."
+            "value": "Fotografía la estación o el cargador, sus conectores o su señalización."
           }
         }
       }
@@ -2758,12 +2832,12 @@
         }
       }
     },
-    "Photos show other drivers what a charger looks like. Before you share, agree to these guidelines.": {
+    "Photos show other drivers what a station or charger looks like. Before you share, agree to these guidelines.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las fotos muestran a otros conductores cómo es un cargador. Antes de compartir una, acepta estas reglas."
+            "value": "Las fotos muestran a otros conductores cómo es una estación o un cargador. Antes de compartir una, acepta estas reglas."
           }
         }
       }
@@ -3218,6 +3292,17 @@
         }
       }
     },
+      "Report the charger status": {
+        "extractionState": "manual",
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Reporta el estado del cargador"
+            }
+          }
+        }
+      },
     "Report this message": {
       "localizations": {
         "es": {
@@ -3498,12 +3583,12 @@
         }
       }
     },
-    "Selected charger photo": {
+    "Selected photo": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foto seleccionada del cargador"
+            "value": "Foto seleccionada"
           }
         }
       }
@@ -3558,6 +3643,17 @@
         }
       }
     },
+      "Set your charging timer": {
+        "extractionState": "manual",
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Configura el temporizador de recarga"
+            }
+          }
+        }
+      },
     "Settings": {
       "localizations": {
         "es": {
@@ -3838,6 +3934,16 @@
         }
       }
     },
+      "Step %lld of %lld": {
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Paso %lld de %lld"
+            }
+          }
+        }
+      },
     "Submit proposal": {
       "localizations": {
         "es": {
@@ -4058,12 +4164,12 @@
         }
       }
     },
-    "This permanently removes your photo from this charger.": {
+    "This permanently removes your photo for everyone.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu foto se eliminará de este cargador de forma permanente."
+            "value": "Tu foto se eliminará para todos de forma permanente."
           }
         }
       }
@@ -4451,22 +4557,22 @@
         }
       }
     },
-    "View %lld charger photos": {
+    "View %lld photos of %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ver %lld fotos del cargador"
+            "value": "Ver %1$lld fotos de %2$@"
           }
         }
       }
     },
-    "View 1 charger photo": {
+    "View 1 photo of %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ver 1 foto del cargador"
+            "value": "Ver 1 foto de %@"
           }
         }
       }
@@ -4501,6 +4607,28 @@
         }
       }
     },
+      "When you arrive, open the station, choose the charger, and report whether it’s available, occupied, or out of service.": {
+        "extractionState": "manual",
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Al llegar, abre la estación, elige el cargador y reporta si está libre (Disponible), ocupado o fuera de servicio."
+            }
+          }
+        }
+      },
+      "When you report a charger as occupied, set how long you plan to charge so other drivers know when it may be available.": {
+        "extractionState": "manual",
+        "localizations": {
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Al reportar un cargador como ocupado, indica cuánto tiempo planeas recargar para que otros conductores sepan cuándo podría quedar libre."
+            }
+          }
+        }
+      },
     "Write a charging message": {
       "localizations": {
         "es": {

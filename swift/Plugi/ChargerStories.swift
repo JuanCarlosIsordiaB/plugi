@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Latest charger photo inside a lime-to-green story ring, with the published photo count.
-struct ChargerPhotoRing: View {
+/// Latest station or charger photo inside a lime-to-green story ring, with the published photo count.
+struct PhotoRing: View {
     let thumbnail: URL?
     let count: Int
+    let label: String
     let action: () -> Void
 
     var body: some View {
@@ -44,15 +45,14 @@ struct ChargerPhotoRing: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(count == 1 ? "View 1 charger photo" : "View \(count) charger photos")
+        .accessibilityLabel(count == 1 ? "View 1 photo of \(label)" : "View \(count) photos of \(label)")
     }
 }
 
-/// Full-screen, story-style viewer for one charger's photos, newest first.
-struct ChargerStoryViewer: View {
+/// Full-screen, story-style viewer for the photos of one charger or station, newest first.
+struct PhotoStoryViewer: View {
     @ObservedObject var session: AuthSession
-    let stationID: UUID
-    let charger: Charger
+    let subject: PhotoSubject
     let onClose: (_ changed: Bool) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -120,7 +120,7 @@ struct ChargerStoryViewer: View {
             Button("Delete photo", role: .destructive) { Task { await delete(photo) } }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("This permanently removes your photo from this charger.")
+            Text("This permanently removes your photo for everyone.")
         }
         .sheet(isPresented: $showAuth) {
             NavigationStack {
@@ -197,7 +197,7 @@ struct ChargerStoryViewer: View {
                         .font(.largeTitle)
                         .foregroundStyle(MapPalette.lime)
                         .accessibilityHidden(true)
-                    Text("No photos of \(charger.label) yet.")
+                    Text("No photos of \(subject.label) yet.")
                         .foregroundStyle(.white)
                 }
                 Spacer()
@@ -212,7 +212,7 @@ struct ChargerStoryViewer: View {
             case .success(let image):
                 image.resizable().scaledToFit()
                     .onAppear { readyID = photo.id }
-                    .accessibilityLabel("Photo \(index + 1) of \(photos.count) of \(charger.label)")
+                    .accessibilityLabel("Photo \(index + 1) of \(photos.count) of \(subject.label)")
             case .failure:
                 VStack(spacing: 10) {
                     Image(systemName: "exclamationmark.triangle").font(.title)
@@ -272,7 +272,7 @@ struct ChargerStoryViewer: View {
     private func header(_ photo: ChargerPhoto) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                (photo.mine ? Text("Your photo · \(charger.label)") : Text(verbatim: charger.label))
+                (photo.mine ? Text("Your photo · \(subject.label)") : Text(verbatim: subject.label))
                     .font(.subheadline.weight(.semibold))
                 Text(contactTimestamp(photo.createdAt, locale: locale))
                     .font(.caption)
@@ -379,7 +379,7 @@ struct ChargerStoryViewer: View {
     private func load(reset: Bool) async {
         failure = nil
         do {
-            let page = try await ChargerPhotoAPI.page(session: session, station: stationID, charger: charger.id, before: nil)
+            let page = try await ChargerPhotoAPI.page(session: session, subject: subject, before: nil)
             try Task.checkCancellation()
             photos = page
             hasMore = page.count == ChargerPhotoAPI.pageSize
@@ -398,7 +398,7 @@ struct ChargerStoryViewer: View {
         loadingMore = true
         defer { loadingMore = false }
         do {
-            let page = try await ChargerPhotoAPI.page(session: session, station: stationID, charger: charger.id, before: last.id)
+            let page = try await ChargerPhotoAPI.page(session: session, subject: subject, before: last.id)
             let existing = Set(photos.map(\.id))
             photos.append(contentsOf: page.filter { !existing.contains($0.id) })
             hasMore = page.count == ChargerPhotoAPI.pageSize
