@@ -6,6 +6,8 @@ import { AuthModule } from './auth/auth.module.js';
 import { StationsModule } from './stations/stations.module.js';
 import { VehicleContactModule } from './vehicle-contact/vehicle-contact.module.js';
 import { AccountVehicleModule } from './account-vehicle/account-vehicle.module.js';
+import { AccountDeletionModule } from './account-deletion/account-deletion.module.js';
+import { PhotosModule } from './photos/photos.module.js';
 
 @Module({
   imports: [
@@ -14,6 +16,8 @@ import { AccountVehicleModule } from './account-vehicle/account-vehicle.module.j
     StationsModule,
     VehicleContactModule,
     AccountVehicleModule,
+    PhotosModule,
+    AccountDeletionModule,
   ],
   controllers: [AppController],
   providers: [AppService],

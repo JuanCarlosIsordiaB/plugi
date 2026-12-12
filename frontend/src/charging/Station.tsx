@@ -1,3 +1,5 @@
+import { connectorLabel } from '../i18n/connectorLabels';
+import { errorMessage, localizedError, type Message, type Translate, useLanguage } from '../i18n/language';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useState } from 'react';
@@ -10,12 +12,11 @@ import {
   View,
 } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError, type Charger, type StationDetail, request, useSignedIn } from './api';
 import PhotoCapture from './PhotoCapture';
 import { StoryRing, StoryViewer } from './PhotoStories';
 import { PhotoTermsDeclined, usePhotoTermsGate } from './PhotoTerms';
-import { type PreparedImage, photoErrorMessage, uploadChargerPhoto } from './photos';
+import { type PreparedImage, photoError, uploadChargerPhoto } from './photos';
 import { isFavorite, toggleFavorite, useFavoriteIds } from './favorites';
 import { P } from '../theme';
 
@@ -28,46 +29,48 @@ function statusColors(status: Status): { text: string; bg: string } {
   return { text: P.muted, bg: P.wash };
 }
 
-function statusLabel(status: Status): string {
-  if (status === 'available') return 'Available';
-  if (status === 'occupied') return 'Occupied';
-  if (status === 'out_of_service') return 'Out of service';
-  return 'No reports';
+function statusLabel(t: Translate, status: Status): string {
+  if (status === 'available') return t('Available');
+  if (status === 'occupied') return t('Occupied');
+  if (status === 'out_of_service') return t('Out of service');
+  return t('No reports');
 }
 
 function StatusChip({ status, label }: { status: Status; label?: string }) {
+  const { t } = useLanguage();
   const c = statusColors(status);
   return (
     <View style={[styles.chip, { backgroundColor: c.bg }]}>
-      <Text style={[styles.chipText, { color: c.text }]}>{label ?? statusLabel(status)}</Text>
+      <Text style={[styles.chipText, { color: c.text }]}>{label ?? statusLabel(t, status)}</Text>
     </View>
   );
 }
 
 function ConnectorTag({ type }: { type: string }) {
+  const { language } = useLanguage();
   return (
     <View style={styles.connectorTag}>
-      <Text style={styles.connectorText}>{type}</Text>
+      <Text style={styles.connectorText}>{connectorLabel(language, type, type)}</Text>
     </View>
   );
 }
 
 export default function Station() {
+  const { t } = useLanguage();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const insets = useSafeAreaInsets();
   const isSignedIn = useSignedIn();
   useFavoriteIds();
 
   const [detail, setDetail] = useState<StationDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [favError, setFavError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [favError, setFavError] = useState<unknown>(null);
 
   const terms = usePhotoTermsGate();
   const [viewing, setViewing] = useState<Charger | null>(null);
   const [capturing, setCapturing] = useState<Charger | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
-  const [photoMessage, setPhotoMessage] = useState<{ chargerId: string; text: string; error: boolean } | null>(null);
+  const [photoMessage, setPhotoMessage] = useState<{ chargerId: string; message: unknown; error: boolean } | null>(null);
 
   const fav = detail ? isFavorite(detail.id) : false;
 
@@ -77,7 +80,7 @@ export default function Station() {
     const controller = new AbortController();
     request<StationDetail>(`/stations/${encodeURIComponent(id)}`, { signal: controller.signal })
       .then(d => { setDetail(d); setError(null); setLoading(false); })
-      .catch(e => { if (!controller.signal.aborted) { setError(e instanceof Error ? e.message : 'The station could not load.'); setLoading(false); } });
+      .catch(e => { if (!controller.signal.aborted) { setError(e); setLoading(false); } });
     return () => controller.abort();
   }, [id]);
   useFocusEffect(load);
@@ -94,15 +97,15 @@ export default function Station() {
     setUploading(charger.id);
     try {
       const photo = await terms.run(() => uploadChargerPhoto(detail.id, charger.id, image));
-      const text = photo.status === 'published' ? 'Photo added.'
+      const text: Message = photo.status === 'published' ? 'Photo added.'
         : photo.status === 'held' ? 'Photo uploaded. It will appear after review.'
           : 'This photo did not pass the content filter and was not published.';
-      setPhotoMessage({ chargerId: charger.id, text, error: photo.status === 'blocked' });
+      setPhotoMessage({ chargerId: charger.id, message: localizedError(text), error: photo.status === 'blocked' });
       reload();
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) { router.push('/login'); return; }
       if (cause instanceof PhotoTermsDeclined) return;
-      setPhotoMessage({ chargerId: charger.id, text: photoErrorMessage(cause), error: true });
+      setPhotoMessage({ chargerId: charger.id, message: photoError(cause), error: true });
     } finally {
       setUploading(null);
     }
@@ -113,7 +116,7 @@ export default function Station() {
     if (!isSignedIn) { router.push('/login'); return; }
     setFavError(null);
     try { await toggleFavorite(detail.id); }
-    catch (e) { setFavError(e instanceof Error ? e.message : 'Error'); }
+    catch (e) { setFavError(e); }
   };
 
   const mapRegion: Region | undefined = detail
@@ -130,18 +133,18 @@ export default function Station() {
     : null;
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={styles.root}>
       {/* Nav bar */}
       <View style={styles.navBar}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={16} color={P.green} />
-          <Text style={styles.backText}>Back</Text>
+          <Text style={styles.backText}>{t("Back")}</Text>
         </TouchableOpacity>
         <View style={styles.navRight}>
-          <TouchableOpacity style={styles.iconBtn} onPress={() => { setLoading(true); setError(null); reload(); }} accessibilityRole="button" accessibilityLabel="Refresh station">
+          <TouchableOpacity style={styles.iconBtn} onPress={() => { setLoading(true); setError(null); reload(); }} accessibilityRole="button" accessibilityLabel={t("Refresh")}>
             <Ionicons name="refresh" size={18} color={P.ink} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.iconBtn} onPress={handleFavorite}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(fav ? "Remove saved station" : "Save station")} style={styles.iconBtn} onPress={handleFavorite}>
             <Ionicons name={fav ? 'heart' : 'heart-outline'} size={18} color={fav ? 'red' : P.muted} />
           </TouchableOpacity>
         </View>
@@ -150,9 +153,9 @@ export default function Station() {
 
       {loading ? (
         <ActivityIndicator color={P.green} style={{ marginTop: 40 }} />
-      ) : error ? (
+      ) : error != null ? (
         <View style={[styles.errorBox, { margin: 20 }]}>
-          <Text style={{ color: P.failureText }}>{error}</Text>
+          <Text style={{ color: P.failureText }}>{errorMessage(t, error)}</Text>
         </View>
       ) : detail ? (
         <ScrollView contentContainerStyle={styles.scroll}>
@@ -163,11 +166,11 @@ export default function Station() {
           {/* Availability pills */}
           {availableCounts && (
             <View style={styles.pillRow}>
-              {availableCounts.available > 0 && <StatusChip status="available" label={`${availableCounts.available} available`} />}
-              {availableCounts.occupied > 0 && <StatusChip status="occupied" label={`${availableCounts.occupied} occupied`} />}
-              {availableCounts.out_of_service > 0 && <StatusChip status="out_of_service" label="Out of service" />}
+              {availableCounts.available > 0 && <StatusChip status="available" label={t(availableCounts.available === 1 ? '1 available' : '{count} available', { count: availableCounts.available })} />}
+              {availableCounts.occupied > 0 && <StatusChip status="occupied" label={t(availableCounts.occupied === 1 ? '1 occupied' : '{count} occupied', { count: availableCounts.occupied })} />}
+              {availableCounts.out_of_service > 0 && <StatusChip status="out_of_service" label={t("Out of service")} />}
               {availableCounts.unreported > 0 && availableCounts.available === 0 && availableCounts.occupied === 0 && (
-                <StatusChip status="unreported" label="No reports" />
+                <StatusChip status="unreported" label={t("No reports")} />
               )}
             </View>
           )}
@@ -187,21 +190,21 @@ export default function Station() {
           )}
 
           {/* Fav error */}
-          {favError && (
+          {favError != null && (
             <View style={styles.errorBox}>
-              <Text style={{ color: P.failureText, fontSize: 13 }}>{favError}</Text>
+              <Text style={{ color: P.failureText, fontSize: 13 }}>{errorMessage(t, favError)}</Text>
             </View>
           )}
 
           {/* Chargers */}
           <View style={styles.chargersSection}>
             <View style={styles.chargersSectionHeader}>
-              <Text style={styles.sectionTitle}>Chargers</Text>
+              <Text style={styles.sectionTitle}>{t("Chargers")}</Text>
               <StatusChip status={detail.counts.available > 0 ? 'available' : detail.counts.occupied > 0 ? 'occupied' : 'unreported'} />
             </View>
 
             {detail.chargers.length === 0 ? (
-              <Text style={{ color: P.muted, fontSize: 14, marginTop: 8 }}>No chargers listed.</Text>
+              <Text style={{ color: P.muted, fontSize: 14, marginTop: 8 }}>{t("No chargers listed.")}</Text>
             ) : (
               detail.chargers.map((charger, i) => (
                 <ChargerCard
@@ -248,11 +251,12 @@ function ChargerCard({ charger, number, uploading, message, onReport, onAddPhoto
   charger: Charger;
   number: number;
   uploading: boolean;
-  message: { text: string; error: boolean } | null;
+  message: { message: unknown; error: boolean } | null;
   onReport: () => void;
   onAddPhoto: () => void;
   onViewPhotos: () => void;
 }) {
+  const { t } = useLanguage();
   const c = statusColors(charger.status as Status);
   return (
     <View style={[styles.chargerCard, { borderColor: P.line }]}>
@@ -266,7 +270,7 @@ function ChargerCard({ charger, number, uploading, message, onReport, onAddPhoto
         <Text style={styles.chargerLabel} numberOfLines={1}>{charger.label}</Text>
         <View style={{ flex: 1 }} />
         <View style={[styles.chip, { backgroundColor: c.bg }]}>
-          <Text style={[styles.chipText, { color: c.text }]}>{statusLabel(charger.status as Status)}</Text>
+          <Text style={[styles.chipText, { color: c.text }]}>{statusLabel(t, charger.status as Status)}</Text>
         </View>
       </View>
       {charger.connectorTypes.length > 0 && (
@@ -275,19 +279,19 @@ function ChargerCard({ charger, number, uploading, message, onReport, onAddPhoto
         </View>
       )}
       {message && (
-        <Text style={[styles.photoMessage, message.error && styles.photoMessageError]} accessibilityLiveRegion="polite">{message.text}</Text>
+        <Text style={[styles.photoMessage, message.error && styles.photoMessageError]} accessibilityLiveRegion="polite">{errorMessage(t, message.message)}</Text>
       )}
       <View style={styles.cardActions}>
         <TouchableOpacity style={[styles.reportBtn, { flex: 1 }]} onPress={onReport} accessibilityRole="button"
-          accessibilityLabel={'Report status for ' + charger.label}>
-          <Text style={styles.reportBtnText}>Report status</Text>
+          accessibilityLabel={t('Report status for {charger}', { charger: charger.label })}>
+          <Text style={styles.reportBtnText}>{t("Report status")}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.reportBtn, styles.photoBtn]} onPress={onAddPhoto} disabled={uploading} accessibilityRole="button"
-          accessibilityLabel={'Add photo of ' + charger.label}>
+          accessibilityLabel={t('Add photo of {charger}', { charger: charger.label })}>
           {uploading ? <ActivityIndicator color={P.green} /> : (
             <>
               <Ionicons name="camera-outline" size={16} color={P.green} />
-              <Text style={[styles.reportBtnText, { color: P.green }]}>Add photo</Text>
+              <Text style={[styles.reportBtnText, { color: P.green }]}>{t("Add photo")}</Text>
             </>
           )}
         </TouchableOpacity>

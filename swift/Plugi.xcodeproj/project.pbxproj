@@ -1,0 +1,330 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		100000000000000000000001 /* PlugiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* PlugiApp.swift */; };
+		100000000000000000000002 /* StationAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* StationAPI.swift */; };
+		100000000000000000000003 /* StationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* StationMapView.swift */; };
+		100000000000000000000004 /* StationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000004 /* StationDetailView.swift */; };
+		100000000000000000000010 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000010 /* APIClient.swift */; };
+		100000000000000000000011 /* ChargingActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000011 /* ChargingActions.swift */; };
+		100000000000000000000012 /* AuthSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000012 /* AuthSession.swift */; };
+		100000000000000000000013 /* AuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000013 /* AuthView.swift */; };
+		100000000000000000000014 /* AuthAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000014 /* AuthAccountView.swift */; };
+		100000000000000000000015 /* ContactModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000015 /* ContactModels.swift */; };
+		100000000000000000000016 /* ContactVehicles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000016 /* ContactVehicles.swift */; };
+		100000000000000000000017 /* ContactMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000017 /* ContactMessages.swift */; };
+		100000000000000000000018 /* ProviderSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000018 /* ProviderSignIn.swift */; };
+		100000000000000000000022 /* PrivateVehicle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000022 /* PrivateVehicle.swift */; };
+		100000000000000000000023 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000023 /* FavoritesStore.swift */; };
+		100000000000000000000020 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 900000000000000000000002 /* GoogleSignIn */; };
+		100000000000000000000021 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 900000000000000000000003 /* GoogleSignInSwift */; };
+		100000000000000000000024 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000024 /* Localizable.xcstrings */; };
+		100000000000000000000025 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000025 /* PrivacyInfo.xcprivacy */; };
+		100000000000000000000026 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000026 /* InfoPlist.xcstrings */; };
+		100000000000000000000027 /* APIErrors.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000027 /* APIErrors.xcstrings */; };
+		100000000000000000000028 /* ChargerPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000028 /* ChargerPhotos.swift */; };
+		100000000000000000000029 /* ChargerStories.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000029 /* ChargerStories.swift */; };
+		100000000000000000000030 /* PhotoCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000030 /* PhotoCamera.swift */; };
+		100000000000000000000031 /* AccountSafety.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000031 /* AccountSafety.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		200000000000000000000001 /* PlugiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlugiApp.swift; sourceTree = "<group>"; };
+		200000000000000000000002 /* StationAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationAPI.swift; sourceTree = "<group>"; };
+		200000000000000000000003 /* StationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationMapView.swift; sourceTree = "<group>"; };
+		200000000000000000000004 /* StationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDetailView.swift; sourceTree = "<group>"; };
+		200000000000000000000005 /* Info-Debug.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Debug.plist"; sourceTree = "<group>"; };
+		200000000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		200000000000000000000007 /* Plugi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Plugi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000010 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		200000000000000000000011 /* ChargingActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingActions.swift; sourceTree = "<group>"; };
+		200000000000000000000012 /* AuthSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSession.swift; sourceTree = "<group>"; };
+		200000000000000000000013 /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
+		200000000000000000000014 /* AuthAccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthAccountView.swift; sourceTree = "<group>"; };
+		200000000000000000000015 /* ContactModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactModels.swift; sourceTree = "<group>"; };
+		200000000000000000000016 /* ContactVehicles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactVehicles.swift; sourceTree = "<group>"; };
+		200000000000000000000017 /* ContactMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactMessages.swift; sourceTree = "<group>"; };
+		200000000000000000000018 /* ProviderSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderSignIn.swift; sourceTree = "<group>"; };
+		200000000000000000000022 /* PrivateVehicle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateVehicle.swift; sourceTree = "<group>"; };
+		200000000000000000000023 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
+		200000000000000000000019 /* Plugi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Plugi.entitlements; sourceTree = "<group>"; };
+		200000000000000000000024 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		200000000000000000000025 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		200000000000000000000026 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		200000000000000000000027 /* APIErrors.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = APIErrors.xcstrings; sourceTree = "<group>"; };
+		200000000000000000000028 /* ChargerPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargerPhotos.swift; sourceTree = "<group>"; };
+		200000000000000000000029 /* ChargerStories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargerStories.swift; sourceTree = "<group>"; };
+		200000000000000000000030 /* PhotoCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCamera.swift; sourceTree = "<group>"; };
+		200000000000000000000031 /* AccountSafety.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSafety.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		300000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000020 /* GoogleSignIn in Frameworks */,
+				100000000000000000000021 /* GoogleSignInSwift in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		400000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				400000000000000000000002 /* Plugi */,
+				400000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		400000000000000000000002 /* Plugi */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000001 /* PlugiApp.swift */,
+				200000000000000000000002 /* StationAPI.swift */,
+				200000000000000000000003 /* StationMapView.swift */,
+				200000000000000000000004 /* StationDetailView.swift */,
+				200000000000000000000010 /* APIClient.swift */,
+				200000000000000000000011 /* ChargingActions.swift */,
+				200000000000000000000012 /* AuthSession.swift */,
+				200000000000000000000013 /* AuthView.swift */,
+				200000000000000000000014 /* AuthAccountView.swift */,
+				200000000000000000000015 /* ContactModels.swift */,
+				200000000000000000000016 /* ContactVehicles.swift */,
+				200000000000000000000017 /* ContactMessages.swift */,
+				200000000000000000000018 /* ProviderSignIn.swift */,
+				200000000000000000000022 /* PrivateVehicle.swift */,
+				200000000000000000000023 /* FavoritesStore.swift */,
+				200000000000000000000024 /* Localizable.xcstrings */,
+				200000000000000000000027 /* APIErrors.xcstrings */,
+				200000000000000000000026 /* InfoPlist.xcstrings */,
+				200000000000000000000025 /* PrivacyInfo.xcprivacy */,
+				200000000000000000000019 /* Plugi.entitlements */,
+				200000000000000000000031 /* AccountSafety.swift */,
+				200000000000000000000030 /* PhotoCamera.swift */,
+				200000000000000000000029 /* ChargerStories.swift */,
+				200000000000000000000028 /* ChargerPhotos.swift */,
+				200000000000000000000005 /* Info-Debug.plist */,
+				200000000000000000000006 /* Info.plist */,
+			);
+			path = Plugi;
+			sourceTree = "<group>";
+		};
+		400000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (200000000000000000000007 /* Plugi.app */);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		500000000000000000000001 /* Plugi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 700000000000000000000002 /* Build configuration list for PBXNativeTarget "Plugi" */;
+			buildPhases = (
+				300000000000000000000001 /* Sources */,
+				300000000000000000000002 /* Frameworks */,
+				300000000000000000000003 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Plugi;
+			packageProductDependencies = (
+				900000000000000000000002 /* GoogleSignIn */,
+				900000000000000000000003 /* GoogleSignInSwift */,
+			);
+			productName = Plugi;
+			productReference = 200000000000000000000007 /* Plugi.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		600000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = 700000000000000000000001 /* Build configuration list for PBXProject "Plugi" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, es, Base);
+			mainGroup = 400000000000000000000001;
+			packageReferences = (900000000000000000000001 /* GoogleSignIn-iOS */);
+			productRefGroup = 400000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (500000000000000000000001 /* Plugi */);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		300000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000024 /* Localizable.xcstrings in Resources */,
+				100000000000000000000027 /* APIErrors.xcstrings in Resources */,
+				100000000000000000000026 /* InfoPlist.xcstrings in Resources */,
+				100000000000000000000025 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		300000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000001 /* PlugiApp.swift in Sources */,
+				100000000000000000000002 /* StationAPI.swift in Sources */,
+				100000000000000000000003 /* StationMapView.swift in Sources */,
+				100000000000000000000010 /* APIClient.swift in Sources */,
+				100000000000000000000011 /* ChargingActions.swift in Sources */,
+				100000000000000000000012 /* AuthSession.swift in Sources */,
+				100000000000000000000013 /* AuthView.swift in Sources */,
+				100000000000000000000014 /* AuthAccountView.swift in Sources */,
+				100000000000000000000015 /* ContactModels.swift in Sources */,
+				100000000000000000000016 /* ContactVehicles.swift in Sources */,
+				100000000000000000000017 /* ContactMessages.swift in Sources */,
+				100000000000000000000018 /* ProviderSignIn.swift in Sources */,
+				100000000000000000000022 /* PrivateVehicle.swift in Sources */,
+				100000000000000000000023 /* FavoritesStore.swift in Sources */,
+				100000000000000000000031 /* AccountSafety.swift in Sources */,
+				100000000000000000000030 /* PhotoCamera.swift in Sources */,
+				100000000000000000000029 /* ChargerStories.swift in Sources */,
+				100000000000000000000028 /* ChargerPhotos.swift in Sources */,
+				100000000000000000000004 /* StationDetailView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		900000000000000000000001 /* GoogleSignIn-iOS */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS.git";
+			requirement = {kind = exactVersion; version = 10.1.0; };
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		900000000000000000000002 /* GoogleSignIn */ = {isa = XCSwiftPackageProductDependency; package = 900000000000000000000001 /* GoogleSignIn-iOS */; productName = GoogleSignIn; };
+		900000000000000000000003 /* GoogleSignInSwift */ = {isa = XCSwiftPackageProductDependency; package = 900000000000000000000001 /* GoogleSignIn-iOS */; productName = GoogleSignInSwift; };
+/* End XCSwiftPackageProductDependency section */
+
+/* Begin XCBuildConfiguration section */
+		800000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		800000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		800000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PLUGI_API_BASE_URL = "http://localhost:3000/api/v1";
+				PLUGI_GOOGLE_IOS_CLIENT_ID = "";
+				PLUGI_GOOGLE_SERVER_CLIENT_ID = "";
+				PLUGI_GOOGLE_REVERSED_CLIENT_ID = "$(PRODUCT_BUNDLE_IDENTIFIER).google-disabled";
+				CODE_SIGN_ENTITLEMENTS = Plugi/Plugi.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Plugi/Info-Debug.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Plugi;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.plugi.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		800000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PLUGI_API_BASE_URL = "";
+				PLUGI_GOOGLE_IOS_CLIENT_ID = "";
+				PLUGI_GOOGLE_SERVER_CLIENT_ID = "";
+				PLUGI_GOOGLE_REVERSED_CLIENT_ID = "$(PRODUCT_BUNDLE_IDENTIFIER).google-disabled";
+				CODE_SIGN_ENTITLEMENTS = Plugi/Plugi.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Plugi/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Plugi;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.plugi.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		700000000000000000000001 /* Build configuration list for PBXProject "Plugi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				800000000000000000000001 /* Debug */,
+				800000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		700000000000000000000002 /* Build configuration list for PBXNativeTarget "Plugi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				800000000000000000000003 /* Debug */,
+				800000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 600000000000000000000001 /* Project object */;
+}

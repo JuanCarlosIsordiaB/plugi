@@ -22,6 +22,21 @@ function sameStation(expected: object) {
     });
   };
 }
+// Station detail adds per-charger photo fields that list responses do not carry.
+function listView(detail: {
+  chargers: { photoCount?: number; latestPhotoThumbnailUrl?: unknown }[];
+}) {
+  return {
+    ...detail,
+    chargers: detail.chargers.map(
+      ({ photoCount, latestPhotoThumbnailUrl, ...charger }) => {
+        expect(photoCount).toBe(0);
+        expect(latestPhotoThumbnailUrl).toBeNull();
+        return charger;
+      },
+    ),
+  };
+}
 const draft = {
   name: 'Community parking',
   address: '10 Example Street',
@@ -77,6 +92,9 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '006_household_connector_types.sql',
         '007_occupied_report_timers.sql',
         '008_station_classification.sql',
+        '009_provider_auth.sql',
+        '009_social_identities.sql',
+        '012_charger_photos.sql',
       ]) {
         await pool.query(
           await readFile(
@@ -120,6 +138,61 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
 
     beforeEach(async () => {
       await pool.query('TRUNCATE station_proposals, charging_stations CASCADE');
+    });
+
+    it('counts the full published Mexican catalog by station location, including states with no chargers', async () => {
+      const path = 'stations/statistics/mexico';
+      const empty = (await get(path).expect(200)).body;
+      expect(empty).toMatchObject({ chargerCount: 0, stationCount: 0 });
+      expect(empty.states).toHaveLength(32);
+      const names = empty.states.map(
+        (state: { name: string }) => state.name,
+      ) as string[];
+      expect(names).toEqual(names.toSorted(new Intl.Collator('es-MX').compare));
+
+      await post('stations')
+        .auth(moderator, { type: 'bearer' })
+        .send(draft)
+        .expect(201);
+      // Station in Texas, one of its chargers in Mexico City.
+      await post('stations')
+        .auth(moderator, { type: 'bearer' })
+        .send({ ...draft, longitude: -106.485, latitude: 31.7619 })
+        .expect(201);
+      await post('station-proposals')
+        .auth(member, { type: 'bearer' })
+        .send(draft)
+        .expect(201);
+      // Multiple stations at the same point exceed the public map's viewport limit.
+      await pool.query(`
+        WITH sites AS (
+          INSERT INTO charging_stations (id, name, address, longitude, latitude)
+          SELECT gen_random_uuid(), 'Fixture', 'Guadalajara', -103.3496, 20.6767
+          FROM generate_series(1, 201) RETURNING id
+        )
+        INSERT INTO station_chargers (id, station_id, position, label)
+        SELECT gen_random_uuid(), id, 0, 'Bay' FROM sites
+      `);
+      const statistics = (await get(path).expect(200)).body;
+      expect(statistics).toMatchObject({
+        chargerCount: 203,
+        stationCount: 202,
+      });
+      expect(statistics.states).toHaveLength(32);
+      expect(statistics.states.slice(0, 2)).toEqual([
+        { code: '14', name: 'Jalisco', chargerCount: 201, stationCount: 201 },
+        {
+          code: '09',
+          name: 'Ciudad de México',
+          chargerCount: 2,
+          stationCount: 1,
+        },
+      ]);
+      expect(statistics.states.slice(2)).toEqual(
+        empty.states.filter(
+          (state: { code: string }) => !['09', '14'].includes(state.code),
+        ),
+      );
     });
 
     it('validates stations against the catalog and returns capped public viewport results, including across the dateline', async () => {
@@ -199,7 +272,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       expect(expanded.body[0].id).toBe(mapped.body[0].id);
       const detail = (await get('stations/' + expanded.body[0].id).expect(200))
         .body;
-      sameStation(detail)({ body: expanded.body[0] });
+      sameStation(listView(detail))({ body: expanded.body[0] });
       expect(expanded.body[0].chargers).toMatchObject([
         {
           latitude: 19.401,
@@ -450,9 +523,11 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         'chargerId',
         'id',
         'occupiedUntil',
+        'photoId',
         'reportedAt',
         'status',
       ]);
+      expect(occupied.body.photoId).toBeNull();
       const broken = await post(
         'stations/' + station.id + '/chargers/' + second.id + '/reports',
       )
@@ -557,7 +632,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         })),
       });
       const expanded = await get('stations?includeChargers=true').expect(200);
-      sameStation(active)({ body: expanded.body[0] });
+      sameStation(listView(active))({ body: expanded.body[0] });
       expect((await get('stations').expect(200)).body[0]).toMatchObject({
         nextStatusChangeAt: first.occupiedUntil,
         counts: active.counts,

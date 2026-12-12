@@ -20,7 +20,7 @@ export function loadMapLibre() {
   return loaded;
 }
 
-// Approximates MapKit's flat, muted standard style with the buscaPila palette.
+// Approximates MapKit's flat, muted standard style with the Plugi palette.
 const LAND = "#f3f2eb";
 const PARK = "#e3ecd2";
 const WATER = "#cfe1e6";

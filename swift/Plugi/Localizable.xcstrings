@@ -1,0 +1,4756 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ""
+          }
+        }
+      }
+    },
+    "%@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        }
+      }
+    },
+    "%@ %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@"
+          }
+        }
+      }
+    },
+    "%@ Changing your password signs you out of all sessions.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Al cambiar la contraseña se cerrarán todas tus sesiones."
+          }
+        }
+      }
+    },
+    "%@ will be registered for driver contact. Other drivers who know it will be able to message you about charging. Your make and model stay private. Confirm only if you own this vehicle. You can remove it anytime under Vehicles registered for driver contact.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se registrará el siguiente identificador para recibir mensajes: %@. Quienes lo conozcan podrán enviarte mensajes sobre recarga. La marca y el modelo seguirán siendo privados. Confirma solo si eres propietario de este vehículo. Puedes quitar el registro en cualquier momento en Vehículos registrados para recibir mensajes de conductores."
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        }
+      }
+    },
+    "%@, %@, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@, %@"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld available": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld disponibles"
+          }
+        }
+      }
+    },
+    "%lld chargers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cargadores"
+          }
+        }
+      }
+    },
+    "%lld chargers · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cargadores · %@"
+          }
+        }
+      }
+    },
+    "%lld occupied": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ocupados"
+          }
+        }
+      }
+    },
+    "%lld stations, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld estaciones, %@"
+          }
+        }
+      }
+    },
+    "%lld · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld · %@"
+          }
+        }
+      }
+    },
+    "%lld · %@, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld · %@, %@"
+          }
+        }
+      }
+    },
+    "%lld/500 · Plain text, without links.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/500 · Solo texto, sin enlaces."
+          }
+        }
+      }
+    },
+    "0 available": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 disponibles"
+          }
+        }
+      }
+    },
+    "1 available": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 disponible"
+          }
+        }
+      }
+    },
+    "1 available in %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 disponible en %@"
+          }
+        }
+      }
+    },
+    "1 charger": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 cargador"
+          }
+        }
+      }
+    },
+    "1 charger · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 cargador · %@"
+          }
+        }
+      }
+    },
+    "1 hr": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 h"
+          }
+        }
+      }
+    },
+    "1 more in %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 más en %@"
+          }
+        }
+      }
+    },
+    "1 occupied": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 ocupado"
+          }
+        }
+      }
+    },
+    "1 station, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 estación, %@"
+          }
+        }
+      }
+    },
+    "14-50": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14-50"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "15 min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 min"
+          }
+        }
+      }
+    },
+    "2 hr": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 h"
+          }
+        }
+      }
+    },
+    "30 min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 min"
+          }
+        }
+      }
+    },
+    "6-digit code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de 6 dígitos"
+          }
+        }
+      }
+    },
+    "A Mexican-issued plate or a VIN is enough; you can enter both. Register only a vehicle you own. Ownership is self-declared. Other drivers can contact you about charging using the identifier you register.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una placa mexicana o un VIN es suficiente. Puedes ingresar ambos. Registra únicamente un vehículo que te pertenezca. Tú declaras que eres su propietario. Otros conductores podrán contactarte sobre la recarga usando el identificador que registres."
+          }
+        }
+      }
+    },
+    "About %lld min remaining": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan aprox. %lld min"
+          }
+        }
+      }
+    },
+    "About 1 min remaining": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda aprox. 1 min"
+          }
+        }
+      }
+    },
+    "Abuse": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abuso"
+          }
+        }
+      }
+    },
+    "Abuse or harassment": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acoso o abuso"
+          }
+        }
+      }
+    },
+    "Account": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta"
+          }
+        }
+      }
+    },
+    "Active sessions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones activas"
+          }
+        }
+      }
+    },
+    "Add Plugi to your authenticator": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrega Plugi a tu app de autenticación"
+          }
+        }
+      }
+    },
+    "Add a private EV": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar un vehículo eléctrico privado"
+          }
+        }
+      }
+    },
+    "Add charger": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar cargador"
+          }
+        }
+      }
+    },
+    "Add photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar foto"
+          }
+        }
+      }
+    },
+    "Add photo of %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar foto de %@"
+          }
+        }
+      }
+    },
+    "Add vehicle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar vehículo"
+          }
+        }
+      }
+    },
+    "Address": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección"
+          }
+        }
+      }
+    },
+    "Agree and continue": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar y continuar"
+          }
+        }
+      }
+    },
+    "All devices, including this one, will need to sign in again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendrás que volver a iniciar sesión en todos los dispositivos, incluido este."
+          }
+        }
+      }
+    },
+    "Allow camera access in Settings to take a photo, or choose one from your library.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite el acceso a la cámara en Configuración para tomar una foto, o elige una de tu galería."
+          }
+        }
+      }
+    },
+    "Allow contact": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir contacto"
+          }
+        }
+      }
+    },
+    "Anyone can report a photo or block its author. We review reports and remove content and accounts that break these rules.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cualquier persona puede reportar una foto o bloquear a su autor. Revisamos los reportes y eliminamos el contenido y las cuentas que incumplen estas reglas."
+          }
+        }
+      }
+    },
+    "Approved": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobada"
+          }
+        }
+      }
+    },
+    "Authenticator": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App de autenticación"
+          }
+        }
+      }
+    },
+    "Authenticator setup QR code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código QR para configurar la app de autenticación"
+          }
+        }
+      }
+    },
+    "Author blocked. Their photos are hidden.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor bloqueado. Ya no verás sus fotos."
+          }
+        }
+      }
+    },
+    "Available": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible"
+          }
+        }
+      }
+    },
+    "Available chargers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargadores disponibles"
+          }
+        }
+      }
+    },
+    "Available · estimate ended": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible · terminó el tiempo estimado"
+          }
+        }
+      }
+    },
+    "Avatar URL": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL de la foto de perfil"
+          }
+        }
+      }
+    },
+    "Back to make and model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a marca y modelo"
+          }
+        }
+      }
+    },
+    "Back to map": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver al mapa"
+          }
+        }
+      }
+    },
+    "Back to sign in": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a iniciar sesión"
+          }
+        }
+      }
+    },
+    "Back to station list": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a la lista de estaciones"
+          }
+        }
+      }
+    },
+    "Block author": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear al autor"
+          }
+        }
+      }
+    },
+    "Block driver": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear conductor"
+          }
+        }
+      }
+    },
+    "Block this driver?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Bloquear a este conductor?"
+          }
+        }
+      }
+    },
+    "Block this photo's author?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Bloquear al autor de esta foto?"
+          }
+        }
+      }
+    },
+    "Blocked %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado el %@"
+          }
+        }
+      }
+    },
+    "Blocked users": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuarios bloqueados"
+          }
+        }
+      }
+    },
+    "CCS Combo 1": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CCS Combo 1"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "CCS Combo 2": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CCS Combo 2"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "CCS1": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CCS1"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "CCS2": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CCS2"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "CHAdeMO": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHAdeMO"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Camera access is off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acceso a la cámara está desactivado"
+          }
+        }
+      }
+    },
+    "Camera preview": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de la cámara"
+          }
+        }
+      }
+    },
+    "Camera unavailable": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara no disponible"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "Cannot reach Plugi. Check your connection and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar con Plugi. Revisa tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Change password": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar contraseña"
+          }
+        }
+      }
+    },
+    "Charger": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargador"
+          }
+        }
+      }
+    },
+    "Charger %lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargador %lld"
+          }
+        }
+      }
+    },
+    "Charger label": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del cargador"
+          }
+        }
+      }
+    },
+    "Charger latitude (optional)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latitud del cargador (opcional)"
+          }
+        }
+      }
+    },
+    "Charger longitude (optional)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longitud del cargador (opcional)"
+          }
+        }
+      }
+    },
+    "Charger map": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa de cargadores"
+          }
+        }
+      }
+    },
+    "Chargers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargadores"
+          }
+        }
+      }
+    },
+    "Charging conversation": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversación sobre recarga"
+          }
+        }
+      }
+    },
+    "Check your connection to Plugi and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa tu conexión con Plugi e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Check your inbox for the verification code.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca el código de verificación en tu bandeja de entrada."
+          }
+        }
+      }
+    },
+    "Checking availability…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando disponibilidad…"
+          }
+        }
+      }
+    },
+    "Checking photo…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisando la foto…"
+          }
+        }
+      }
+    },
+    "Choose": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir"
+          }
+        }
+      }
+    },
+    "Choose a make": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir una marca"
+          }
+        }
+      }
+    },
+    "Choose a model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir un modelo"
+          }
+        }
+      }
+    },
+    "Choose another photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir otra foto"
+          }
+        }
+      }
+    },
+    "Choose another vehicle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir otro vehículo"
+          }
+        }
+      }
+    },
+    "Choose from library": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir de la galería"
+          }
+        }
+      }
+    },
+    "Choose from the catalog": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir del catálogo"
+          }
+        }
+      }
+    },
+    "Choose location on map": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir ubicación en el mapa"
+          }
+        }
+      }
+    },
+    "Choose your EV": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige tu vehículo eléctrico"
+          }
+        }
+      }
+    },
+    "Clear filters": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar filtros"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        }
+      }
+    },
+    "Close camera": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar cámara"
+          }
+        }
+      }
+    },
+    "Close photos": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar fotos"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraída"
+          }
+        }
+      }
+    },
+    "Confirm password": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar contraseña"
+          }
+        }
+      }
+    },
+    "Connect with EV stations and the driving community.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conéctate con estaciones de recarga y con la comunidad de conductores."
+          }
+        }
+      }
+    },
+    "Connector types": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipos de conectores"
+          }
+        }
+      }
+    },
+    "Connector types (%lld)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipos de conectores (%lld)"
+          }
+        }
+      }
+    },
+    "Connector types unavailable": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipos de conectores sin información"
+          }
+        }
+      }
+    },
+    "Contact a driver": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactar a un conductor"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        }
+      }
+    },
+    "Conversation": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversación"
+          }
+        }
+      }
+    },
+    "Conversation actions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de la conversación"
+          }
+        }
+      }
+    },
+    "Conversations": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversaciones"
+          }
+        }
+      }
+    },
+    "Coordinates": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordenadas"
+          }
+        }
+      }
+    },
+    "Could not access your saved sign-in. Unlock your device and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo acceder a tu inicio de sesión guardado. Desbloquea tu dispositivo e inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Could not load stations": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar las estaciones"
+          }
+        }
+      }
+    },
+    "Could not update favorite. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo actualizar el favorito. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Country": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "País"
+          }
+        }
+      }
+    },
+    "Create account": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear cuenta"
+          }
+        }
+      }
+    },
+    "Current password": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraseña actual"
+          }
+        }
+      }
+    },
+    "Delete account": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar cuenta"
+          }
+        }
+      }
+    },
+    "Delete photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar foto"
+          }
+        }
+      }
+    },
+    "Delete this photo?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar esta foto?"
+          }
+        }
+      }
+    },
+    "Delete your account?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar tu cuenta?"
+          }
+        }
+      }
+    },
+    "Deleting account…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminando cuenta…"
+          }
+        }
+      }
+    },
+    "Deleting your account permanently removes your profile, sign-in methods, favorites, vehicles, conversations, photos, reports you filed about photos, and blocks. Charger status reports stay without your name. Every session is signed out.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al eliminar tu cuenta se borran de forma permanente tu perfil, métodos de inicio de sesión, favoritos, vehículos, conversaciones, fotos, reportes de fotos y bloqueos. Los reportes de estado de cargadores se conservan sin tu nombre. Se cerrarán todas tus sesiones."
+          }
+        }
+      }
+    },
+    "Disable two-factor authentication": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar la autenticación de dos factores"
+          }
+        }
+      }
+    },
+    "Disabled": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivada"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Do not include people, faces, license plates, or other private information.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No incluyas personas, rostros, placas ni otra información privada."
+          }
+        }
+      }
+    },
+    "Don't have an account?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No tienes una cuenta?"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "Drivers will lose the option to contact you through this registration.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los conductores ya no podrán contactarte mediante este registro."
+          }
+        }
+      }
+    },
+    "Each changed field needs a value.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa cada campo que hayas modificado."
+          }
+        }
+      }
+    },
+    "Edit private EV": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar vehículo eléctrico privado"
+          }
+        }
+      }
+    },
+    "Edit profile": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar perfil"
+          }
+        }
+      }
+    },
+    "Edit your profile and manage sign-in.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edita tu perfil y administra el inicio de sesión."
+          }
+        }
+      }
+    },
+    "Email": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo electrónico"
+          }
+        }
+      }
+    },
+    "Enabled": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activada"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Enter a duration from 1 to 720 minutes.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa una duración entre 1 y 720 minutos."
+          }
+        }
+      }
+    },
+    "Enter a label and connector types for each charger. Provide both coordinates if you set a charger location.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa un nombre y los tipos de conectores de cada cargador. Si indicas dónde está un cargador, proporciona ambas coordenadas."
+          }
+        }
+      }
+    },
+    "Enter a station name, address, and valid coordinates.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa el nombre de la estación, su dirección y coordenadas válidas."
+          }
+        }
+      }
+    },
+    "Enter make and model manually": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresar marca y modelo manualmente"
+          }
+        }
+      }
+    },
+    "Enter password": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa tu contraseña"
+          }
+        }
+      }
+    },
+    "Enter the 17-character VIN. The letters I, O and Q are excluded.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa el VIN de 17 caracteres. No incluye las letras I, O ni Q."
+          }
+        }
+      }
+    },
+    "Enter the 6-digit code from your authenticator app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa el código de 6 dígitos de tu app de autenticación."
+          }
+        }
+      }
+    },
+    "Enter the code from your authenticator app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa el código de tu app de autenticación."
+          }
+        }
+      }
+    },
+    "Enter the confirmation code sent to %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa el código de confirmación que enviamos a %@."
+          }
+        }
+      }
+    },
+    "Enter the recovery token from your email. %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa la clave de recuperación que recibiste por correo. %@"
+          }
+        }
+      }
+    },
+    "Enter the token from your email and choose a new password.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa la clave que recibiste por correo y elige una nueva contraseña."
+          }
+        }
+      }
+    },
+    "Enter your password to confirm.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa tu contraseña para confirmar."
+          }
+        }
+      }
+    },
+    "Estimate ended": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminó el tiempo estimado"
+          }
+        }
+      }
+    },
+    "Estimated time remaining": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo restante estimado"
+          }
+        }
+      }
+    },
+    "Expand station list": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandir la lista de estaciones"
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandida"
+          }
+        }
+      }
+    },
+    "Find a driver by plate or VIN.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca a un conductor por placa o VIN."
+          }
+        }
+      }
+    },
+    "Find a vehicle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar un vehículo"
+          }
+        }
+      }
+    },
+    "Flash off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flash desactivado"
+          }
+        }
+      }
+    },
+    "Flash on": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flash activado"
+          }
+        }
+      }
+    },
+    "For your security, you must have signed in within the last 10 minutes. If deletion fails, sign out, sign in again, and return here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por tu seguridad, debes haber iniciado sesión en los últimos 10 minutos. Si no se puede eliminar la cuenta, cierra sesión, vuelve a iniciarla y regresa aquí."
+          }
+        }
+      }
+    },
+    "Forgot password": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar contraseña"
+          }
+        }
+      }
+    },
+    "Forgot password?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Olvidaste tu contraseña?"
+          }
+        }
+      }
+    },
+    "GB/T AC": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GB/T AC"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "GB/T DC": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GB/T DC"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Half open": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A medio abrir"
+          }
+        }
+      }
+    },
+    "Hello! How much longer will you be charging?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Hola! ¿Cuánto tiempo más vas a tardar en cargar?"
+          }
+        }
+      }
+    },
+    "Help and support": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda y soporte"
+          }
+        }
+      }
+    },
+    "Hide station list": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar la lista de estaciones"
+          }
+        }
+      }
+    },
+    "Household outlet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacto doméstico"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Identifier": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identificador"
+          }
+        }
+      }
+    },
+    "If the driver replies, the conversation will appear in Messages.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si el conductor responde, la conversación aparecerá en Mensajes."
+          }
+        }
+      }
+    },
+    "If your email is registered, a recovery token will arrive shortly.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tu correo está registrado, recibirás una clave de recuperación en breve."
+          }
+        }
+      }
+    },
+    "In review": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En revisión"
+          }
+        }
+      }
+    },
+    "Inappropriate content": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenido inapropiado"
+          }
+        }
+      }
+    },
+    "Incoming messages appear here. When you contact a driver, the conversation appears after they reply.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí verás los mensajes que recibas. Cuando contactes a otro conductor, la conversación aparecerá después de que responda."
+          }
+        }
+      }
+    },
+    "J1772": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J1772"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Language": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma"
+          }
+        }
+      }
+    },
+    "Last name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apellido"
+          }
+        }
+      }
+    },
+    "Last used %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último uso: %@"
+          }
+        }
+      }
+    },
+    "Latitude": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latitud"
+          }
+        }
+      }
+    },
+    "Let drivers contact me about this EV": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir que me contacten sobre este vehículo"
+          }
+        }
+      }
+    },
+    "Let drivers contact you about this EV?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Permitir que te contacten sobre este vehículo?"
+          }
+        }
+      }
+    },
+    "License plate": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placa"
+          }
+        }
+      }
+    },
+    "Load older conversations": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargar conversaciones anteriores"
+          }
+        }
+      }
+    },
+    "Load older messages": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargar mensajes anteriores"
+          }
+        }
+      }
+    },
+    "Loading EV catalog…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando catálogo de vehículos eléctricos…"
+          }
+        }
+      }
+    },
+    "Loading chargers…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando cargadores…"
+          }
+        }
+      }
+    },
+    "Loading connector types…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando tipos de conectores…"
+          }
+        }
+      }
+    },
+    "Loading conversations…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando conversaciones…"
+          }
+        }
+      }
+    },
+    "Loading messages…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando mensajes…"
+          }
+        }
+      }
+    },
+    "Loading photos…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando fotos…"
+          }
+        }
+      }
+    },
+    "Loading private EV…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando vehículo eléctrico privado…"
+          }
+        }
+      }
+    },
+    "Loading profile…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando perfil…"
+          }
+        }
+      }
+    },
+    "Loading proposals…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando propuestas…"
+          }
+        }
+      }
+    },
+    "Loading stations…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando estaciones…"
+          }
+        }
+      }
+    },
+    "Loading vehicles…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando vehículos…"
+          }
+        }
+      }
+    },
+    "Locating…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando tu ubicación…"
+          }
+        }
+      }
+    },
+    "Location access is off. Allow it in Settings or move the map.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acceso a tu ubicación está desactivado. Habilítalo en Configuración o mueve el mapa."
+          }
+        }
+      }
+    },
+    "Location is restricted on this iPhone. Move the map to choose an area.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acceso a la ubicación está restringido en este iPhone. Mueve el mapa para elegir una zona."
+          }
+        }
+      }
+    },
+    "Location is unavailable. Move the map to choose an area.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación no está disponible. Mueve el mapa para elegir una zona."
+          }
+        }
+      }
+    },
+    "Location timed out. Try again or move the map.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se agotó el tiempo para obtener tu ubicación. Inténtalo de nuevo o mueve el mapa."
+          }
+        }
+      }
+    },
+    "Longitude": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longitud"
+          }
+        }
+      }
+    },
+    "Look up a plate or VIN to send a message.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca por placa o VIN para enviar un mensaje."
+          }
+        }
+      }
+    },
+    "Look up another vehicle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar otro vehículo"
+          }
+        }
+      }
+    },
+    "Look up by": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar por"
+          }
+        }
+      }
+    },
+    "Look up vehicle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar vehículo"
+          }
+        }
+      }
+    },
+    "Looking up…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando…"
+          }
+        }
+      }
+    },
+    "Make": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca"
+          }
+        }
+      }
+    },
+    "Make and model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca y modelo"
+          }
+        }
+      }
+    },
+    "Manage your EV profile and registrations.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administra el perfil y los registros de tu vehículo eléctrico."
+          }
+        }
+      }
+    },
+    "Manage your vehicles, messages, and station activity.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administra tus vehículos, mensajes y actividad en estaciones."
+          }
+        }
+      }
+    },
+    "Map pin %lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcador %lld en el mapa"
+          }
+        }
+      }
+    },
+    "Message": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje"
+          }
+        }
+      }
+    },
+    "Message reported.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se reportó el mensaje."
+          }
+        }
+      }
+    },
+    "Messages": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensajes"
+          }
+        }
+      }
+    },
+    "Mexican plate": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placa mexicana"
+          }
+        }
+      }
+    },
+    "Minutes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutos"
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo"
+          }
+        }
+      }
+    },
+    "My proposals": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis propuestas"
+          }
+        }
+      }
+    },
+    "My vehicles": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis vehículos"
+          }
+        }
+      }
+    },
+    "NACS": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NACS"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "NACS (J3400)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NACS (J3400)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "NEMA 14-50": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEMA 14-50"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        }
+      }
+    },
+    "Nearest to your location first": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las más cercanas a tu ubicación primero"
+          }
+        }
+      }
+    },
+    "New message": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo mensaje"
+          }
+        }
+      }
+    },
+    "New password": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva contraseña"
+          }
+        }
+      }
+    },
+    "New status": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo estado"
+          }
+        }
+      }
+    },
+    "Next estimate: %lld sec remaining": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima estimación: quedan %lld s"
+          }
+        }
+      }
+    },
+    "Next estimate: About %lld min remaining": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima estimación: quedan aprox. %lld min"
+          }
+        }
+      }
+    },
+    "Next in %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente en %@"
+          }
+        }
+      }
+    },
+    "Next occupied estimate ends at %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La próxima estimación de ocupación termina el %@"
+          }
+        }
+      }
+    },
+    "Next photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto siguiente"
+          }
+        }
+      }
+    },
+    "No active sessions.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay sesiones activas."
+          }
+        }
+      }
+    },
+    "No chargers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cargadores"
+          }
+        }
+      }
+    },
+    "No chargers listed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cargadores registrados."
+          }
+        }
+      }
+    },
+    "No connector types available.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay tipos de conectores disponibles."
+          }
+        }
+      }
+    },
+    "No conversations yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay conversaciones"
+          }
+        }
+      }
+    },
+    "No matches": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin coincidencias"
+          }
+        }
+      }
+    },
+    "No matching stations": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay estaciones que coincidan"
+          }
+        }
+      }
+    },
+    "No offensive, sexual, violent, or misleading content. There is no tolerance for objectionable content or abusive users.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se permite contenido ofensivo, sexual, violento o engañoso. No toleramos contenido inaceptable ni usuarios abusivos."
+          }
+        }
+      }
+    },
+    "No photos of %@ yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay fotos de %@."
+          }
+        }
+      }
+    },
+    "No reports": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin reportes"
+          }
+        }
+      }
+    },
+    "No station proposals yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay propuestas de estaciones."
+          }
+        }
+      }
+    },
+    "No stations in this area": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay estaciones en esta zona"
+          }
+        }
+      }
+    },
+    "No vehicle is available for contact with that VIN. Check it and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encontramos un vehículo con ese VIN que acepte mensajes. Revísalo e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "No vehicle is available for contact with that plate. Check the plate or try the VIN.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No encontramos un vehículo con esa placa que acepte mensajes. Revisa la placa o prueba con el VIN."
+          }
+        }
+      }
+    },
+    "Not shown": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No publicada"
+          }
+        }
+      }
+    },
+    "Occupied": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocupado"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Configuración"
+          }
+        }
+      }
+    },
+    "Open in Maps": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir en Mapas"
+          }
+        }
+      }
+    },
+    "Optional identifier": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identificador opcional"
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro"
+          }
+        }
+      }
+    },
+    "Other driver": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro conductor"
+          }
+        }
+      }
+    },
+    "Other session": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra sesión"
+          }
+        }
+      }
+    },
+    "Out of service": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuera de servicio"
+          }
+        }
+      }
+    },
+    "Outlet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacto"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Password": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraseña"
+          }
+        }
+      }
+    },
+    "Password meets requirements": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña cumple con los requisitos"
+          }
+        }
+      }
+    },
+    "Passwords do not match.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las contraseñas no coinciden."
+          }
+        }
+      }
+    },
+    "Paste token from email": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega la clave que recibiste por correo"
+          }
+        }
+      }
+    },
+    "Pending review": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendiente de revisión"
+          }
+        }
+      }
+    },
+    "Photo %lld of %lld of %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto %1$lld de %2$lld de %3$@"
+          }
+        }
+      }
+    },
+    "Photo (optional)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto (opcional)"
+          }
+        }
+      }
+    },
+    "Photo actions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de la foto"
+          }
+        }
+      }
+    },
+    "Photo added. Thanks for showing other drivers this charger.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto agregada. Gracias por ayudar a otros conductores."
+          }
+        }
+      }
+    },
+    "Photo author": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor de la foto"
+          }
+        }
+      }
+    },
+    "Photo deleted.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto eliminada."
+          }
+        }
+      }
+    },
+    "Photo guidelines": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reglas para fotos"
+          }
+        }
+      }
+    },
+    "Photo preview": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de la foto"
+          }
+        }
+      }
+    },
+    "Photo ready to share": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto lista para compartir"
+          }
+        }
+      }
+    },
+    "Photo uploaded": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto subida"
+          }
+        }
+      }
+    },
+    "Photograph the charger, its connectors, or its signage.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotografía el cargador, sus conectores o su señalización."
+          }
+        }
+      }
+    },
+    "Photos from blocked authors are hidden from you.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No verás las fotos de los autores que bloqueaste."
+          }
+        }
+      }
+    },
+    "Photos show other drivers what a charger looks like. Before you share, agree to these guidelines.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fotos muestran a otros conductores cómo es un cargador. Antes de compartir una, acepta estas reglas."
+          }
+        }
+      }
+    },
+    "Plain text, without links.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo texto, sin enlaces."
+          }
+        }
+      }
+    },
+    "Plate": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placa"
+          }
+        }
+      }
+    },
+    "Plate %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placa %@"
+          }
+        }
+      }
+    },
+    "Plate %@•••": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placa %@•••"
+          }
+        }
+      }
+    },
+    "Plate lookup is temporarily unavailable. Try again or use the VIN.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La búsqueda por placa no está disponible por ahora. Inténtalo de nuevo o usa el VIN."
+          }
+        }
+      }
+    },
+    "Plate lookup supports Mexican plates. For other plates, use the VIN.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes buscar placas mexicanas. Si la placa es de otro país, usa el VIN."
+          }
+        }
+      }
+    },
+    "Please wait…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera un momento…"
+          }
+        }
+      }
+    },
+    "Plugi": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugi"
+          }
+        }
+      }
+    },
+    "Plugi home": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio de Plugi"
+          }
+        }
+      }
+    },
+    "Plugi removes location and camera details from your photo before it is uploaded.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugi elimina la ubicación y los datos de la cámara de tu foto antes de subirla."
+          }
+        }
+      }
+    },
+    "Preparing photo…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando la foto…"
+          }
+        }
+      }
+    },
+    "Previous photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto anterior"
+          }
+        }
+      }
+    },
+    "Privacy policy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        }
+      }
+    },
+    "Private EV profile": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil privado del vehículo eléctrico"
+          }
+        }
+      }
+    },
+    "Processing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesando"
+          }
+        }
+      }
+    },
+    "Profile and security": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil y seguridad"
+          }
+        }
+      }
+    },
+    "Proposal details": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles de la propuesta"
+          }
+        }
+      }
+    },
+    "Proposal submitted for review": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La propuesta se envió para su revisión"
+          }
+        }
+      }
+    },
+    "Propose a station": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proponer una estación"
+          }
+        }
+      }
+    },
+    "Re-enter password": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a ingresar la contraseña"
+          }
+        }
+      }
+    },
+    "Recovery token": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave de recuperación"
+          }
+        }
+      }
+    },
+    "Reduce station list height": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducir la altura de la lista de estaciones"
+          }
+        }
+      }
+    },
+    "Refresh chargers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar cargadores"
+          }
+        }
+      }
+    },
+    "Refresh conversation": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar conversación"
+          }
+        }
+      }
+    },
+    "Refresh messages": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar mensajes"
+          }
+        }
+      }
+    },
+    "Refresh stations": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar estaciones"
+          }
+        }
+      }
+    },
+    "Register for driver contact": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar para recibir mensajes de conductores"
+          }
+        }
+      }
+    },
+    "Rejected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazada"
+          }
+        }
+      }
+    },
+    "Reload sessions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a cargar sesiones"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
+          }
+        }
+      }
+    },
+    "Remove charger": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar cargador"
+          }
+        }
+      }
+    },
+    "Remove from favorites": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar de favoritos"
+          }
+        }
+      }
+    },
+    "Remove private EV": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar vehículo eléctrico privado"
+          }
+        }
+      }
+    },
+    "Remove the EV from your private profile?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar el vehículo eléctrico de tu perfil privado?"
+          }
+        }
+      }
+    },
+    "Remove this vehicle?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este vehículo?"
+          }
+        }
+      }
+    },
+    "Remove vehicle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar vehículo"
+          }
+        }
+      }
+    },
+    "Remove vehicle %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar vehículo %@"
+          }
+        }
+      }
+    },
+    "Removed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminada"
+          }
+        }
+      }
+    },
+    "Reply": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder"
+          }
+        }
+      }
+    },
+    "Report charger status": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar el estado de un cargador"
+          }
+        }
+      }
+    },
+    "Report message": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar mensaje"
+          }
+        }
+      }
+    },
+    "Report photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar foto"
+          }
+        }
+      }
+    },
+    "Report status": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar estado"
+          }
+        }
+      }
+    },
+    "Report status for %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar el estado de %@"
+          }
+        }
+      }
+    },
+    "Report submitted. Your photo is waiting for review and appears for others after it is approved.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reporte enviado. Tu foto está en revisión y los demás la verán cuando se apruebe."
+          }
+        }
+      }
+    },
+    "Report this message": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar este mensaje"
+          }
+        }
+      }
+    },
+    "Report this photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar esta foto"
+          }
+        }
+      }
+    },
+    "Reported %lld hr ago": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportado hace %lld h"
+          }
+        }
+      }
+    },
+    "Reported %lld min ago": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportado hace %lld min"
+          }
+        }
+      }
+    },
+    "Reporting…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando reporte…"
+          }
+        }
+      }
+    },
+    "Request accepted": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitud recibida"
+          }
+        }
+      }
+    },
+    "Reset password": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer contraseña"
+          }
+        }
+      }
+    },
+    "Retake": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomar otra"
+          }
+        }
+      }
+    },
+    "Retry": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        }
+      }
+    },
+    "Retry Apple and Google sign-in options": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a cargar las opciones de inicio de sesión con Apple y Google"
+          }
+        }
+      }
+    },
+    "Retry catalog": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a cargar el catálogo"
+          }
+        }
+      }
+    },
+    "Retry private EV": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a cargar el vehículo eléctrico privado"
+          }
+        }
+      }
+    },
+    "Retry saved sign-in": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar el inicio de sesión guardado"
+          }
+        }
+      }
+    },
+    "Review status": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de la revisión"
+          }
+        }
+      }
+    },
+    "Reviewed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisada"
+          }
+        }
+      }
+    },
+    "Save profile": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar perfil"
+          }
+        }
+      }
+    },
+    "Save to favorites": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar en favoritos"
+          }
+        }
+      }
+    },
+    "Save vehicle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar vehículo"
+          }
+        }
+      }
+    },
+    "Save without an identifier": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar sin identificador"
+          }
+        }
+      }
+    },
+    "Save your EV privately or register a vehicle for charging messages.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda tu vehículo eléctrico de forma privada o registra un vehículo para recibir mensajes sobre recarga."
+          }
+        }
+      }
+    },
+    "Saved stations": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estaciones guardadas"
+          }
+        }
+      }
+    },
+    "Saving…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardando…"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
+        }
+      }
+    },
+    "Search & filters": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Búsqueda y filtros"
+          }
+        }
+      }
+    },
+    "Search stations": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar estaciones"
+          }
+        }
+      }
+    },
+    "Searches the visible area": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca en la zona visible"
+          }
+        }
+      }
+    },
+    "Select a reason to submit your report for review.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un motivo para enviar tu reporte a revisión."
+          }
+        }
+      }
+    },
+    "Select a reason. Our team reviews every report.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un motivo. Nuestro equipo revisa cada reporte."
+          }
+        }
+      }
+    },
+    "Selected charger photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto seleccionada del cargador"
+          }
+        }
+      }
+    },
+    "Selected stations": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estaciones seleccionadas"
+          }
+        }
+      }
+    },
+    "Send recovery email": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar correo de recuperación"
+          }
+        }
+      }
+    },
+    "Send reply": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar respuesta"
+          }
+        }
+      }
+    },
+    "Send request": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar solicitud"
+          }
+        }
+      }
+    },
+    "Set up authenticator": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar la app de autenticación"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "Show all stations": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar todas las estaciones"
+          }
+        }
+      }
+    },
+    "Show list": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar lista"
+          }
+        }
+      }
+    },
+    "Show other drivers what this charger looks like.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra a otros conductores cómo es este cargador."
+          }
+        }
+      }
+    },
+    "Show station list": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar la lista de estaciones"
+          }
+        }
+      }
+    },
+    "Showing up to 200 stations. Zoom in to narrow the area.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestran hasta 200 estaciones. Acerca el mapa para reducir la zona."
+          }
+        }
+      }
+    },
+    "Shows private information": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra información privada"
+          }
+        }
+      }
+    },
+    "Shows stations in the list": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra estaciones en la lista"
+          }
+        }
+      }
+    },
+    "Sign in": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión"
+          }
+        }
+      }
+    },
+    "Sign in to report or block": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión para reportar o bloquear"
+          }
+        }
+      }
+    },
+    "Sign out": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar sesión"
+          }
+        }
+      }
+    },
+    "Sign out all sessions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar todas las sesiones"
+          }
+        }
+      }
+    },
+    "Sign out all sessions?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cerrar todas las sesiones?"
+          }
+        }
+      }
+    },
+    "Sign out this session": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar esta sesión"
+          }
+        }
+      }
+    },
+    "Sign out this session?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cerrar esta sesión?"
+          }
+        }
+      }
+    },
+    "Sign up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrarte"
+          }
+        }
+      }
+    },
+    "Signing out…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrando sesión…"
+          }
+        }
+      }
+    },
+    "Six-digit authenticator code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de autenticación de seis dígitos"
+          }
+        }
+      }
+    },
+    "Skip identifier and save EV": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar el vehículo sin identificador"
+          }
+        }
+      }
+    },
+    "Skip vehicle setup": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir la configuración del vehículo"
+          }
+        }
+      }
+    },
+    "Something else": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro motivo"
+          }
+        }
+      }
+    },
+    "Spam": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spam"
+          }
+        }
+      }
+    },
+    "Station": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estación"
+          }
+        }
+      }
+    },
+    "Station location": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación de la estación"
+          }
+        }
+      }
+    },
+    "Station name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre de la estación"
+          }
+        }
+      }
+    },
+    "Station name or address": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre o dirección de la estación"
+          }
+        }
+      }
+    },
+    "Stations in view": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estaciones en el mapa"
+          }
+        }
+      }
+    },
+    "Status checked %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado verificado el %@"
+          }
+        }
+      }
+    },
+    "Submit proposal": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar propuesta"
+          }
+        }
+      }
+    },
+    "Submit report": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar reporte"
+          }
+        }
+      }
+    },
+    "Submitted": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviada"
+          }
+        }
+      }
+    },
+    "Submitted %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviada el %@"
+          }
+        }
+      }
+    },
+    "Submitting…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando…"
+          }
+        }
+      }
+    },
+    "Suggest a station and track its review.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sugiere una estación y consulta el estado de su revisión."
+          }
+        }
+      }
+    },
+    "Switch camera": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar de cámara"
+          }
+        }
+      }
+    },
+    "Take photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomar foto"
+          }
+        }
+      }
+    },
+    "Tap the map to choose a location.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el mapa para elegir una ubicación."
+          }
+        }
+      }
+    },
+    "Thanks. We will review this photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gracias. Revisaremos esta foto."
+          }
+        }
+      }
+    },
+    "The Plugi server URL is missing or invalid.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La URL del servidor de Plugi no se configuró o es inválida."
+          }
+        }
+      }
+    },
+    "The Plugi server could not use this request.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor de Plugi no pudo procesar la solicitud."
+          }
+        }
+      }
+    },
+    "The Plugi server returned an unexpected response.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor de Plugi devolvió una respuesta inesperada."
+          }
+        }
+      }
+    },
+    "The catalog is unavailable. Retry or enter your EV manually.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El catálogo no está disponible. Inténtalo de nuevo o ingresa los datos de tu vehículo manualmente."
+          }
+        }
+      }
+    },
+    "The photo could not be taken. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo tomar la foto. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "The request could not be completed. Please try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo completar la solicitud. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "The selected session will need to sign in again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendrás que volver a iniciar sesión en el dispositivo seleccionado."
+          }
+        }
+      }
+    },
+    "Their photos will be visible to you again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volverás a ver sus fotos."
+          }
+        }
+      }
+    },
+    "There are no visible messages in this conversation.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay mensajes visibles en esta conversación."
+          }
+        }
+      }
+    },
+    "These details are stored privately in your account. Saving this profile does not register your EV for driver contact. Manage driver contact registrations separately.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estos datos se guardan de forma privada en tu cuenta. Para recibir mensajes de otros conductores sobre este vehículo, regístralo por separado."
+          }
+        }
+      }
+    },
+    "This cannot be undone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta acción no se puede deshacer"
+          }
+        }
+      }
+    },
+    "This device has no camera available. Choose a photo from your library instead.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no tiene una cámara disponible. Elige una foto de tu galería."
+          }
+        }
+      }
+    },
+    "This permanently removes your photo from this charger.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto se eliminará de este cargador de forma permanente."
+          }
+        }
+      }
+    },
+    "This photo could not be loaded.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar esta foto."
+          }
+        }
+      }
+    },
+    "This photo could not be read. Choose another photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer esta foto. Elige otra."
+          }
+        }
+      }
+    },
+    "This photo did not pass our content check, so it will not be shown.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto no pasó nuestra revisión de contenido, así que no se publicará."
+          }
+        }
+      }
+    },
+    "This photo did not pass our content check, so it will not be shown. Submit again to send your report without it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto no pasó nuestra revisión de contenido, así que no se publicará. Envía de nuevo para mandar tu reporte sin ella."
+          }
+        }
+      }
+    },
+    "This plate lookup expired. Look up the plate again to continue with your saved message.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La búsqueda de esta placa caducó. Busca la placa de nuevo para continuar con el mensaje que guardaste."
+          }
+        }
+      }
+    },
+    "This session": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta sesión"
+          }
+        }
+      }
+    },
+    "This station is no longer available.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta estación ya no está disponible."
+          }
+        }
+      }
+    },
+    "This stops both of you from sending each other charging messages.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno de los dos podrá enviarle al otro mensajes sobre recarga."
+          }
+        }
+      }
+    },
+    "Try a different station name or address, or clear the filters.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba con otro nombre o dirección, o borra los filtros."
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "Two-factor authentication": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autenticación de dos factores"
+          }
+        }
+      }
+    },
+    "Type 1 (J1772)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo 1 (J1772)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Type 2": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo 2"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Type 2 (Mennekes)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo 2 (Mennekes)"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Unblock": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
+          }
+        }
+      }
+    },
+    "Unblock this author?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desbloquear a este autor?"
+          }
+        }
+      }
+    },
+    "Unreported": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin reportes"
+          }
+        }
+      }
+    },
+    "Updating password…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizando contraseña…"
+          }
+        }
+      }
+    },
+    "Uploading photo… %lld%%": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subiendo la foto… %lld%%"
+          }
+        }
+      }
+    },
+    "Use 1 to 12 letters or numbers. Spaces and hyphens are allowed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa de 1 a 12 letras o números. Se permiten espacios y guiones."
+          }
+        }
+      }
+    },
+    "Use 8–128 characters with uppercase and lowercase letters, a number, and a symbol.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa de 8 a 128 caracteres, incluyendo mayúsculas, minúsculas, un número y un símbolo."
+          }
+        }
+      }
+    },
+    "Use location": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar ubicación"
+          }
+        }
+      }
+    },
+    "Use my location": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar mi ubicación"
+          }
+        }
+      }
+    },
+    "Use photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar foto"
+          }
+        }
+      }
+    },
+    "Use this setup key if you cannot scan the code.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa esta clave de configuración si no puedes escanear el código."
+          }
+        }
+      }
+    },
+    "Use up to 80 characters for each name.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa hasta 80 caracteres para cada nombre."
+          }
+        }
+      }
+    },
+    "VIN": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VIN"
+          }
+        }
+      }
+    },
+    "VIN ending in %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VIN que termina en %@"
+          }
+        }
+      }
+    },
+    "Vehicle": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vehículo"
+          }
+        }
+      }
+    },
+    "Vehicle added.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se agregó el vehículo."
+          }
+        }
+      }
+    },
+    "Vehicle identifier": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identificador del vehículo"
+          }
+        }
+      }
+    },
+    "Vehicle removed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminó el vehículo."
+          }
+        }
+      }
+    },
+    "Vehicles registered for driver contact": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vehículos registrados para recibir mensajes de conductores"
+          }
+        }
+      }
+    },
+    "Verification code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de verificación"
+          }
+        }
+      }
+    },
+    "Verify and enable": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar y activar"
+          }
+        }
+      }
+    },
+    "Verify code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar código"
+          }
+        }
+      }
+    },
+    "Verify your email": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica tu correo electrónico"
+          }
+        }
+      }
+    },
+    "Verify your sign-in": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica tu inicio de sesión"
+          }
+        }
+      }
+    },
+    "View %lld charger photos": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver %lld fotos del cargador"
+          }
+        }
+      }
+    },
+    "View 1 charger photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver 1 foto del cargador"
+          }
+        }
+      }
+    },
+    "View messages": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver mensajes"
+          }
+        }
+      }
+    },
+    "View published station": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver estación publicada"
+          }
+        }
+      }
+    },
+    "We'll send a recovery code to your email address.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te enviaremos un código de recuperación por correo electrónico."
+          }
+        }
+      }
+    },
+    "Write a charging message": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe un mensaje sobre la recarga"
+          }
+        }
+      }
+    },
+    "Write a reply": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe una respuesta"
+          }
+        }
+      }
+    },
+    "Yesterday": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayer"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú"
+          }
+        }
+      }
+    },
+    "You blocked this driver.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueaste a este conductor."
+          }
+        }
+      }
+    },
+    "You can add or change your EV later in My vehicles.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes agregar o modificar tu vehículo eléctrico después en Mis vehículos."
+          }
+        }
+      }
+    },
+    "You have not blocked anyone.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No has bloqueado a nadie."
+          }
+        }
+      }
+    },
+    "You haven't saved any stations yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no has guardado estaciones."
+          }
+        }
+      }
+    },
+    "You haven’t registered a vehicle yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no has registrado ningún vehículo."
+          }
+        }
+      }
+    },
+    "You will no longer see photos from this author. You can unblock them in Account → Profile and security → Blocked users.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no verás las fotos de este autor. Puedes desbloquearlo en Cuenta → Perfil y seguridad → Usuarios bloqueados."
+          }
+        }
+      }
+    },
+    "Your account and its data will be permanently deleted.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cuenta y sus datos se eliminarán de forma permanente."
+          }
+        }
+      }
+    },
+    "Your garage": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cochera"
+          }
+        }
+      }
+    },
+    "Your location": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu ubicación"
+          }
+        }
+      }
+    },
+    "Your location is unavailable. Try again or move the map.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu ubicación no está disponible. Inténtalo de nuevo o mueve el mapa."
+          }
+        }
+      }
+    },
+    "Your name": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu nombre"
+          }
+        }
+      }
+    },
+    "Your password was updated. Sign in with your new password.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu contraseña se actualizó. Inicia sesión con tu nueva contraseña."
+          }
+        }
+      }
+    },
+    "Your photo is still processing.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto todavía se está procesando."
+          }
+        }
+      }
+    },
+    "Your photo is waiting for review. It appears for others after it is approved.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto está en revisión. Los demás la verán cuando se apruebe."
+          }
+        }
+      }
+    },
+    "Your photo · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto · %@"
+          }
+        }
+      }
+    },
+    "Your private EV profile has %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El perfil privado de tu vehículo eléctrico tiene este identificador: %@."
+          }
+        }
+      }
+    },
+    "Zoom out or move the map to explore another area.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aleja o mueve el mapa para explorar otra zona."
+          }
+        }
+      }
+    },
+    "Zooms in on these chargers": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca el mapa a estos cargadores"
+          }
+        }
+      }
+    },
+    "min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min"
+          }
+        }
+      }
+    },
+    "name@example.com": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nombre@ejemplo.com"
+          }
+        }
+      }
+    },
+    "or": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

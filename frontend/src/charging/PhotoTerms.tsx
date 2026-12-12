@@ -1,3 +1,4 @@
+import { errorMessage, type Message, useLanguage } from '../i18n/language';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -10,7 +11,7 @@ export class PhotoTermsDeclined extends Error {
   constructor() { super('Accept the photo guidelines to add photos.'); }
 }
 
-const rules = [
+const rules: Message[] = [
   'Only photograph the charger, its connectors, screen, or signage.',
   'Do not include people, faces, license plates, or other private information.',
   'No sexual, violent, hateful, or harassing content. There is no tolerance for objectionable content or abusive users.',
@@ -48,9 +49,10 @@ export function usePhotoTermsGate() {
 }
 
 function PhotoTermsSheet({ visible, onAccepted, onDeclined }: { visible: boolean; onAccepted: () => void; onDeclined: () => void }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   async function accept() {
     setSaving(true);
@@ -59,7 +61,7 @@ function PhotoTermsSheet({ visible, onAccepted, onDeclined }: { visible: boolean
       await acceptPhotoTerms();
       onAccepted();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not save. Try again.');
+      setError(cause);
     } finally {
       setSaving(false);
     }
@@ -69,26 +71,26 @@ function PhotoTermsSheet({ visible, onAccepted, onDeclined }: { visible: boolean
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onDeclined}>
       <View style={[styles.root, { paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.header}>
-          <Text style={styles.title} accessibilityRole="header">Photo guidelines</Text>
-          <TouchableOpacity onPress={onDeclined} style={styles.close} accessibilityLabel="Close" accessibilityRole="button">
+          <Text style={styles.title} accessibilityRole="header">{t("Photo guidelines")}</Text>
+          <TouchableOpacity onPress={onDeclined} style={styles.close} accessibilityLabel={t("Close")} accessibilityRole="button">
             <Ionicons name="close" size={20} color={P.ink} />
           </TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={styles.body}>
-          <Text style={styles.lead}>Charger photos help drivers recognize the right charger. Before you add one, agree to these rules.</Text>
+          <Text style={styles.lead}>{t("Charger photos help drivers recognize the right charger. Before you add one, agree to these rules.")}</Text>
           {rules.map(rule => (
             <View key={rule} style={styles.rule}>
               <Ionicons name="checkmark-circle" size={18} color={P.green} />
-              <Text style={styles.ruleText}>{rule}</Text>
+              <Text style={styles.ruleText}>{t(rule)}</Text>
             </View>
           ))}
         </ScrollView>
-        {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+        {error != null && <Text style={styles.error} accessibilityRole="alert">{errorMessage(t, error)}</Text>}
         <TouchableOpacity style={styles.primary} onPress={accept} disabled={saving} accessibilityRole="button">
-          {saving ? <ActivityIndicator color={P.ink} /> : <Text style={styles.primaryText}>I agree</Text>}
+          {saving ? <ActivityIndicator color={P.ink} /> : <Text style={styles.primaryText}>{t("I agree")}</Text>}
         </TouchableOpacity>
         <TouchableOpacity style={styles.secondary} onPress={onDeclined} disabled={saving} accessibilityRole="button">
-          <Text style={styles.secondaryText}>Not now</Text>
+          <Text style={styles.secondaryText}>{t("Not now")}</Text>
         </TouchableOpacity>
       </View>
     </Modal>

@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { PageTitle } from "@/lib/i18n/LanguageProvider";
 import { Suspense } from "react";
 import { AuthScreen } from "@/components/auth/AuthScreen";
 
-export const metadata: Metadata = { title: "Forgot password" };
-
 export default function Page() {
   return (
-    <Suspense>
-      <AuthScreen initial="forgot" />
-    </Suspense>
+    <>
+      <PageTitle text="Forgot password" />
+      <Suspense>
+        <AuthScreen initial="forgot" />
+      </Suspense>
+    </>
   );
 }

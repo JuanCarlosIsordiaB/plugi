@@ -1,4 +1,4 @@
-name: buscapila
+name: plugi
 services:
   database:
     image: postgres:18
@@ -16,5 +16,76 @@ services:
       timeout: 5s
       retries: 12
       start_period: 10s
+
+  # Local S3-compatible stand-in for Cloudflare R2 (charger photos). Development only.
+  # The fallback credentials match the backend's non-production defaults; both stay on loopback.
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${R2_ACCESS_KEY_ID:-plugi-dev}
+      MINIO_ROOT_PASSWORD: ${R2_SECRET_ACCESS_KEY:-plugi-dev-secret}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      # The image has bash but no curl or wget.
+      test:
+        - CMD
+        - bash
+        - -c
+        - 'exec 3<>/dev/tcp/127.0.0.1/9000 && printf "GET /minio/health/live HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 && read -r status <&3 && [[ $$status == *" 200 "* ]]'
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  # One-shot steps: create the photo bucket, allow anonymous reads of the photos/
+  # prefix only (production must likewise expose only photos/ publicly), and expire
+  # abandoned originals under uploads/ after one day. Production R2 needs the same
+  # lifecycle rule configured in Cloudflare. `mc ilm rule add` has no stable ID, so
+  # the expiry is applied as add -> remove all -> add to stay idempotent on re-runs.
+  minio-bucket: &minio-init
+    image: cgr.dev/chainguard/minio-client:latest
+    command: ["mb", "--ignore-existing", "local/${R2_BUCKET:-plugi-photos}"]
+    environment:
+      MC_HOST_local: http://${R2_ACCESS_KEY_ID:-plugi-dev}:${R2_SECRET_ACCESS_KEY:-plugi-dev-secret}@minio:9000
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+
+  minio-public-photos:
+    <<: *minio-init
+    command: ["anonymous", "set", "download", "local/${R2_BUCKET:-plugi-photos}/photos"]
+    depends_on:
+      minio-bucket:
+        condition: service_completed_successfully
+
+  # Ensures a lifecycle configuration exists so the removal below cannot fail.
+  minio-uploads-expiry-seed:
+    <<: *minio-init
+    command: ["ilm", "rule", "add", "--expire-days", "1", "--prefix", "uploads/", "local/${R2_BUCKET:-plugi-photos}"]
+    depends_on:
+      minio-public-photos:
+        condition: service_completed_successfully
+
+  minio-uploads-expiry-reset:
+    <<: *minio-init
+    command: ["ilm", "rule", "rm", "--all", "--force", "local/${R2_BUCKET:-plugi-photos}"]
+    depends_on:
+      minio-uploads-expiry-seed:
+        condition: service_completed_successfully
+
+  minio-uploads-expiry:
+    <<: *minio-init
+    command: ["ilm", "rule", "add", "--expire-days", "1", "--prefix", "uploads/", "local/${R2_BUCKET:-plugi-photos}"]
+    depends_on:
+      minio-uploads-expiry-reset:
+        condition: service_completed_successfully
+
 volumes:
   postgres_data:
+  minio_data:

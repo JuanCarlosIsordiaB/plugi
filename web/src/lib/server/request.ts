@@ -19,7 +19,7 @@ export function isSameOrigin(request: Request): boolean {
 }
 
 export function forbiddenOrigin(): Response {
-  return jsonResponse({ message: "This request must come from the buscaPila web app." }, 403);
+  return jsonResponse({ message: "This request must come from the Plugi web app." }, 403);
 }
 
 /**

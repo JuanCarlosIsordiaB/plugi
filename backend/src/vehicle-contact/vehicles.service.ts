@@ -7,18 +7,12 @@ import {
 } from '@nestjs/common';
 import { Sessions } from '../auth/session.service.js';
 import { consumeBudget, limited } from './contact-budget.js';
-import { registration } from './input.js';
+import { type Registration, registration } from './input.js';
 import { lockMexicanPlate } from './plate-contact.js';
 
 const columns =
   'id, vin, plate, plate_country AS "plateCountry", plate_region AS "plateRegion"';
-export interface Vehicle {
-  id: string;
-  vin: string;
-  plate: string;
-  plateCountry: string;
-  plateRegion: string;
-}
+export type Vehicle = { id: string } & Registration;
 
 @Injectable()
 export class Vehicles {
@@ -43,13 +37,14 @@ export class Vehicles {
     if (!allowed) limited();
     const vehicle = registration(input);
     return this.sessions.authenticated(header, async (client, user) => {
-      if (vehicle.plateCountry === 'MX')
+      if (vehicle.plate !== null && vehicle.plateCountry === 'MX')
         await lockMexicanPlate(client, vehicle.plate);
       const result = await client.query<Vehicle>(
         `INSERT INTO contact_vehicles(id,owner_id,vin,plate,plate_country,plate_region)
          SELECT $1,$2,$3,$4,$5,$6 WHERE NOT EXISTS (
-           SELECT 1 FROM contact_vehicles WHERE $5='MX' AND plate_country='MX'
-             AND plate=$4 AND ($6='' OR plate_region='')
+           -- A NULL plate (VIN-only registration) never matches this clause.
+           SELECT 1 FROM contact_vehicles WHERE $5::text='MX' AND plate_country='MX'
+             AND plate=$4::text AND ($6::text='' OR plate_region='')
          ) ON CONFLICT DO NOTHING RETURNING ` + columns,
         [
           randomUUID(),

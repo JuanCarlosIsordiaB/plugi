@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Plugi uses the camera when you choose Add photo to show what a charger looks like.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Plugi uses your location when you tap Use my location to show nearby charging stations.</string>
+	<key>GIDClientID</key>
+	<string>$(PLUGI_GOOGLE_IOS_CLIENT_ID)</string>
+	<key>GIDServerClientID</key>
+	<string>$(PLUGI_GOOGLE_SERVER_CLIENT_ID)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(PLUGI_GOOGLE_REVERSED_CLIENT_ID)</string>
+			</array>
+		</dict>
+	</array>
+	<key>PlugiAPIBaseURL</key>
+	<string>$(PLUGI_API_BASE_URL)</string>
+</dict>
+</plist>

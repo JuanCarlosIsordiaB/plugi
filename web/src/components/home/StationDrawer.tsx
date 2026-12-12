@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { ChevronDown, ChevronUp, PanelLeftClose, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
 import { cx } from "@/lib/cx";
@@ -36,6 +37,7 @@ interface DragState {
 
 /** Port of StationMapView.stationDrawer: grip, title with count badge, three detents and momentum drag. */
 export function StationDrawer(props: StationDrawerProps) {
+  const { t, locale } = useLanguage();
   const { mode, heights, detent, onDetent, onGripHeight, title, count, onRefresh, reduceMotion, onHide, panelId, hideButtonRef, children } = props;
   const header = useRef<HTMLDivElement>(null);
   const drag = useRef<DragState | null>(null);
@@ -100,7 +102,7 @@ export function StationDrawer(props: StationDrawerProps) {
   };
 
   return (
-    <section id={panelId} className={cx(styles.drawer, side && styles.drawerSide)} style={style} aria-label="Stations">
+    <section id={panelId} className={cx(styles.drawer, side && styles.drawerSide)} style={style} aria-label={t("Stations")}>
       <div
         ref={header}
         className={styles.drawerHeader}
@@ -113,27 +115,27 @@ export function StationDrawer(props: StationDrawerProps) {
         <div className={styles.drawerHeaderRow}>
           <h2 className={styles.drawerTitle} aria-live="polite">
             <span className={styles.drawerTitleText}>{title}</span>
-            {count !== null && <span className={styles.countBadge} aria-label={`${count} stations`}>{count.toLocaleString("en-US")}</span>}
-            {!side && <span className="visually-hidden">, {DETENT_TITLES[detent]}</span>}
+            {count !== null && <span className={styles.countBadge} aria-label={t(count === 1 ? "{0} station" : "{0} stations", count)}>{count.toLocaleString(locale)}</span>}
+            {!side && <span className="visually-hidden">, {t(DETENT_TITLES[detent])}</span>}
           </h2>
           <div className={styles.drawerActions}>
             {!side && detent === 0 ? (
-              <button type="button" className={styles.showList} onClick={() => onDetent(1)} aria-label="Show station list">
-                <span><ChevronUp size={16} strokeWidth={2.6} aria-hidden />Show list</span>
+              <button type="button" className={styles.showList} onClick={() => onDetent(1)} aria-label={t("Show station list")}>
+                <span><ChevronUp size={16} strokeWidth={2.6} aria-hidden />{t("Show list")}</span>
               </button>
             ) : (
               <>
-                <DrawerButton label="Refresh stations" onClick={onRefresh}><RefreshCw size={14} strokeWidth={2.6} /></DrawerButton>
+                <DrawerButton label={t("Refresh stations")} onClick={onRefresh}><RefreshCw size={14} strokeWidth={2.6} /></DrawerButton>
                 {!side && (
-                  <DrawerButton label={detent === 1 ? "Hide station list" : "Reduce station list height"} onClick={() => onDetent((detent - 1) as Detent)}>
+                  <DrawerButton label={detent === 1 ? t("Hide station list") : t("Reduce station list height")} onClick={() => onDetent((detent - 1) as Detent)}>
                     <ChevronDown size={16} strokeWidth={2.6} />
                   </DrawerButton>
                 )}
                 {!side && detent === 1 && (
-                  <DrawerButton label="Expand station list" onClick={() => onDetent(2)}><ChevronUp size={16} strokeWidth={2.6} /></DrawerButton>
+                  <DrawerButton label={t("Expand station list")} onClick={() => onDetent(2)}><ChevronUp size={16} strokeWidth={2.6} /></DrawerButton>
                 )}
                 {side && onHide && (
-                  <DrawerButton ref={hideButtonRef} label="Hide station list" onClick={onHide} expanded controls={panelId}>
+                  <DrawerButton ref={hideButtonRef} label={t("Hide station list")} onClick={onHide} expanded controls={panelId}>
                     <PanelLeftClose size={16} strokeWidth={2.4} />
                   </DrawerButton>
                 )}

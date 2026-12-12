@@ -1,6 +1,9 @@
 "use client";
 
-import { ArrowUp, ChevronLeft, CircleEllipsis, Hand, RefreshCw } from "lucide-react";
+import { dateTimeLabel } from "@/lib/i18n/format";
+import type { CopyKey } from "@/lib/i18n/messages";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { ArrowUp, CircleEllipsis, Hand, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -8,9 +11,9 @@ import { Feedback } from "@/components/community/Feedback";
 import { ChoiceDialog } from "@/components/ui/ChoiceDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Progress } from "@/components/ui/controls";
-import { api, errorMessage, isAbort } from "@/lib/client";
+import { BackButton } from "@/components/ui/SheetPage";
+import { api, errorFeedback, isAbort, type FeedbackMessage } from "@/lib/client";
 import {
-  contactTimestamp,
   MESSAGE_LIMIT,
   REPORT_REASONS,
   THREAD_PAGE,
@@ -26,7 +29,7 @@ import styles from "@/components/community/community.module.css";
 // Conversations blocked in this browser tab, like AuthSession.blockedConversationIDs on iOS.
 const blockedConversations = new Set<string>();
 
-const REASON_CHOICES = REPORT_REASONS.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
+const REASON_LABELS: Record<ReportReason, CopyKey> = { abuse: "Abuse", spam: "Spam", other: "Other" };
 
 function threadPath(id: string, before?: string) {
   return "vehicle-contact/conversations/" + id + (before ? "?before=" + encodeURIComponent(before) : "");
@@ -48,6 +51,7 @@ function replyText(draft: string) {
 
 /** Route entry: validates the conversation ID from the URL. */
 export function ThreadScreen() {
+  const { t } = useLanguage();
   const params = useParams<{ id: string }>();
   const id = typeof params.id === "string" ? params.id.toLowerCase() : "";
   if (!validId(id)) {
@@ -55,8 +59,10 @@ export function ThreadScreen() {
       <>
         <ThreadBar />
         <div className={styles.column}>
-          <Feedback text="This conversation is no longer available." error />
-          <Link href="/messages" className={styles.secondary}>Back to Messages</Link>
+          <div className={styles.actions}>
+            <Feedback text={t("This conversation is no longer available.")} error />
+            <Link href="/messages" className={styles.secondary}>{t("Back to Messages")}</Link>
+          </div>
         </div>
       </>
     );
@@ -65,13 +71,11 @@ export function ThreadScreen() {
 }
 
 function ThreadBar({ children }: { children?: ReactNode }) {
+  const { t } = useLanguage();
   return (
-    <nav className={styles.navBar} aria-label="Conversation">
-      <Link href="/messages" className={styles.navLink}>
-        <ChevronLeft size={22} strokeWidth={2.4} aria-hidden />
-        <span>Messages</span>
-      </Link>
-      <h1 className={styles.navTitle}>Conversation</h1>
+    <nav className={styles.navBar} aria-label={t("Conversation")}>
+      <BackButton href="/messages" label="Messages" />
+      <h1 className={styles.navTitle}>{t("Conversation")}</h1>
       <div>{children}</div>
     </nav>
   );
@@ -79,12 +83,13 @@ function ThreadBar({ children }: { children?: ReactNode }) {
 
 /** Port of ContactThreadView and ContactBubble. */
 function Thread({ id }: { id: string }) {
+  const { t, language } = useLanguage();
   const [messages, setMessages] = useState<ContactMessage[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<{ message: string; before?: string } | null>(null);
+  const [loadError, setLoadError] = useState<{ message: FeedbackMessage; before?: string } | null>(null);
   const [mutating, setMutating] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<FeedbackMessage | null>(null);
   const [draft, setDraft] = useState("");
   const [blocked, setBlocked] = useState(() => blockedConversations.has(id));
   const [confirmBlock, setConfirmBlock] = useState(false);
@@ -92,7 +97,7 @@ function Thread({ id }: { id: string }) {
   const [reportTarget, setReportTarget] = useState<string | null>(null);
   const [reporting, setReporting] = useState<string | null>(null);
   const [reported, setReported] = useState<ReadonlySet<string>>(() => new Set());
-  const [reportErrors, setReportErrors] = useState<Readonly<Record<string, string>>>({});
+  const [reportErrors, setReportErrors] = useState<Readonly<Record<string, FeedbackMessage>>>({});
   const busy = useRef(true);
   const end = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -110,7 +115,7 @@ function Thread({ id }: { id: string }) {
         setCursor(nextCursor(list));
       })
       .catch((reason: unknown) => {
-        if (!isAbort(reason)) setLoadError({ message: reason instanceof Error && reason.message === "invalid" ? "The conversation could not be read. Try again." : errorMessage(reason) });
+        if (!isAbort(reason)) setLoadError({ message: reason instanceof Error && reason.message === "invalid" ? "The conversation could not be read. Try again." : errorFeedback(reason) });
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -159,7 +164,7 @@ function Thread({ id }: { id: string }) {
       }
       setCursor(nextCursor(list));
     } catch (reason) {
-      const message = reason instanceof Error && reason.message === "invalid" ? "The conversation could not be read. Try again." : errorMessage(reason);
+      const message = reason instanceof Error && reason.message === "invalid" ? "The conversation could not be read. Try again." : errorFeedback(reason);
       setLoadError({ message, before });
     } finally {
       busy.current = false;
@@ -176,7 +181,7 @@ function Thread({ id }: { id: string }) {
       setDraft("");
       if (sent && typeof sent.id === "string") setMessages((current) => [...(current ?? []), sent]);
     } catch (reason) {
-      setActionError(errorMessage(reason));
+      setActionError(errorFeedback(reason));
     } finally {
       setMutating(false);
     }
@@ -193,7 +198,7 @@ function Thread({ id }: { id: string }) {
       setBlocked(true);
       setDraft("");
     } catch (reason) {
-      setActionError(errorMessage(reason));
+      setActionError(errorFeedback(reason));
     } finally {
       setMutating(false);
     }
@@ -212,7 +217,7 @@ function Thread({ id }: { id: string }) {
       await api(`vehicle-contact/messages/${messageId}/report`, { method: "POST", body: { reason } });
       setReported((current) => new Set(current).add(messageId));
     } catch (failure) {
-      setReportErrors((current) => ({ ...current, [messageId]: errorMessage(failure) }));
+      setReportErrors((current) => ({ ...current, [messageId]: errorFeedback(failure) }));
     } finally {
       setReporting(null);
     }
@@ -229,7 +234,7 @@ function Thread({ id }: { id: string }) {
   return (
     <>
       <ThreadBar>
-        <button type="button" className={styles.iconButton} onClick={() => void load()} disabled={loading || mutating} aria-label="Refresh conversation">
+        <button type="button" className={styles.iconButton} onClick={() => void load()} disabled={loading || mutating} aria-label={t("Refresh conversation")}>
           <RefreshCw size={20} strokeWidth={2.2} aria-hidden />
         </button>
         {messages && !blocked && (
@@ -239,7 +244,7 @@ function Thread({ id }: { id: string }) {
               className={styles.iconButton}
               onClick={() => setMenuOpen((open) => !open)}
               disabled={loading || mutating}
-              aria-label="Conversation actions"
+              aria-label={t("Conversation actions")}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
             >
@@ -258,7 +263,7 @@ function Thread({ id }: { id: string }) {
                   }}
                 >
                   <Hand size={18} aria-hidden />
-                  Block driver
+                  {t("Block driver")}
                 </button>
               </div>
             )}
@@ -268,29 +273,32 @@ function Thread({ id }: { id: string }) {
 
       <div className={styles.thread} aria-busy={loading}>
         {loadError ? (
-          <>
+          <div className={styles.actions}>
             <Feedback text={loadError.message} error />
-            <button type="button" className={styles.secondary} onClick={() => void load(loadError.before)} disabled={loading || mutating}>Retry</button>
-          </>
+            <button type="button" className={styles.secondary} onClick={() => void load(loadError.before)} disabled={loading || mutating}>{t("Retry")}</button>
+            {!messages && <Link href="/messages" className={styles.textLink}>{t("Back to Messages")}</Link>}
+          </div>
         ) : cursor ? (
-          <button type="button" className={styles.secondary} onClick={() => void load(cursor)} disabled={loading || mutating}>Load older messages</button>
+          <button type="button" className={styles.secondary} onClick={() => void load(cursor)} disabled={loading || mutating}>{t("Load older messages")}</button>
         ) : null}
         {loading && <Progress label="Loading messages…" />}
 
         {messages && messages.length === 0 && (
-          <p className={styles.muted}>There are no visible messages in this conversation.</p>
+          <p className={styles.muted} style={{ textAlign: "center", padding: "24px 0" }}>{t("There are no visible messages in this conversation.")}</p>
         )}
         {messages && messages.length > 0 && (
-          <ol style={{ display: "flex", flexDirection: "column", gap: 10, listStyle: "none", margin: 0, padding: 0 }} aria-label="Messages">
+          <ol className={styles.bubbles} aria-label={t("Messages")}>
             {messages.map((message) => (
               <li key={message.id} className={cx(styles.bubbleRow, message.mine && styles.bubbleRowMine)}>
                 <article className={cx(styles.bubble, message.mine && styles.bubbleMine)}>
-                  <span className={styles.bubbleAuthor}>{message.mine ? "You" : "Other driver"}</span>
+                  <span className={styles.bubbleAuthor}>{message.mine ? t("You") : t("Other driver")}</span>
                   <p className={styles.bubbleBody}>{message.body}</p>
-                  <time className={styles.caption} dateTime={message.createdAt}>{contactTimestamp(message.createdAt)}</time>
-                  {!message.mine && (
-                    reported.has(message.id) ? (
-                      <span className={styles.caption} role="status" style={{ color: "var(--ink)" }}>Message reported.</span>
+                  <time className={styles.bubbleTime} dateTime={message.createdAt}>{dateTimeLabel(message.createdAt, language)}</time>
+                </article>
+                {!message.mine && (
+                  <div className={styles.bubbleMeta}>
+                    {reported.has(message.id) ? (
+                      <span role="status" style={{ color: "var(--ink)" }}>{t("Message reported.")}</span>
                     ) : (
                       <button
                         type="button"
@@ -298,12 +306,12 @@ function Thread({ id }: { id: string }) {
                         onClick={() => setReportTarget(message.id)}
                         disabled={reporting === message.id}
                       >
-                        {reporting === message.id ? "Reporting…" : "Report message"}
+                        {reporting === message.id ? t("Reporting…") : t("Report message")}
                       </button>
-                    )
-                  )}
-                  {reportErrors[message.id] && <Feedback text={reportErrors[message.id]} error />}
-                </article>
+                    )}
+                    {reportErrors[message.id] && <Feedback text={reportErrors[message.id]} error />}
+                  </div>
+                )}
               </li>
             ))}
           </ol>
@@ -318,7 +326,7 @@ function Thread({ id }: { id: string }) {
             {blocked ? (
               <p className={styles.feedback} style={{ color: "var(--muted)" }}>
                 <Hand size={17} aria-hidden />
-                <span>You blocked this driver.</span>
+                <span>{t("You blocked this driver.")}</span>
               </p>
             ) : (
               <>
@@ -328,19 +336,19 @@ function Thread({ id }: { id: string }) {
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
                     onKeyDown={onKeyDown}
-                    placeholder="Write a reply"
-                    aria-label="Reply"
+                    placeholder={t("Write a reply")}
+                    aria-label={t("Reply")}
                     aria-describedby="reply-hint"
                     rows={1}
                     maxLength={MESSAGE_LIMIT * 2}
                     disabled={mutating}
                   />
-                  <button type="button" className={styles.sendButton} onClick={() => void reply()} disabled={!canSend} aria-label="Send reply">
+                  <button type="button" className={styles.sendButton} onClick={() => void reply()} disabled={!canSend} aria-label={t("Send reply")}>
                     <ArrowUp size={20} strokeWidth={2.6} aria-hidden />
                   </button>
                 </div>
-                <span id="reply-hint" className={cx(styles.counter, text.length > MESSAGE_LIMIT && styles.counterOver)}>
-                  {draft ? `${text.length}/${MESSAGE_LIMIT} · Plain text, without links.` : "Plain text, without links."}
+                <span id="reply-hint" className={cx(styles.counter, styles.composerHint, text.length > MESSAGE_LIMIT && styles.counterOver)}>
+                  {draft ? t("{0}/{1} · Plain text, without links.", text.length, MESSAGE_LIMIT) : t("Plain text, without links.")}
                 </span>
               </>
             )}
@@ -350,17 +358,17 @@ function Thread({ id }: { id: string }) {
 
       <ConfirmDialog
         open={confirmBlock}
-        title="Block this driver?"
-        message="This stops both of you from sending each other charging messages."
-        confirmLabel="Block driver"
+        title={t("Block this driver?")}
+        message={t("This stops both of you from sending each other charging messages.")}
+        confirmLabel={t("Block driver")}
         onConfirm={() => void block()}
         onCancel={() => setConfirmBlock(false)}
       />
       <ChoiceDialog
         open={reportTarget !== null}
-        title="Report this message"
-        message="Select a reason to submit your report for review."
-        choices={REASON_CHOICES}
+        title={t("Report this message")}
+        message={t("Select a reason to submit your report for review.")}
+        choices={REPORT_REASONS.map((value) => ({ value, label: t(REASON_LABELS[value]) }))}
         onChoose={(reason) => {
           if (reportTarget) void report(reportTarget, reason);
         }}

@@ -1,3 +1,4 @@
+import { type Message, useLanguage } from '../i18n/language';
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, type CameraType, type FlashMode, useCameraPermissions } from 'expo-camera';
 import { launchImageLibraryAsync } from 'expo-image-picker';
@@ -33,6 +34,7 @@ export default function PhotoCapture({ visible, onClose, onCaptured }: {
 }
 
 function CaptureContent({ onClose, onCaptured }: { onClose: () => void; onCaptured: (image: PreparedImage) => void }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   // Asks right away so the camera opens immediately; the system prompt shows the configured purpose string.
   const [permission, requestPermission] = useCameraPermissions({ request: true });
@@ -44,8 +46,8 @@ function CaptureContent({ onClose, onCaptured }: { onClose: () => void; onCaptur
   const [shooting, setShooting] = useState(false);
   const [shot, setShot] = useState<Shot | null>(null);
   const [preparing, setPreparing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [mountError, setMountError] = useState<string | null>(null);
+  const [error, setError] = useState<Message | null>(null);
+  const [mountFailed, setMountFailed] = useState(false);
 
   async function takePicture() {
     if (!camera.current || !ready || shooting) return;
@@ -88,14 +90,14 @@ function CaptureContent({ onClose, onCaptured }: { onClose: () => void; onCaptur
 
   const topBar = (
     <View style={[styles.topBar, { paddingTop: insets.top + 6 }]}>
-      <RoundButton icon="close" label="Close camera" onPress={onClose} />
-      {!shot && permission?.granted && !mountError && (
+      <RoundButton icon="close" label={t("Close camera")} onPress={onClose} />
+      {!shot && permission?.granted && !mountFailed && (
         <View style={styles.topRight}>
           {facing === 'back' && (
-            <RoundButton icon={torch ? 'flashlight' : 'flashlight-outline'} label={torch ? 'Turn torch off' : 'Turn torch on'}
+            <RoundButton icon={torch ? 'flashlight' : 'flashlight-outline'} label={t(torch ? 'Turn torch off' : 'Turn torch on')}
               active={torch} onPress={() => setTorch(value => !value)} />
           )}
-          <RoundButton icon={flashIcon[flash]} label={flashLabel[flash]} active={flash !== 'off'}
+          <RoundButton icon={flashIcon[flash]} label={t(flashLabel[flash])} active={flash !== 'off'}
             onPress={() => setFlash(current => flashCycle[(flashCycle.indexOf(current) + 1) % flashCycle.length])} />
         </View>
       )}
@@ -105,17 +107,17 @@ function CaptureContent({ onClose, onCaptured }: { onClose: () => void; onCaptur
   if (shot) {
     return (
       <View style={styles.root}>
-        <Image source={{ uri: shot.uri }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityLabel="Photo preview" />
+        <Image source={{ uri: shot.uri }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityLabel={t("Photo preview")} />
         {topBar}
         <View style={[styles.previewBar, { paddingBottom: insets.bottom + 18 }]}>
-          {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+          {error && <Text style={styles.error} accessibilityRole="alert">{t(error)}</Text>}
           <View style={styles.previewButtons}>
             <TouchableOpacity style={styles.retake} onPress={() => { setShot(null); setError(null); }} disabled={preparing}
               accessibilityRole="button">
-              <Text style={styles.retakeText}>Retake</Text>
+              <Text style={styles.retakeText}>{t("Retake")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.use} onPress={usePhoto} disabled={preparing} accessibilityRole="button">
-              {preparing ? <ActivityIndicator color={P.ink} /> : <Text style={styles.useText}>Use photo</Text>}
+              {preparing ? <ActivityIndicator color={P.ink} /> : <Text style={styles.useText}>{t("Use photo")}</Text>}
             </TouchableOpacity>
           </View>
         </View>
@@ -127,31 +129,31 @@ function CaptureContent({ onClose, onCaptured }: { onClose: () => void; onCaptur
     return <View style={[styles.root, styles.center]}><ActivityIndicator color="#fff" /></View>;
   }
 
-  if (!permission.granted || mountError) {
+  if (!permission.granted || mountFailed) {
     const blocked = !permission.granted && !permission.canAskAgain;
     return (
       <View style={styles.root}>
         {topBar}
         <View style={[styles.center, styles.permission]}>
           <Ionicons name="camera-outline" size={44} color="#fff" />
-          <Text style={styles.permissionTitle}>{mountError ? 'Camera unavailable' : 'Show what the charger looks like'}</Text>
+          <Text style={styles.permissionTitle}>{t(mountFailed ? 'Camera unavailable' : 'Show what the charger looks like')}</Text>
           <Text style={styles.permissionText}>
-            {mountError
-              ? mountError
+            {mountFailed
+              ? t('The camera could not start.')
               : blocked
-                ? 'Camera access is turned off for Plugi. You can turn it on in Settings, or choose a photo from your library instead.'
-                : 'Plugi uses the camera only when you choose Add photo. You can also choose a photo from your library.'}
+                ? t('Camera access is turned off for Plugi. You can turn it on in Settings, or choose a photo from your library instead.')
+                : t('Plugi uses the camera only when you choose Add photo. You can also choose a photo from your library.')}
           </Text>
-          {!mountError && (
+          {!mountFailed && (
             <TouchableOpacity style={[styles.use, styles.stacked]} accessibilityRole="button"
               onPress={() => { if (blocked) void Linking.openSettings(); else void requestPermission(); }}>
-              <Text style={styles.useText}>{blocked ? 'Open Settings' : 'Allow camera'}</Text>
+              <Text style={styles.useText}>{t(blocked ? 'Open Settings' : 'Allow camera')}</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity style={[styles.retake, styles.stacked]} onPress={pickFromLibrary} accessibilityRole="button">
-            <Text style={styles.retakeText}>Choose from library</Text>
+            <Text style={styles.retakeText}>{t("Choose from library")}</Text>
           </TouchableOpacity>
-          {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+          {error && <Text style={styles.error} accessibilityRole="alert">{t(error)}</Text>}
         </View>
       </View>
     );
@@ -167,21 +169,21 @@ function CaptureContent({ onClose, onCaptured }: { onClose: () => void; onCaptur
         enableTorch={torch && facing === 'back'}
         mode="picture"
         onCameraReady={() => setReady(true)}
-        onMountError={event => setMountError(event.message || 'The camera could not start.')}
+        onMountError={() => setMountFailed(true)}
       />
       {topBar}
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 24 }]}>
-        {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+        {error && <Text style={styles.error} accessibilityRole="alert">{t(error)}</Text>}
         <View style={styles.controls}>
           <TouchableOpacity style={styles.gallery} onPress={pickFromLibrary} accessibilityRole="button"
-            accessibilityLabel="Choose from library">
+            accessibilityLabel={t("Choose from library")}>
             <Ionicons name="images" size={22} color="#fff" />
           </TouchableOpacity>
           <TouchableOpacity style={styles.shutter} onPress={takePicture} disabled={!ready || shooting}
-            accessibilityRole="button" accessibilityLabel="Take photo">
+            accessibilityRole="button" accessibilityLabel={t("Take photo")}>
             <View style={[styles.shutterInner, (!ready || shooting) && { opacity: 0.6 }]} />
           </TouchableOpacity>
-          <RoundButton icon="camera-reverse-outline" label="Switch camera" large
+          <RoundButton icon="camera-reverse-outline" label={t("Switch camera")} large
             onPress={() => { setFacing(value => value === 'back' ? 'front' : 'back'); setReady(false); }} />
         </View>
       </View>

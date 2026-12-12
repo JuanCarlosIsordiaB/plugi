@@ -1,6 +1,9 @@
+import { type Message, useLanguage } from '../i18n/language';
 import type { LatLngTuple } from 'leaflet';
 import type { PointerEvent } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Image } from 'react-native';
+import stationSearch from '../../assets/mascot/station-search.png';
 import type { Charger, Station } from './api';
 import MapPanel, { chargerPinZoom, initialCamera, stationAvailability, type Pin } from './MapPanel.web';
 import { RemainingTime, useStationStatusResource } from './stationStatus.web';
@@ -79,8 +82,8 @@ function distanceFrom([latitude, longitude]: LatLngTuple, station: Station) {
   return 12742 * Math.asin(Math.sqrt(Math.min(1, a)));
 }
 
-function formatDistance(km: number) {
-  return km < 1 ? Math.round(km * 1000) + ' m' : km.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' km';
+function formatDistance(km: number, locale: string) {
+  return km < 1 ? Math.round(km * 1000) + ' m' : km.toLocaleString(locale, { maximumFractionDigits: 1 }) + ' km';
 }
 
 function stationChargerPins(station: MapStation): Pin[] {
@@ -123,6 +126,7 @@ function revealStationCard(scrollRegion: HTMLElement, heading: HTMLElement, butt
 }
 
 export default function Explore() {
+  const { locale, t } = useLanguage();
   const [bounds, setBounds] = useState(lastBounds);
   const [zoom, setZoom] = useState(lastCamera.zoom);
   const [search, setSearch] = useState(lastSearch);
@@ -145,7 +149,7 @@ export default function Explore() {
   const fullScreenDetail = !wideScreen && detailOpen && Boolean(detailStation);
   const [position, setPosition] = useState<LatLngTuple>();
   const [locating, setLocating] = useState(false);
-  const [locationMessage, setLocationMessage] = useState('');
+  const [locationMessage, setLocationMessage] = useState<Message | ''>('');
   const [searchControlsOpen, setSearchControlsOpen] = useState(false);
   const searchTrigger = useRef<HTMLButtonElement>(null);
   const searchPanel = useRef<HTMLElement>(null);
@@ -230,6 +234,7 @@ export default function Explore() {
 
     function dismissOnEscape(event: KeyboardEvent) {
       if (event.key !== 'Escape' || event.isComposing || searchPanel.current?.closest('[inert]')) return;
+      if (document.querySelector('dialog:modal')) return;
       event.preventDefault();
       closeSearchControls();
     }
@@ -367,7 +372,7 @@ export default function Explore() {
     const request = ++requestNumber.current;
     setLocating(true);
     setLocationMessage('');
-    function finish(message: string, point?: LatLngTuple) {
+    function finish(message: Message | '', point?: LatLngTuple) {
       if (request !== requestNumber.current) return;
       requestNumber.current++;
       clearTimeout(timer.current);
@@ -431,45 +436,43 @@ export default function Explore() {
     <header className="bp-header" inert={fullScreenDetail}><Brand /><Nav /></header>
     <div className="bp-explorer" data-stations-open={stationsOpen} data-station-list-detent={mobileList ? listDetent : undefined}
       data-station-detail-fullscreen={fullScreenDetail} ref={explorer}>
-      <h1 className="bp-screen-reader">Charging map</h1>
+      <h1 className="bp-screen-reader">{t("Charging map")}</h1>
       <div className="bp-search-controls" inert={fullScreenDetail}>
         <button type="button" className="bp-search-trigger" ref={searchTrigger}
           aria-expanded={searchControlsOpen} aria-controls="bp-search-panel"
           aria-describedby={hasFilters ? 'bp-active-filters' : undefined}
           onClick={() => searchControlsOpen ? closeSearchControls() : setSearchControlsOpen(true)}>
-          <Icon name="search" />Search &amp; filters
-          {hasFilters && <span className="bp-search-count" aria-hidden="true">{filterCount}</span>}
+          <Icon name="search" />{t("Search & filters")}{hasFilters && <span className="bp-search-count" aria-hidden="true">{filterCount}</span>}
         </button>
         {hasFilters && <span className="bp-screen-reader" id="bp-active-filters">
-          {filterCount} active {filterCount === 1 ? 'filter' : 'filters'}
+          {t(filterCount === 1 ? '{count} active filter' : '{count} active filters', { count: filterCount })}
         </span>}
         <section id="bp-search-panel" ref={searchPanel} className={searchControlsOpen ? 'bp-search-panel' : undefined}
           aria-labelledby={searchControlsOpen ? 'bp-search-heading' : undefined} tabIndex={searchControlsOpen ? -1 : undefined}>
           {searchControlsOpen && <>
             <div className="bp-search-panel-heading">
-              <h2 id="bp-search-heading">Search &amp; filters</h2>
-              <button type="button" className="bp-square" aria-label="Close search and filters" onClick={closeSearchControls}>
+              <h2 id="bp-search-heading">{t("Search & filters")}</h2>
+              <button type="button" className="bp-square" aria-label={t("Close search and filters")} onClick={closeSearchControls}>
                 <Icon name="close" />
               </button>
             </div>
             <label className="bp-search"><Icon name="search" />
-              <input type="search" placeholder="Station name or address" aria-label="Search stations by name or address in this map area"
+              <input type="search" placeholder={t("Station name or address")} aria-label={t("Search stations by name or address in this map area")}
                 value={search} onChange={event => setSearch(event.target.value)} />
             </label>
             <div className="bp-tools">
               <button type="button" className="bp-locate" onClick={locate} aria-disabled={locating}>
-                <span className="bp-crosshair" aria-hidden="true" />Use my location
-              </button>
-              <button type="button" className="bp-filter" aria-pressed={availableOnly} title="Stations with an available charger"
-                onClick={() => setAvailableOnly(value => !value)}><span aria-hidden="true" className="bp-filter-mark" />Available chargers</button>
+                <span className="bp-crosshair" aria-hidden="true" />{t("Use my location")}</button>
+              <button type="button" className="bp-filter" aria-pressed={availableOnly} title={t("Stations with an available charger")}
+                onClick={() => setAvailableOnly(value => !value)}><span aria-hidden="true" className="bp-filter-mark" />{t("Available chargers")}</button>
             </div>
           </>}
           <p className={searchControlsOpen ? 'bp-location-message' : 'bp-screen-reader'} role="status">
-            {locating ? 'Locating…' : locationMessage}
+            {locating ? t("Locating…") : locationMessage && t(locationMessage)}
           </p>
         </section>
       </div>
-      <button type="button" className="bp-skip" inert={fullScreenDetail} onClick={skipToResults}>Skip map to {detailStation ? 'station details' : 'station results'}</button>
+      <button type="button" className="bp-skip" inert={fullScreenDetail} onClick={skipToResults}>{t(detailStation ? 'Skip map to station details' : 'Skip map to station results')}</button>
       <MapPanel camera={lastCamera} position={position} pins={pins} selected={selectedId} onSelect={selectPin} onSelectGroup={selectPinGroup}
         inert={fullScreenDetail} clock={clock} clusterStations
         onMove={(camera, query) => {
@@ -479,8 +482,8 @@ export default function Explore() {
           setBounds(query);
           setZoom(camera.zoom);
         }} />
-      <p className="bp-screen-reader" role="status">{!fullScreenDetail && data && results.length + (results.length === 1 ? ' station' : ' stations') + ' in view'}</p>
-      <p className="bp-screen-reader" role="status">{!detailStation && selected && 'Selected ' + selected.name}</p>
+      <p className="bp-screen-reader" role="status">{!fullScreenDetail && data && t(results.length === 1 ? '{count} station in view' : '{count} stations in view', { count: results.length })}</p>
+      <p className="bp-screen-reader" role="status">{!detailStation && selected && t('Selected {station}', { station: selected.name })}</p>
       <div className="bp-station-sheet-viewport">
         <div className="bp-station-drawer" ref={drawer} onKeyDown={event => {
           if (!fullScreenDetail || event.key !== 'Escape' || event.nativeEvent.isComposing) return;
@@ -488,9 +491,11 @@ export default function Explore() {
           backToList();
         }}>
           <button type="button" className="bp-station-grip" ref={grip}
-            aria-label={fullScreenDetail ? 'Return to station list' :
-              mobileList && listDetent === 'mid' ? 'Expand station results fully' :
-              (stationsOpen ? 'Collapse ' : 'Expand ') + (detailStation ? 'station details' : 'station results')}
+            aria-label={fullScreenDetail ? t("Return to station list") :
+              mobileList && listDetent === 'mid' ? t("Expand station results fully") :
+              t(detailStation
+                ? (stationsOpen ? 'Collapse station details' : 'Expand station details')
+                : (stationsOpen ? 'Collapse station results' : 'Expand station results'))}
             aria-expanded={stationsOpen} aria-controls="bp-station-results" onPointerDown={startGripDrag}
             onPointerMove={moveGripDrag} onPointerUp={finishGripDrag}
             onPointerCancel={event => finishGripDrag(event, true)}
@@ -514,41 +519,42 @@ export default function Explore() {
             <span aria-hidden="true" />
           </button>
           <section id="bp-station-results" className={'bp-stations' + (detailStation ? ' bp-stations-detail' : '')} ref={stationResults}
-            aria-label={detailStation ? 'Station details' : 'Stations in this map area'} inert={!stationsOpen}>
+            aria-label={detailStation ? t("Station details") : t("Stations in this map area")} inert={!stationsOpen}>
             {detailStation ? <StationSheetDetail summary={detailStation} headingRef={detailHeading} onBack={backToList} /> : <>
               <div className="bp-list-heading" ref={listHeading}>
-                <h2 ref={resultsHeading} tabIndex={-1}>{selectedGroup ? 'Stations at selected pins' : 'Stations in view'}{' '}
+                <h2 ref={resultsHeading} tabIndex={-1}>{selectedGroup ? t("Stations at selected pins") : t("Stations in view")}{' '}
                   {data && <span className="bp-total">{listedResults.length}</span>}</h2>
                 {selectedGroup && <button type="button" className="bp-text" onClick={() => {
                   setSelectedGroup(undefined);
                   resultsHeading.current?.focus({ preventScroll: true });
-                }}>Show all stations</button>}
+                }}>{t("Show all stations")}</button>}
               </div>
-              {position && <p className="bp-sort" role="status">Nearest to your location first</p>}
-              {(!data || error) && <Feedback error={error} retry={retry} loading="Loading stations…" />}
+              {position && <p className="bp-sort" role="status">{t("Nearest to your location first")}</p>}
+              {(!data || error) && <Feedback error={error} retry={retry} loading={t("Loading stations…")} />}
               {data && !listedResults.length && <div className="bp-empty" role="status">
-                <Icon name="map" /><h3>{hasFilters ? 'No matching stations' : 'No stations in this area'}</h3>
-                <p>{availableOnly ? 'No matching station in this area has an available charger.' :
-                  filter ? 'Try a different station name or address.' : 'Zoom out or move the map to explore another area.'}</p>
-                {hasFilters && <button className="bp-text" onClick={() => { setSearch(''); setAvailableOnly(false); }}>Clear filters</button>}
+                <Image source={stationSearch} style={{ width: 64, height: 64 }} resizeMode="contain" aria-hidden />
+                <h3>{hasFilters ? t("No matching stations") : t("No stations in this area")}</h3>
+                <p>{availableOnly ? t("No matching station in this area has an available charger.") :
+                  filter ? t("Try a different station name or address.") : t("Zoom out or move the map to explore another area.")}</p>
+                {hasFilters && <button className="bp-text" onClick={() => { setSearch(''); setAvailableOnly(false); }}>{t("Clear filters")}</button>}
               </div>}
               <ul className="bp-station-list" ref={list}>{listedResults.map(({ station, distance }) => {
-                const availability = stationAvailability(station.counts);
+                const availability = stationAvailability(t, station.counts);
                 const chargerCount = Object.values(station.counts).reduce((total, count) => total + count, 0);
                 return <li key={station.id} data-station={station.id} className={station.id === selectedId ? 'current' : ''}>
                   <button type="button" className="bp-station-card"
                     onClick={() => openDetails(station)} aria-current={selectedId === station.id ? 'true' : undefined}>
                     <span className="bp-card-top"><span className={'bp-availability ' + availability.status}>{availability.label}</span>
-                      <span className="bp-distance">{distance !== undefined ? formatDistance(distance) + ' · ' : ''}{chargerCount} {chargerCount === 1 ? 'charger' : 'chargers'}</span></span>
+                      <span className="bp-distance">{distance !== undefined ? formatDistance(distance, locale) + ' · ' : ''}{t(chargerCount === 1 ? '{count} charger' : '{count} chargers', { count: chargerCount })}</span></span>
                     <span className="bp-station-name">{station.name}</span><span className="bp-address">{station.address}</span>
-                    <span className="bp-card-bottom"><span>{station.latestReportAt ? <>Latest station report <Age at={station.latestReportAt} /></> : 'No station reports yet'}
+                    <span className="bp-card-bottom"><span>{station.latestReportAt ? <>{t("Latest station report")}<Age at={station.latestReportAt} /></> : t("No station reports yet")}
                       {station.nextStatusChangeAt && clock &&
-                        <RemainingTime until={station.nextStatusChangeAt} clock={clock} prefix="Next estimate: " />}</span>
+                        <RemainingTime until={station.nextStatusChangeAt} clock={clock} prefix={t("Next estimate: ")} />}</span>
                       <span className="bp-card-arrow" aria-hidden="true">→</span></span>
                   </button>
                 </li>;
               })}</ul>
-              {data?.length === 200 && <p className="bp-muted">Showing up to 200 stations. Zoom in to narrow the area.</p>}
+              {data?.length === 200 && <p className="bp-muted">{t("Showing up to 200 stations. Zoom in to narrow the area.")}</p>}
             </>}
           </section>
         </div>

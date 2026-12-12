@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { memo } from "react";
 import { StatusIcon } from "@/components/ui/controls";
 import { useNow } from "@/hooks/useNow";
@@ -17,11 +18,13 @@ interface PinLabelProps {
 
 /** Port of StationMapView.pinLabel: status glyph tile, caption, optional availability and live countdown. */
 export const PinLabel = memo(function PinLabel({ group, selected, includeChargers, receivedAt, onSelect }: PinLabelProps) {
+  const { t, language } = useLanguage();
   const status = markerStatus(group.counts);
   const tone = countsTone(group.counts);
   const estimate = group.pins.length === 1 || includeChargers ? group.estimate : undefined;
-  const prefix = includeChargers ? "Next in " : status === "available" ? "1 more in " : "1 available in ";
+  const countdown = includeChargers ? "Next in {0}" : status === "available" ? "1 more in {0}" : "1 available in {0}";
   const zooms = group.pins.length > 1 && !includeChargers;
+  const opensDetail = group.pins.every((pin) => pin.stationId === group.pins[0].stationId);
 
   return (
     <div className={styles.pinWrap}>
@@ -34,7 +37,7 @@ export const PinLabel = memo(function PinLabel({ group, selected, includeCharger
         }}
         aria-label={group.title}
         aria-pressed={selected}
-        title={zooms ? "Zoom in on these chargers" : "Show stations in the list"}
+        title={t(zooms ? "Zoom in on these chargers" : opensDetail ? "Show station details" : "Show stations in the list")}
       >
         <span className={styles.pinGlyph} aria-hidden>
           <StatusIcon status={status} size={13} strokeWidth={2.6} />
@@ -42,9 +45,9 @@ export const PinLabel = memo(function PinLabel({ group, selected, includeCharger
         <span className={styles.pinText}>
           <span className={styles.pinCaption}>{group.caption}</span>
           {includeChargers && group.pins.length > 1 && (
-            <span className={styles.pinDetail} aria-hidden>{availabilityLabel(group.counts)}</span>
+            <span className={styles.pinDetail} aria-hidden>{availabilityLabel(group.counts, language)}</span>
           )}
-          {estimate && <PinCountdown estimate={estimate} receivedAt={receivedAt} prefix={prefix} />}
+          {estimate && <PinCountdown estimate={estimate} receivedAt={receivedAt} label={countdown} />}
         </span>
       </button>
       {(!includeChargers || group.pins.length > 1) && <span className={styles.pinTitle} aria-hidden>{group.title}</span>}
@@ -52,9 +55,10 @@ export const PinLabel = memo(function PinLabel({ group, selected, includeCharger
   );
 });
 
-function PinCountdown({ estimate, receivedAt, prefix }: { estimate: Estimate; receivedAt: number; prefix: string }) {
+function PinCountdown({ estimate, receivedAt, label }: { estimate: Estimate; receivedAt: number; label: "Next in {0}" | "1 more in {0}" | "1 available in {0}" }) {
+  const { t } = useLanguage();
   const now = useNow();
   const seconds = secondsRemaining(estimate, receivedAt, now || receivedAt);
   if (seconds <= 0) return null;
-  return <span className={styles.pinCountdown} aria-hidden>{prefix + formatCountdown(seconds)}</span>;
+  return <span className={styles.pinCountdown} aria-hidden>{t(label, formatCountdown(seconds))}</span>;
 }

@@ -74,6 +74,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '003_vehicle_contact',
         '004_administrator_role',
         '010_account_vehicle',
+        '011_optional_contact_vehicle_identifiers',
       ]) {
         await pool.query(
           await readFile(
@@ -234,8 +235,6 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         { ...compact, plateCountry: 'MX' },
         { ...compact, plateRegion: 'CMX' },
         { ...compact, plateCountry: 'MX', plateRegion: '' },
-        { vin: vehicle.vin },
-        { plate: vehicle.plate },
       ]) {
         await api('post', '/vehicles', owner).send(invalid).expect(400);
       }
@@ -265,6 +264,171 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       await send(outsider, { vin: vehicle.vin }).expect(202, receipt);
       expect(await threads(owner)).toHaveLength(2);
       expect(await threads(outsider)).toEqual([]);
+    });
+
+    it('requires a plate or VIN and rejects partial or invalid registrations', async () => {
+      await api('post', '/vehicles').send({ vin: vehicle.vin }).expect(401);
+      await api('post', '/vehicles').send({ plate: vehicle.plate }).expect(401);
+      for (const empty of [
+        {},
+        { plateCountry: 'MX' },
+        { plateCountry: 'MX', plateRegion: 'CMX' },
+      ]) {
+        // Fresh accounts keep these cases under the registration budget.
+        const { body } = await api('post', '/vehicles', await account())
+          .send(empty)
+          .expect(400);
+        expect(body.message).toBe('Provide a plate or VIN.');
+      }
+      for (const invalid of [
+        { vin: null },
+        { plate: null },
+        { vin: '' },
+        { plate: '' },
+        { vin: 'BAD' },
+        { plate: '??' },
+        { vin: vehicle.vin, plate: null },
+        { vin: vehicle.vin, plateCountry: 'MX', plateRegion: 'CMX' },
+        { plate: vehicle.plate, plateCountry: 'MX' },
+        { plate: vehicle.plate, plateRegion: 'CMX' },
+        { plate: vehicle.plate, plateCountry: 'MX', plateRegion: '' },
+        { vin: vehicle.vin, acceptsContact: false },
+      ]) {
+        await api('post', '/vehicles', await account())
+          .send(invalid)
+          .expect(400);
+      }
+      await api('get', '/vehicles', owner).expect(200, { vehicles: [] });
+    });
+
+    it('registers a VIN-only vehicle reachable only by VIN', async () => {
+      const { body } = await api('post', '/vehicles', owner)
+        .send({ vin: vehicle.vin })
+        .expect(201);
+      const vinOnly = {
+        id: expect.any(String),
+        vin: normalized.vin,
+        plate: null,
+        plateCountry: null,
+        plateRegion: null,
+      };
+      expect(body).toEqual(vinOnly);
+      await api('get', '/vehicles', owner).expect(200, { vehicles: [body] });
+      const stored = await pool.query(
+        'SELECT vin, plate, plate_country, plate_region FROM contact_vehicles WHERE id=$1',
+        [body.id],
+      );
+      expect(stored.rows).toEqual([
+        {
+          vin: normalized.vin,
+          plate: null,
+          plate_country: null,
+          plate_region: null,
+        },
+      ]);
+      // A second VIN-only vehicle on any account does not collide on the NULL plate.
+      await api('post', '/vehicles', outsider)
+        .send({ vin: another.vin })
+        .expect(201);
+      for (const miss of [plate, { plate: vehicle.plate }]) {
+        await lookup(sender, miss).expect(200, { registered: false });
+      }
+      await send(sender, plate).expect(202, receipt);
+      expect(await threads(owner)).toEqual([]);
+      await lookup(sender, { vin: vehicle.vin }).expect(200, {
+        registered: true,
+      });
+      await send(sender, { vin: vehicle.vin }).expect(202, receipt);
+      expect(await threads(owner)).toHaveLength(1);
+      const conflict = await api('post', '/vehicles', sender)
+        .send({ vin: vehicle.vin })
+        .expect(409);
+      expect(conflict.body.message).toBe('Unable to register this vehicle.');
+      await api('post', '/vehicles', sender)
+        .send({ vin: vehicle.vin, plate: 'ZZ999' })
+        .expect(409, conflict.body);
+      await api('delete', '/vehicles/' + body.id, owner).expect(204);
+      await api('get', '/vehicles', owner).expect(200, { vehicles: [] });
+    });
+
+    it('registers plate-only vehicles reachable only by plate', async () => {
+      const compact = await api('post', '/vehicles', owner)
+        .send({ plate: vehicle.plate })
+        .expect(201);
+      expect(compact.body).toEqual({
+        id: expect.any(String),
+        vin: null,
+        plate: normalized.plate,
+        plateCountry: 'MX',
+        plateRegion: '',
+      });
+      const qualified = await api('post', '/vehicles', owner)
+        .send({ plate: 'XY-456', plateCountry: 'us', plateRegion: 'ca' })
+        .expect(201);
+      expect(qualified.body).toEqual({
+        id: expect.any(String),
+        vin: null,
+        plate: 'XY456',
+        plateCountry: 'US',
+        plateRegion: 'CA',
+      });
+      const listed = await api('get', '/vehicles', owner).expect(200);
+      expect(listed.body.vehicles).toHaveLength(2);
+      expect(listed.body.vehicles).toEqual(
+        expect.arrayContaining([compact.body, qualified.body]),
+      );
+      const stored = await pool.query<{ vin: string | null }>(
+        'SELECT vin FROM contact_vehicles WHERE owner_id=(SELECT owner_id FROM contact_vehicles WHERE id=$1)',
+        [compact.body.id],
+      );
+      expect(stored.rows.map((row) => row.vin)).toEqual([null, null]);
+      await lookup(sender, { vin: vehicle.vin }).expect(200, {
+        registered: false,
+      });
+      await send(sender, { vin: vehicle.vin }).expect(202, receipt);
+      expect(await threads(owner)).toEqual([]);
+      await send(sender, { contactToken: await plateToken() }).expect(
+        202,
+        receipt,
+      );
+      expect(await threads(owner)).toHaveLength(1);
+      const us = { plate: 'XY456', plateCountry: 'US', plateRegion: 'CA' };
+      await lookup(outsider, us).expect(200, { registered: true });
+      await send(outsider, us).expect(202, receipt);
+      expect(await threads(owner)).toHaveLength(2);
+      // Mexican plate conflicts still apply when neither row has a VIN.
+      const conflict = await api('post', '/vehicles', outsider)
+        .send({
+          plate: normalized.plate,
+          plateCountry: 'MX',
+          plateRegion: 'JAL',
+        })
+        .expect(409);
+      expect(conflict.body.message).toBe('Unable to register this vehicle.');
+      await api('post', '/vehicles', outsider)
+        .send({ plate: normalized.plate })
+        .expect(409, conflict.body);
+      await api('post', '/vehicles', outsider)
+        .send({ ...us, vin: another.vin })
+        .expect(409, conflict.body);
+      // A VIN-only row with a VIN never registered on a plate row is accepted.
+      await api('post', '/vehicles', outsider)
+        .send({ vin: vehicle.vin })
+        .expect(201);
+    });
+
+    it('rejects a database row without identifiers or with a partial plate', async () => {
+      const id = await register();
+      for (const statement of [
+        'UPDATE contact_vehicles SET vin=NULL, plate=NULL, plate_country=NULL, plate_region=NULL WHERE id=$1',
+        'UPDATE contact_vehicles SET plate_region=NULL WHERE id=$1',
+        "UPDATE contact_vehicles SET vin='' WHERE id=$1",
+        "UPDATE contact_vehicles SET plate='' WHERE id=$1",
+      ]) {
+        await expect(pool.query(statement, [id])).rejects.toMatchObject({
+          code: '23514',
+        });
+      }
     });
 
     it('rejects compact and region-qualified Mexican plate conflicts in either order', async () => {

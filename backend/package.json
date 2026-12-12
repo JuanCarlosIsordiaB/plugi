@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "build": "nest build",
-    "postbuild": "node -e \"require('node:fs').cpSync('data/vehicle-catalog.json', 'dist/data/vehicle-catalog.json')\"",
+    "postbuild": "node -e \"for (const file of ['vehicle-catalog.json', 'mexico-states.ndjson.gz']) require('node:fs').cpSync('data/' + file, 'dist/data/' + file)\"",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
@@ -26,6 +26,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
     "@nestjs/platform-express": "^12.0.1",
@@ -34,7 +36,8 @@
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",

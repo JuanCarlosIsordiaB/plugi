@@ -33,15 +33,15 @@ export class AuthMail {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'buscaPila <' + this.from + '>',
+          from: 'Plugi <' + this.from + '>',
           to: [to],
           subject: verification
-            ? 'Verify your buscaPila email'
-            : 'Reset your buscaPila password',
+            ? 'Verify your Plugi email'
+            : 'Reset your Plugi password',
           text:
             (verification
-              ? 'Enter this verification code in buscaPila: '
-              : 'Enter this password reset token in buscaPila: ') +
+              ? 'Enter this verification code in Plugi: '
+              : 'Enter this password reset token in Plugi: ') +
             code +
             '\nIt expires in 15 minutes.',
         }),

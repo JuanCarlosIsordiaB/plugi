@@ -1,3 +1,4 @@
+import { errorMessage, localizedError, type Message, type Translate, useLanguage } from '../i18n/language';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
@@ -34,11 +35,12 @@ const storyDuration = 5000;
 
 /** Gradient ring with the newest thumbnail and the published photo count. */
 export function StoryRing({ charger, onPress }: { charger: Charger; onPress: () => void }) {
+  const { t } = useLanguage();
   const count = charger.photoCount ?? 0;
   if (count < 1) return null;
   return (
     <TouchableOpacity onPress={onPress} accessibilityRole="button"
-      accessibilityLabel={`View ${count} ${count === 1 ? 'photo' : 'photos'} of ${charger.label}`}>
+      accessibilityLabel={t(count === 1 ? 'View {count} photo of {charger}' : 'View {count} photos of {charger}', { count, charger: charger.label })}>
       <LinearGradient colors={[P.lime, '#5FBF6A', P.green]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.ring}>
         <View style={styles.ringGap}>
           {charger.latestPhotoThumbnailUrl
@@ -75,11 +77,12 @@ type Menu = null | 'actions' | 'reasons';
 function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
   stationId: string; charger: Charger; onClose: () => void; onChanged: () => void; onRequireSignIn: () => void;
 }) {
+  const { t, locale } = useLanguage();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const signedIn = useSignedIn();
   const [photos, setPhotos] = useState<Photo[] | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
   const [index, setIndex] = useState(0);
   const [cycle, setCycle] = useState(0);
@@ -89,7 +92,7 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
   const [dragging, setDragging] = useState(false);
   const [menu, setMenu] = useState<Menu>(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<unknown>(null);
   const [progress] = useState(() => new Animated.Value(0));
   const progressValue = useRef(0);
   const [dragY] = useState(() => new Animated.Value(0));
@@ -106,7 +109,7 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
     const controller = new AbortController();
     listChargerPhotos(stationId, charger.id, signedIn, controller.signal)
       .then(list => { setPhotos(list); setLoadError(null); })
-      .catch(error => { if (!controller.signal.aborted) setLoadError(error instanceof Error ? error.message : 'Photos could not load.'); });
+      .catch(error => { if (!controller.signal.aborted) setLoadError(error); });
     return () => controller.abort();
   }, [stationId, charger.id, signedIn, attempt]);
 
@@ -153,14 +156,14 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
     },
   }));
 
-  async function act(action: () => Promise<void>, done: string) {
+  async function act(action: () => Promise<void>, done: Message) {
     setBusy(true);
     try {
       await action();
-      setNotice(done);
+      setNotice(localizedError(done));
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) { onRequireSignIn(); return; }
-      setNotice(error instanceof Error ? error.message : 'Something went wrong. Try again.');
+      setNotice(error);
     } finally {
       setBusy(false);
     }
@@ -176,10 +179,10 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
   function confirmDelete(photo: Photo) {
     setMenu(null);
     setHeld(true);
-    Alert.alert('Delete this photo?', 'It will be removed for everyone.', [
-      { text: 'Cancel', style: 'cancel', onPress: () => setHeld(false) },
+    Alert.alert(t('Delete this photo?'), t('It will be removed for everyone.'), [
+      { text: t('Cancel'), style: 'cancel', onPress: () => setHeld(false) },
       {
-        text: 'Delete', style: 'destructive', onPress: () => {
+        text: t('Delete'), style: 'destructive', onPress: () => {
           setHeld(false);
           void act(async () => {
             await deleteChargerPhoto(stationId, charger.id, photo.id);
@@ -201,10 +204,10 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
     setMenu(null);
     if (requireSignIn()) return;
     setHeld(true);
-    Alert.alert('Block this author?', 'You will no longer see photos from this person. You can unblock them in your account.', [
-      { text: 'Cancel', style: 'cancel', onPress: () => setHeld(false) },
+    Alert.alert(t('Block this author?'), t('You will no longer see photos from this person. You can unblock them in your account.'), [
+      { text: t('Cancel'), style: 'cancel', onPress: () => setHeld(false) },
       {
-        text: 'Block', style: 'destructive', onPress: () => {
+        text: t('Block'), style: 'destructive', onPress: () => {
           setHeld(false);
           void act(async () => {
             await blockPhotoAuthor(photo.id);
@@ -235,17 +238,17 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
     <Animated.View style={[styles.viewer, { opacity, transform: [{ translateY: dragY }] }]} {...pan.panHandlers}>
       {!photos ? (
         <View style={styles.center}>
-          {loadError ? (
+          {loadError != null ? (
             <>
-              <Text style={styles.centerText}>{loadError}</Text>
+              <Text style={styles.centerText}>{errorMessage(t, loadError)}</Text>
               <TouchableOpacity style={styles.pill} onPress={() => { setLoadError(null); setAttempt(value => value + 1); }} accessibilityRole="button">
-                <Text style={styles.pillText}>Try again</Text>
+                <Text style={styles.pillText}>{t("Retry")}</Text>
               </TouchableOpacity>
             </>
           ) : <ActivityIndicator color="#fff" />}
         </View>
       ) : !current ? (
-        <View style={styles.center}><Text style={styles.centerText}>No photos yet.</Text></View>
+        <View style={styles.center}><Text style={styles.centerText}>{t("No photos yet.")}</Text></View>
       ) : (
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -253,7 +256,7 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
           onLongPress={() => setHeld(true)}
           onPressOut={() => setHeld(false)}
           onPress={event => goTo(event.nativeEvent.locationX < width * 0.33 ? index - 1 : index + 1)}
-          accessibilityLabel={`Photo ${index + 1} of ${photos.length}. Tap the right side for the next photo, the left side for the previous one.`}
+          accessibilityLabel={t('Photo {number} of {total}. Tap the right side for the next photo, the left side for the previous one.', { number: index + 1, total: photos.length })}
         >
           {current.imageUrl ? (
             <Image
@@ -265,10 +268,10 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
               onError={() => { setImageFailed(true); setLoaded(true); }}
             />
           ) : (
-            <View style={styles.center}><Text style={styles.centerText}>This photo is still processing.</Text></View>
+            <View style={styles.center}><Text style={styles.centerText}>{t("This photo is still processing.")}</Text></View>
           )}
           {!ready && <ActivityIndicator color="#fff" style={styles.spinner} />}
-          {imageFailed && <View style={styles.center}><Text style={styles.centerText}>This photo could not load.</Text></View>}
+          {imageFailed && <View style={styles.center}><Text style={styles.centerText}>{t("This photo could not load.")}</Text></View>}
         </Pressable>
       )}
 
@@ -289,47 +292,47 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle} numberOfLines={1}>{charger.label}</Text>
-            {current && <Text style={styles.headerMeta}>{relativeTime(current.createdAt)}{current.mine ? ' · Your photo' : ''}</Text>}
+            {current && <Text style={styles.headerMeta}>{relativeTime(current.createdAt, t, locale)}{current.mine ? ' · ' + t('Your photo') : ''}</Text>}
           </View>
           {current && (
-            <TouchableOpacity style={styles.headerBtn} onPress={() => setMenu('actions')} accessibilityRole="button" accessibilityLabel="Photo options">
+            <TouchableOpacity style={styles.headerBtn} onPress={() => setMenu('actions')} accessibilityRole="button" accessibilityLabel={t("Photo options")}>
               <Ionicons name="ellipsis-horizontal" size={22} color="#fff" />
             </TouchableOpacity>
           )}
-          <TouchableOpacity style={styles.headerBtn} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close photos">
+          <TouchableOpacity style={styles.headerBtn} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("Close photos")}>
             <Ionicons name="close" size={24} color="#fff" />
           </TouchableOpacity>
         </View>
-        {statusNote && <Text style={styles.statusNote}>{statusNote}</Text>}
+        {statusNote && <Text style={styles.statusNote}>{t(statusNote)}</Text>}
       </View>
 
-      {(notice || busy) && (
+      {(notice != null || busy) && (
         <View style={[styles.notice, { bottom: insets.bottom + 24 }]} accessibilityLiveRegion="polite">
-          {busy ? <ActivityIndicator color={P.ink} /> : <Text style={styles.noticeText}>{notice}</Text>}
+          {busy ? <ActivityIndicator color={P.ink} /> : <Text style={styles.noticeText}>{errorMessage(t, notice)}</Text>}
         </View>
       )}
 
       {menu && current && (
-        <Pressable style={styles.menuBackdrop} onPress={() => setMenu(null)} accessibilityLabel="Close options">
+        <Pressable style={styles.menuBackdrop} onPress={() => setMenu(null)} accessibilityLabel={t("Close options")}>
           <Pressable style={[styles.menuSheet, { paddingBottom: insets.bottom + 12 }]} onPress={() => undefined}>
             {menu === 'actions' ? (
               current.mine ? (
-                <MenuItem icon="trash-outline" label="Delete photo" destructive onPress={() => confirmDelete(current)} />
+                <MenuItem icon="trash-outline" label={t("Delete photo")} destructive onPress={() => confirmDelete(current)} />
               ) : (
                 <>
-                  <MenuItem icon="flag-outline" label="Report photo" onPress={() => { if (!requireSignIn()) setMenu('reasons'); }} />
-                  <MenuItem icon="person-remove-outline" label="Block author" destructive onPress={() => confirmBlock(current)} />
+                  <MenuItem icon="flag-outline" label={t("Report photo")} onPress={() => { if (!requireSignIn()) setMenu('reasons'); }} />
+                  <MenuItem icon="person-remove-outline" label={t("Block author")} destructive onPress={() => confirmBlock(current)} />
                 </>
               )
             ) : (
               <>
-                <Text style={styles.menuTitle}>Why are you reporting this photo?</Text>
+                <Text style={styles.menuTitle}>{t("Why are you reporting this photo?")}</Text>
                 {photoReportReasons.map(reason => (
-                  <MenuItem key={reason.value} label={reason.label} onPress={() => sendReport(current, reason.value)} />
+                  <MenuItem key={reason.value} label={t(reason.label)} onPress={() => sendReport(current, reason.value)} />
                 ))}
               </>
             )}
-            <MenuItem label="Cancel" onPress={() => setMenu(null)} />
+            <MenuItem label={t("Cancel")} onPress={() => setMenu(null)} />
           </Pressable>
         </Pressable>
       )}
@@ -349,17 +352,17 @@ function MenuItem({ icon, label, destructive = false, onPress }: {
   );
 }
 
-function relativeTime(iso: string) {
+function relativeTime(iso: string, t: Translate, locale: string) {
   const time = Date.parse(iso);
   if (!Number.isFinite(time)) return '';
   const minutes = Math.max(0, Math.round((Date.now() - time) / 60000));
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return minutes + ' min ago';
+  if (minutes < 1) return t('Just now');
+  if (minutes < 60) return t('{count} min ago', { count: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return hours + ' h ago';
+  if (hours < 24) return t(hours === 1 ? '{count} hour ago' : '{count} hours ago', { count: hours });
   const days = Math.round(hours / 24);
-  if (days < 30) return days + (days === 1 ? ' day ago' : ' days ago');
-  return new Date(time).toLocaleDateString();
+  if (days < 30) return t(days === 1 ? '{count} day ago' : '{count} days ago', { count: days });
+  return new Date(time).toLocaleDateString(locale);
 }
 
 const styles = StyleSheet.create({

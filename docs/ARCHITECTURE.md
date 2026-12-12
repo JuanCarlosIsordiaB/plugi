@@ -2,19 +2,27 @@
 
 ## Current state
 
-buscaPila has three independent TypeScript projects (frontend/, web/, backend/) and an independent SwiftUI Xcode project in one Git repository.
-The Expo React Native app provides a full-screen native map (react-native-maps / Apple Maps on iOS) with a snap-point bottom drawer for station search, filtering, and selection. Station detail shows charger cards with connector type tags and status chips. Auth uses a branded Airbnb-style flow (sign-in, sign-up, 2FA verify). Favorites are stored in a useSyncExternalStore external store that mirrors the iOS FavoritesStore pattern. MapPalette color tokens in src/theme.ts are shared across all screens. The Expo web target is superseded by the native screens. The API exposes GET / returning Hello World!.
+Plugi has three independent TypeScript projects (frontend/, web/, backend/) and an independent SwiftUI Xcode project in one Git repository.
+The Expo React Native app provides a full-screen native map (react-native-maps / Apple Maps on iOS) with a snap-point bottom drawer for station search, filtering, and selection. Station detail shows charger cards with connector type tags and status chips. Signed-in users can photograph chargers with expo-camera or pick a library image, view charger photos as stories, report photos, block authors, and delete their account. Auth uses a branded Airbnb-style flow (sign-in, sign-up, 2FA verify). Favorites are stored in a useSyncExternalStore external store that mirrors the iOS FavoritesStore pattern. MapPalette color tokens in src/theme.ts are shared across all screens. The Expo web target is superseded by the native screens. The API exposes GET / returning Hello World!.
 
-The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. The app connects to the existing authentication, charging, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache.
+The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. Charger photos use an AVFoundation camera with a PhotosPicker alternative, on-device JPEG re-encoding, direct presigned uploads, and a story viewer with reporting and blocking. Account deletion is available in the app. The app connects to the existing authentication, charging, charger photo, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache.
 
 The Next.js web app (web/, port 3100) mirrors the SwiftUI design in the browser. Its pages call only same-origin `/api/*` route handlers, a backend-for-frontend (BFF) layer. Session route handlers exchange credentials with the API and store the opaque access and refresh tokens in httpOnly cookies, so browser JavaScript never receives them. An allowlisted proxy forwards other calls server-to-server with `Authorization: Bearer`, refreshes when the access cookie is missing or once on `401`, and checks same-origin headers on writes. The BFF forwards a client address in `X-Forwarded-For` only when `BFF_TRUSTED_PROXY_HOPS` identifies a trusted proxy in front of it, and the API uses it only when `TRUST_PROXY` names the BFF hop; otherwise rate limits see the BFF address. Refresh de-duplication assumes a single BFF instance or sticky sessions. The map uses MapLibre GL with OpenFreeMap vector tiles recolored to the MapPalette. Google sign-in uses Google Identity Services when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple sign-in remains native-only. Messages, vehicles, driver contact and station proposals use the same proxy; administrator routes are not proxied.
 PostgreSQL 18 is configured locally with Docker Compose and connected to NestJS through a node-postgres pool. Startup performs SELECT 1, and db:check verifies a real connection. The backend provides first-party authentication, community charging status, station proposal review, vehicle registration, authenticated exact-match vehicle lookup, and private charging messages. The auth module also validates credentials for configured Google and Apple sign-in, issues the same app sessions, and stores identities by provider and subject. Provider enrollment and production deployment are pending.
 
 Timed occupancy reports store their duration and report time in PostgreSQL. Station reads derive availability from the latest report and the database clock. Expo web displays the countdown and refreshes station results at the next expiration while retaining the map view.
 
-At lower zoom levels, the web map groups nearby stations and labels each group with its charger total. At high zoom, the same viewport request can include charger details so the map can place individual chargers with known coordinates. The station pin represents chargers with no mapped position, and overlapping points share a marker that opens the corresponding station results.
+At lower zoom levels, the web map groups nearby stations and labels each group with its charger total. At high zoom, the same viewport request can include charger details so the map can place individual chargers with known coordinates. The station pin represents chargers with no mapped position, and selecting a web marker for a single station opens its detail. When several stations still overlap at street level, the shared marker opens the corresponding station results.
 
 New iPhone accounts can skip vehicle setup or save a private make and model with an optional plate or VIN. The backend serves a local EV catalog snapshot and stores the profile separately from driver contact registration. Saved identifiers never participate in the driver-contact lookup. See the [vehicle catalog and profile contract](api/vehicle-catalog.md).
+
+### Mexico dashboard
+
+The public Next.js page `/mexico` requests [catalog totals for Mexico](api/charging.md#mexico-dashboard) through the BFF. The stations module counts chargers per station in PostgreSQL and assigns each station to a state using its coordinates and a local index of INEGI polygons. It reuses classifications for unchanged coordinates. The browser receives only aggregate counts and state labels. Boundary updates use the offline packaging script and require an API rebuild.
+
+### Interface language
+
+Each client defaults to Spanish when there is no valid saved choice. Language selection lives under Account → Settings → Language. Guests can open Settings from the sign-in form without signing in. Switching languages updates the current view and saves the choice locally under `plugi.language` (`en` or `es`). Next.js and Expo web use browser storage per origin. Expo native uses an app-private file through Expo FileSystem. SwiftUI uses AppStorage and the locale environment. Each app owns its translations. The preference stays on the device and is independent of the signed-in account. Station names, addresses, messages, and API status codes retain their original values.
 
 ## System diagram
 
@@ -25,14 +33,17 @@ flowchart LR
     Scripts[Root npm scripts] --> Mobile[frontend: React Native + Expo]
     Scripts --> API[backend: NestJS]
     Scripts --> Web[web: Next.js]
-    Web --> WebPages[App Router pages: map, drawer, detail, auth, account, messages, vehicles, contact, proposals]
+    Web --> WebPages[App Router pages: map, Mexico dashboard, drawer, detail, auth, account, messages, vehicles, contact, proposals]
+    WebPages --> WebLanguage[EN/ES preference: localStorage]
     WebPages -->|Same-origin /api/*| BFF[BFF route handlers: session + allowlisted proxy]
     BFF --> Cookies[httpOnly session cookies]
-    BFF -->|Viewport, details, reports, favorites| Stations
+    BFF -->|Viewport, details, reports, favorites, Mexico totals| Stations
     BFF -->|Sign-in, sign-up, 2FA, profile, sessions| Auth
     BFF -->|Vehicles, lookup and private conversations| Contact
     BFF -->|EV catalog and private profile| VehicleProfile
     BFF -->|Station proposals| Stations
+    BFF -->|Charger photos, reports, blocks, terms, account deletion, photo moderation| Photos
+    WebPages -->|Presigned PUT of re-encoded JPEG| ObjectStore
     WebPages --> OpenFreeMap[OpenFreeMap vector tiles via MapLibre GL]
     WebPages -. Pending live verification .-> GIS[Google Identity Services]
     Swift[swift: SwiftUI iPhone app] --> MapKit[Apple MapKit]
@@ -40,11 +51,19 @@ flowchart LR
     Swift -->|First-party account and sessions| Auth
     Swift -->|Vehicles and private conversations| Contact
     Swift -->|EV selection and private profile| VehicleProfile[AccountVehicleModule]
+    Swift -->|Charger photos, reports, blocks, terms| Photos
+    Swift -->|Account deletion| AccountDeletion
+    Swift -->|Presigned PUT of re-encoded JPEG| ObjectStore
     Swift --> Keychain[Keychain token storage]
+    Swift --> SwiftLanguage[EN/ES preference: AppStorage]
     ForegroundLocation[Foreground location permission] -->|User-requested position| Swift
     Mobile --> Router[Expo Router: src/app]
+    Mobile --> ExpoLanguage[EN/ES preference: Expo FileSystem on native, localStorage on web]
     Router --> Explore[Explore: native map + snap drawer]
     Router --> StationDetail[Station detail: charger cards]
+    Mobile -->|Charger photos, reports, blocks, terms| Photos
+    Mobile -->|Account deletion| AccountDeletion
+    Mobile -->|Presigned PUT of re-encoded JPEG| ObjectStore
     Router --> AuthScreen[Auth: sign-in / sign-up / 2FA]
     Router --> AccountScreen[Account screen]
     Explore --> MapTiles[Apple Maps / react-native-maps]
@@ -65,6 +84,9 @@ flowchart LR
     AuthScreen -->|Sign-in, sign-up, verify| Auth
     AccountScreen --> Auth
     Module --> Stations[StationsModule]
+    Stations --> MexicoStats[Mexico station statistics]
+    MexicoStats --> Pool
+    MexicoStats --> StateIndex[Local INEGI state boundary index]
     StationImport[San Luis Potosí import CLI] -->|Administrator POST| Stations
     Module --> Contact[VehicleContactModule]
     Module --> VehicleProfile
@@ -72,6 +94,18 @@ flowchart LR
     VehicleProfile --> Pool
     VehicleProfile --> Auth
     Stations --> Pool
+    Module --> Photos[PhotosModule]
+    Module --> AccountDeletion[AccountDeletionModule]
+    Stations --> Photos
+    Photos --> Pool
+    Photos --> Auth
+    Photos -->|Presigned uploads, WebP derivatives, deletion queue worker| ObjectStore[(MinIO local object storage)]
+    Photos -. Production content filter .-> Vision[Google Cloud Vision SafeSearch]
+    ObjectStore -. Production .-> R2[(Cloudflare R2 + CDN)]
+    AccountDeletion --> Auth
+    AccountDeletion --> Photos
+    AccountDeletion --> Pool
+    AccountDeletion -. Revocation when Apple keys are configured .-> Apple
     Contact --> Pool
     Stations --> Auth
     Contact --> Auth

@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/controls";
 import styles from "@/components/community/community.module.css";
 
 /**
- * The Messages overlay from BuscaPilaHome: the floating header stays on top with Messages selected
+ * The Messages overlay from PlugiHome: the floating header stays on top with Messages selected
  * and the inbox or thread fills the screen below it. Messages require an account (AccountAccess).
  */
 export function MessagesShell({ children }: { children: ReactNode }) {

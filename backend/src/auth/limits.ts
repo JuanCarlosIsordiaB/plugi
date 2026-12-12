@@ -10,9 +10,18 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
+import type { QueryResult, QueryResultRow } from 'pg';
 import { DatabaseService } from '../database/database.service.js';
 import { digest } from './credentials.js';
 import { emailField } from './input.js';
+
+/** DatabaseService or a transaction PoolClient. */
+export interface Queryable {
+  query<R extends QueryResultRow>(
+    text: string,
+    values: unknown[],
+  ): Promise<QueryResult<R>>;
+}
 
 interface Rule {
   name: string;
@@ -20,7 +29,7 @@ interface Rule {
   seconds: number;
   mailboxMax?: number;
 }
-const key = 'buscapila.auth.limit';
+const key = 'plugi.auth.limit';
 export const Limit = (
   name: string,
   max: number,
@@ -67,18 +76,32 @@ export class AuthLimit implements CanActivate {
     return true;
   }
 
-  private async check(rule: Rule, subject: string) {
-    const result = await this.db.query<{ hits: number }>(
-      `INSERT INTO auth_rate_limits AS r (bucket,hits,expires_at)
-      VALUES ($1,1,now()+$2::int*interval '1 second') ON CONFLICT(bucket) DO UPDATE SET
-      hits=CASE WHEN r.expires_at<=now() THEN 1 ELSE LEAST(r.hits+1,$3+1) END,
-      expires_at=CASE WHEN r.expires_at<=now() THEN EXCLUDED.expires_at ELSE r.expires_at END RETURNING hits`,
-      [digest(rule.name + ':' + subject), rule.seconds, rule.max],
-    );
-    if (result.rows[0].hits > rule.max)
-      throw new HttpException(
-        'Too many requests. Try again later.',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
+  private check(rule: Rule, subject: string) {
+    return consumeLimit(this.db, rule.name, subject, rule.max, rule.seconds);
   }
+}
+
+/**
+ * Counts one hit in a fixed window and throws 429 above max. Pass a transaction
+ * client to roll the hit back when the surrounding work fails.
+ */
+export async function consumeLimit(
+  db: Queryable,
+  name: string,
+  subject: string,
+  max: number,
+  seconds: number,
+): Promise<void> {
+  const result = await db.query<{ hits: number }>(
+    `INSERT INTO auth_rate_limits AS r (bucket,hits,expires_at)
+    VALUES ($1,1,now()+$2::int*interval '1 second') ON CONFLICT(bucket) DO UPDATE SET
+    hits=CASE WHEN r.expires_at<=now() THEN 1 ELSE LEAST(r.hits+1,$3+1) END,
+    expires_at=CASE WHEN r.expires_at<=now() THEN EXCLUDED.expires_at ELSE r.expires_at END RETURNING hits`,
+    [digest(name + ':' + subject), seconds, max],
+  );
+  if (result.rows[0].hits > max)
+    throw new HttpException(
+      'Too many requests. Try again later.',
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
 }

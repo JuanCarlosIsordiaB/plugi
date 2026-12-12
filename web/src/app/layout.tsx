@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { copy, DEFAULT_LANGUAGE } from "@/lib/i18n/messages";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "buscaPila", template: "%s · buscaPila" },
-  description: "Find EV charging stations and live charger availability reported by drivers.",
-  applicationName: "buscaPila",
+  description: copy(DEFAULT_LANGUAGE, "Find EV charging stations and live charger availability reported by drivers."),
+  applicationName: "Plugi",
 };
 
 export const viewport: Viewport = {
@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang={DEFAULT_LANGUAGE}>
       <body>
         <Providers>{children}</Providers>
       </body>

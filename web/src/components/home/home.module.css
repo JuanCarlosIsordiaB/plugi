@@ -1,5 +1,5 @@
 /*
- * Map home screen. Measurements follow swift/buscaPila/StationMapView.swift, BuscaPilaApp.swift and
+ * Map home screen. Measurements follow swift/Plugi/StationMapView.swift, PlugiApp.swift and
  * StationDetailView.swift. SwiftUI shadow radii are doubled for CSS blur radii.
  */
 
@@ -11,7 +11,7 @@
   --side-width: 400px;
 }
 
-/* Header (BuscaPilaHome.header) */
+/* Header (PlugiHome.header) */
 
 .header {
   position: absolute;
@@ -54,15 +54,8 @@
   color: var(--green);
 }
 
-.brandTile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--lime);
-  color: var(--green);
+.brandMark {
+  object-fit: contain;
   flex: none;
 }
 
@@ -104,11 +97,69 @@
   color: var(--ink);
 }
 
+.headerSignIn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--surface);
+  font: var(--headline);
+  white-space: nowrap;
+}
+
+.headerMexico {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 12px;
+  color: var(--green);
+  font: 600 14px/20px var(--font);
+  white-space: nowrap;
+}
+
+.headerMexico:hover {
+  background: var(--hover-fill);
+}
+
+.headerMexicoShort {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .headerMexicoFull {
+    display: none;
+  }
+
+  .headerMexicoShort {
+    display: inline;
+  }
+}
+
+@media (max-width: 360px) {
+  .headerMexico {
+    padding-inline: 7px;
+  }
+
+  .headerMexico > svg {
+    display: none;
+  }
+
+  .headerMexico ~ .headerSignIn {
+    padding-inline: 8px;
+  }
+}
+
 /* Map */
 
 .mapLayer {
   position: absolute;
-  inset: 0 0 var(--drawer-h, 0px) 0;
+  inset: 0;
 }
 
 /* MapLibre adds .maplibregl-map (position: relative), so size the container explicitly. */
@@ -129,12 +180,14 @@
 .mapCanvas :global(.maplibregl-ctrl-bottom-right),
 .mapCanvas :global(.maplibregl-ctrl-bottom-left) {
   z-index: 1;
+  /* The map runs behind the bottom drawer; keep attribution above it. */
+  bottom: var(--drawer-h, 0px);
 }
 
 .mapUnavailable {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: calc(50% - var(--drawer-h, 0px) / 2);
   transform: translate(-50%, -50%);
   max-width: 280px;
   padding: 12px 14px;
@@ -371,8 +424,8 @@
 
 .drawerLayer {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 6px;
+  right: 6px;
   bottom: 0;
   z-index: 8;
 }
@@ -381,7 +434,12 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--paper);
+  /* Subtle glass: mostly opaque paper so text stays legible over busy map tiles. */
+  background: rgb(248 247 242 / 0.84);
+  backdrop-filter: saturate(1.6) blur(22px);
+  -webkit-backdrop-filter: saturate(1.6) blur(22px);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-bottom: 0;
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -6px 40px rgb(var(--ink-rgb) / 0.1);
 }
@@ -618,9 +676,6 @@
 }
 
 .emptyTitle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   font: var(--headline);
 }
 
@@ -632,10 +687,6 @@
 /* Desktop: full-bleed map with a left side sheet. */
 
 @media (min-width: 900px) {
-  .mapLayer {
-    inset: 0;
-  }
-
   .searchLayer {
     left: calc(var(--side-width) + 12px);
   }
@@ -651,6 +702,7 @@
   .drawerSide {
     height: 100%;
     border-radius: 20px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.55);
     box-shadow: 0 6px 40px rgb(var(--ink-rgb) / 0.14);
   }
 
@@ -1021,11 +1073,13 @@
 
 .chargerFooter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
 .reportButton {
+  white-space: nowrap;
   padding: 7px 12px;
   border-radius: 999px;
   background: var(--wash);
@@ -1187,4 +1241,66 @@
     bottom: 12px;
     width: var(--side-width);
   }
+}
+
+/* Optional charger photo in the report sheet */
+
+.optional {
+  margin-left: 6px;
+  font: var(--footnote);
+  color: var(--muted);
+}
+
+.addPhoto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1.5px dashed rgb(var(--green-rgb) / 0.35);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--green);
+  text-align: left;
+  font: var(--body);
+}
+
+.addPhoto > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.addPhoto strong {
+  font: var(--headline);
+}
+
+.addPhotoHint {
+  font: var(--footnote);
+  color: var(--muted);
+}
+
+.addPhoto:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+/* Charger photos on charger cards */
+
+.photoButton {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--green);
+  font: var(--caption);
+  font-weight: 600;
+}
+
+.chargerActions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }

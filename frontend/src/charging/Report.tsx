@@ -1,3 +1,4 @@
+import { errorMessage, localizedError, useLanguage } from '../i18n/language';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
@@ -31,7 +32,7 @@ import {
 } from './api';
 import PhotoCapture from './PhotoCapture';
 import { PhotoTermsDeclined, usePhotoTermsGate } from './PhotoTerms';
-import { type PreparedImage, photoErrorMessage, uploadChargerPhoto } from './photos';
+import { type PreparedImage, photoError, uploadChargerPhoto } from './photos';
 import { P } from '../theme';
 
 const durationPresets = [15, defaultReportDuration, 60, 120];
@@ -39,9 +40,9 @@ const statusIcons = { available: 'checkmark-circle', occupied: 'time', out_of_se
 
 export default function Report() {
   const { id, charger: chargerId, status } = useLocalSearchParams<{ id: string; charger?: string; status?: string }>();
-  const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const [detail, setDetail] = useState<StationDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -49,32 +50,32 @@ export default function Report() {
     const controller = new AbortController();
     request<StationDetail>('/stations/' + encodeURIComponent(id), { signal: controller.signal })
       .then(setDetail)
-      .catch(cause => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'The station could not load.'); });
+      .catch(cause => { if (!controller.signal.aborted) setError(cause); });
     return () => controller.abort();
   }, [id, attempt]);
 
   const charger = detail?.chargers.find(item => item.id === chargerId);
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={styles.root}>
       <View style={styles.navBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Close report">
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={t("Close report")}>
           <Ionicons name="close" size={20} color={P.green} />
-          <Text style={styles.backText}>Cancel</Text>
+          <Text style={styles.backText}>{t("Cancel")}</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.divider} />
       {!detail ? (
-        error ? (
+        error != null ? (
           <View style={styles.errorBox}>
-            <Text style={styles.errorText}>{error}</Text>
+            <Text style={styles.errorText}>{errorMessage(t, error)}</Text>
             <TouchableOpacity onPress={() => { setError(null); setAttempt(value => value + 1); }} accessibilityRole="button">
-              <Text style={styles.link}>Try again</Text>
+              <Text style={styles.link}>{t("Retry")}</Text>
             </TouchableOpacity>
           </View>
         ) : <ActivityIndicator color={P.green} style={{ marginTop: 40 }} />
       ) : !charger ? (
-        <View style={styles.errorBox}><Text style={styles.errorText}>This charger is unavailable.</Text></View>
+        <View style={styles.errorBox}><Text style={styles.errorText}>{t("This charger is unavailable.")}</Text></View>
       ) : (
         <ReportForm stationId={detail.id} stationName={detail.name} charger={charger} initialStatus={status} />
       )}
@@ -85,6 +86,7 @@ export default function Report() {
 function ReportForm({ stationId, stationName, charger, initialStatus }: {
   stationId: string; stationName: string; charger: Charger; initialStatus?: string;
 }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const signedIn = useSignedIn();
   const terms = usePhotoTermsGate();
@@ -94,14 +96,14 @@ function ReportForm({ stationId, stationName, charger, initialStatus }: {
   const [uploadedPhotoId, setUploadedPhotoId] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [pending, setPending] = useState<null | 'photo' | 'report'>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const busy = useRef(false);
 
   async function submit() {
     if (busy.current) return;
     const minutes = choice === 'occupied' ? parseReportDuration(duration) : undefined;
     if (choice === 'occupied' && minutes === undefined) {
-      setError('Enter a whole number of minutes from 1 to ' + maxReportDuration + '.');
+      setError(new Error(t('Enter a whole number of minutes from 1 to {max}.', { max: maxReportDuration })));
       return;
     }
     if (!signedIn) { router.push('/login'); return; }
@@ -114,7 +116,7 @@ function ReportForm({ stationId, stationName, charger, initialStatus }: {
         const uploaded = await terms.run(() => uploadChargerPhoto(stationId, charger.id, photo));
         if (uploaded.status === 'blocked') {
           setPhoto(null);
-          throw new Error('This photo did not pass the content filter, so it was not attached. Submit without it or take another photo.');
+          throw localizedError('This photo did not pass the content filter, so it was not attached. Submit without it or take another photo.');
         }
         photoId = uploaded.id;
         setUploadedPhotoId(uploaded.id);
@@ -124,8 +126,8 @@ function ReportForm({ stationId, stationName, charger, initialStatus }: {
       router.back();
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) { router.push('/login'); return; }
-      if (cause instanceof PhotoTermsDeclined) setError('Accept the photo guidelines, or remove the photo to submit without it.');
-      else setError(photoErrorMessage(cause));
+      if (cause instanceof PhotoTermsDeclined) setError(localizedError('Accept the photo guidelines, or remove the photo to submit without it.'));
+      else setError(photoError(cause));
     } finally {
       busy.current = false;
       setPending(null);
@@ -135,10 +137,10 @@ function ReportForm({ stationId, stationName, charger, initialStatus }: {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title} accessibilityRole="header">Report status</Text>
+        <Text style={styles.title} accessibilityRole="header">{t("Report status")}</Text>
         <Text style={styles.subtitle}>{charger.label} · {stationName}</Text>
 
-        <Text style={styles.sectionLabel}>What is the status?</Text>
+        <Text style={styles.sectionLabel}>{t("What is the status?")}</Text>
         <View style={styles.options} accessibilityRole="radiogroup">
           {reportStatuses.map(value => {
             const selected = choice === value;
@@ -147,7 +149,7 @@ function ReportForm({ stationId, stationName, charger, initialStatus }: {
                 onPress={() => { setChoice(value); setError(null); }}
                 accessibilityRole="radio" accessibilityState={{ checked: selected }}>
                 <Ionicons name={statusIcons[value]} size={20} color={selected ? P.green : P.muted} />
-                <Text style={[styles.optionText, selected && { color: P.ink }]}>{statusLabels[value]}</Text>
+                <Text style={[styles.optionText, selected && { color: P.ink }]}>{t(statusLabels[value])}</Text>
               </TouchableOpacity>
             );
           })}
@@ -155,7 +157,7 @@ function ReportForm({ stationId, stationName, charger, initialStatus }: {
 
         {choice === 'occupied' && (
           <>
-            <Text style={styles.sectionLabel}>Estimated time remaining</Text>
+            <Text style={styles.sectionLabel}>{t("Estimated time remaining")}</Text>
             <View style={styles.presets}>
               {durationPresets.map(minutes => {
                 const selected = parseReportDuration(duration) === minutes;
@@ -169,19 +171,19 @@ function ReportForm({ stationId, stationName, charger, initialStatus }: {
               })}
             </View>
             <TextInput style={styles.input} value={duration} onChangeText={value => { setDuration(value); setError(null); }}
-              keyboardType="number-pad" maxLength={3} editable={!pending} accessibilityLabel="Minutes remaining" />
+              keyboardType="number-pad" maxLength={3} editable={!pending} accessibilityLabel={t("Minutes remaining")} />
           </>
         )}
 
-        <Text style={styles.sectionLabel}>Photo (optional)</Text>
+        <Text style={styles.sectionLabel}>{t("Photo (optional)")}</Text>
         {photo ? (
           <View style={styles.photoRow}>
-            <Image source={{ uri: photo.uri }} style={styles.photoThumb} accessibilityLabel="Selected charger photo" />
+            <Image source={{ uri: photo.uri }} style={styles.photoThumb} accessibilityLabel={t("Selected charger photo")} />
             <View style={{ flex: 1, gap: 6 }}>
-              <Text style={styles.photoNote}>{uploadedPhotoId ? 'Photo uploaded.' : 'Photo attached. Location data is removed before upload.'}</Text>
+              <Text style={styles.photoNote}>{t(uploadedPhotoId ? 'Photo uploaded.' : 'Photo attached. Location data is removed before upload.')}</Text>
               {!uploadedPhotoId && (
                 <TouchableOpacity onPress={() => setPhoto(null)} disabled={!!pending} accessibilityRole="button">
-                  <Text style={styles.link}>Remove photo</Text>
+                  <Text style={styles.link}>{t("Remove photo")}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -189,20 +191,20 @@ function ReportForm({ stationId, stationName, charger, initialStatus }: {
         ) : (
           <TouchableOpacity style={styles.addPhoto} onPress={() => setCameraOpen(true)} disabled={!!pending} accessibilityRole="button">
             <Ionicons name="camera-outline" size={20} color={P.green} />
-            <Text style={styles.addPhotoText}>Add photo</Text>
+            <Text style={styles.addPhotoText}>{t("Add photo")}</Text>
           </TouchableOpacity>
         )}
 
-        {error && <Text style={styles.formError} accessibilityRole="alert">{error}</Text>}
-        {!signedIn && <Text style={styles.hint}>You will be asked to sign in before the report is sent.</Text>}
+        {error != null && <Text style={styles.formError} accessibilityRole="alert">{errorMessage(t, error)}</Text>}
+        {!signedIn && <Text style={styles.hint}>{t("You will be asked to sign in before the report is sent.")}</Text>}
 
         <TouchableOpacity style={[styles.submit, !!pending && { opacity: 0.7 }]} onPress={submit} disabled={!!pending} accessibilityRole="button">
           {pending ? (
             <View style={styles.pendingRow}>
               <ActivityIndicator color={P.ink} />
-              <Text style={styles.submitText}>{pending === 'photo' ? 'Uploading photo…' : 'Submitting…'}</Text>
+              <Text style={styles.submitText}>{t(pending === 'photo' ? 'Uploading photo…' : 'Submitting…')}</Text>
             </View>
-          ) : <Text style={styles.submitText}>Submit report</Text>}
+          ) : <Text style={styles.submitText}>{t("Submit report")}</Text>}
         </TouchableOpacity>
       </ScrollView>
       <PhotoCapture visible={cameraOpen} onClose={() => setCameraOpen(false)}

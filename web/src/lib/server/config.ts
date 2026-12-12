@@ -7,10 +7,10 @@ let cachedBase: string | undefined;
 /** Absolute base URL of the NestJS API, without a trailing slash. */
 export function apiBaseUrl(): string {
   if (cachedBase) return cachedBase;
-  const raw = process.env.BUSCAPILA_API_URL?.trim() || DEFAULT_API_URL;
+  const raw = process.env.PLUGI_API_URL?.trim() || DEFAULT_API_URL;
   const url = URL.parse(raw);
   if (!url || (url.protocol !== "http:" && url.protocol !== "https:") || url.username || url.password || url.search || url.hash) {
-    throw new Error("BUSCAPILA_API_URL must be an absolute HTTP(S) URL without credentials, query, or fragment.");
+    throw new Error("PLUGI_API_URL must be an absolute HTTP(S) URL without credentials, query, or fragment.");
   }
   cachedBase = url.href.replace(/\/+$/, "");
   return cachedBase;

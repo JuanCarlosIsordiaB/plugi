@@ -4,8 +4,11 @@ import { HomeFallback } from "@/components/home/HomeFallback";
 
 export default function Home() {
   return (
-    <Suspense fallback={<HomeFallback />}>
-      <HomeScreen />
-    </Suspense>
+    <>
+      <title>Plugi</title>
+      <Suspense fallback={<HomeFallback />}>
+        <HomeScreen />
+      </Suspense>
+    </>
   );
 }

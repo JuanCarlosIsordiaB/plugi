@@ -1,0 +1,1161 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "A verified email controlled by the sign-in provider is required to create an account.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para crear una cuenta, el proveedor de inicio de sesión debe verificar tu correo electrónico."
+          }
+        }
+      }
+    },
+    "Accept the photo guidelines to continue.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acepta las reglas para fotos para continuar."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Account unavailable.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cuenta no está disponible."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Apple sign-in is not configured.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El inicio de sesión con Apple no está disponible."
+          }
+        }
+      }
+    },
+    "Authenticator setup expired.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La configuración de la app de autenticación caducó."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Authors cannot do this with their own photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedes hacer esto con tu propia foto."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Bad Request": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La solicitud es inválida."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Block not found.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este bloqueo ya no existe."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Charger unavailable at this station.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este cargador no está disponible en la estación."
+          }
+        }
+      }
+    },
+    "Check your password and authenticator code, then try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa tu contraseña y tu código de autenticación e inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Conversation is unavailable.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conversación no está disponible."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Current password is incorrect.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña actual no es correcta."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Email delivery is temporarily unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El envío de correos no está disponible por el momento."
+          }
+        }
+      }
+    },
+    "Email is already registered.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este correo ya está registrado."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Email is already registered. Use your original sign-in method.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este correo ya está registrado. Usa el método con el que iniciaste sesión originalmente."
+          }
+        }
+      }
+    },
+    "Enter a six-digit code.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa un código de seis dígitos."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Enter the recovery token from your email.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa la clave de recuperación que recibiste por correo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "For your security, sign out, sign in again, and delete your account within 10 minutes.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por tu seguridad, cierra sesión, vuelve a iniciarla y elimina tu cuenta en los siguientes 10 minutos."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Forbidden": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tienes permiso para realizar esta acción."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Google sign-in is not configured.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El inicio de sesión con Google no está disponible."
+          }
+        }
+      }
+    },
+    "Google sign-in is unavailable. Try again later.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede iniciar sesión con Google en este momento. Inténtalo más tarde."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Identity token has expired.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu credencial de inicio de sesión caducó. Vuelve a iniciar sesión."
+          }
+        }
+      }
+    },
+    "Internal server error": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor encontró un error."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Invalid Google identity token.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La credencial de Google no es válida."
+          }
+        }
+      }
+    },
+    "Invalid VIN.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El VIN no es válido."
+          }
+        }
+      }
+    },
+    "Invalid authenticator code.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código de autenticación no es correcto."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Invalid authorizationCode.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código de autorización no es válido."
+          }
+        }
+      }
+    },
+    "Invalid avatar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La URL de la foto de perfil no es válida."
+          }
+        }
+      }
+    },
+    "Invalid charger label.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nombre del cargador no es válido."
+          }
+        }
+      }
+    },
+    "Invalid charger latitude.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La latitud del cargador no es válida."
+          }
+        }
+      }
+    },
+    "Invalid charger longitude.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La longitud del cargador no es válida."
+          }
+        }
+      }
+    },
+    "Invalid chargers (provide 1 to 32).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa de 1 a 32 cargadores."
+          }
+        }
+      }
+    },
+    "Invalid code.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código no es válido."
+          }
+        }
+      }
+    },
+    "Invalid connector type.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tipo de conector no es válido."
+          }
+        }
+      }
+    },
+    "Invalid connector types.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los tipos de conectores no son válidos."
+          }
+        }
+      }
+    },
+    "Invalid contact token.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La búsqueda del vehículo ya no es válida. Vuelve a buscarlo."
+          }
+        }
+      }
+    },
+    "Invalid country.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El país no es válido."
+          }
+        }
+      }
+    },
+    "Invalid current password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña actual no es válida."
+          }
+        }
+      }
+    },
+    "Invalid duplicate connector type.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona cada tipo de conector una sola vez."
+          }
+        }
+      }
+    },
+    "Invalid duration (use 1 to 720 whole minutes with occupied status).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para el estado Ocupado, ingresa de 1 a 720 minutos enteros."
+          }
+        }
+      }
+    },
+    "Invalid email or password.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El correo o la contraseña no son correctos."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Invalid email.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El correo electrónico no es válido."
+          }
+        }
+      }
+    },
+    "Invalid identity token.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La credencial de inicio de sesión no es válida."
+          }
+        }
+      }
+    },
+    "Invalid identityToken.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La credencial de inicio de sesión no es válida."
+          }
+        }
+      }
+    },
+    "Invalid language.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El idioma no es válido."
+          }
+        }
+      }
+    },
+    "Invalid lastName.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El apellido no es válido."
+          }
+        }
+      }
+    },
+    "Invalid message.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El mensaje no es válido."
+          }
+        }
+      }
+    },
+    "Invalid name.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nombre no es válido."
+          }
+        }
+      }
+    },
+    "Invalid nonce.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo verificar el inicio de sesión. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "Invalid or already used authenticator code.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código de autenticación no es válido o ya se usó."
+          }
+        }
+      }
+    },
+    "Invalid or expired access token.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sesión caducó o es inválida."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Invalid or expired challenge.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código de verificación es inválido o caducó."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Invalid or expired refresh token.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sesión caducó o es inválida."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Invalid or expired sign-in credential. Start sign-in again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La credencial no es válida o caducó. Vuelve a iniciar sesión."
+          }
+        }
+      }
+    },
+    "Invalid or expired token.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave es inválida o caducó."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Invalid password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña no es válida."
+          }
+        }
+      }
+    },
+    "Invalid plate country.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El país de la placa no es válido."
+          }
+        }
+      }
+    },
+    "Invalid plate region.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La región de la placa no es válida."
+          }
+        }
+      }
+    },
+    "Invalid plate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La placa no es válida."
+          }
+        }
+      }
+    },
+    "Invalid report status.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El estado del reporte no es válido."
+          }
+        }
+      }
+    },
+    "Invalid request body.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El contenido de la solicitud no es válido."
+          }
+        }
+      }
+    },
+    "Invalid request field.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La solicitud contiene un campo no válido."
+          }
+        }
+      }
+    },
+    "Invalid reset token.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave de recuperación no es válida."
+          }
+        }
+      }
+    },
+    "Invalid selection.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La selección no es válida."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Invalid station address.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección de la estación no es válida."
+          }
+        }
+      }
+    },
+    "Invalid station latitude.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La latitud de la estación no es válida."
+          }
+        }
+      }
+    },
+    "Invalid station longitude.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La longitud de la estación no es válida."
+          }
+        }
+      }
+    },
+    "Invalid station name.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nombre de la estación no es válido."
+          }
+        }
+      }
+    },
+    "Messaging is suspended.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El envío de mensajes está suspendido."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Not Found": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró el recurso."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Photo is already completed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto ya se había subido."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Photo storage is unavailable right now. Try again later.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El almacenamiento de fotos no está disponible en este momento. Inténtalo más tarde."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Photo unavailable.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto ya no está disponible."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Photo uploads are not available for this account.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carga de fotos no está disponible para esta cuenta."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Proposal already reviewed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La propuesta ya fue revisada."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Proposal limit reached. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llegaste al límite de propuestas. Inténtalo más tarde."
+          }
+        }
+      }
+    },
+    "Proposal unavailable.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La propuesta no está disponible."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Provide a plate or VIN.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa una placa o un VIN."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Provide a profile field.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa un campo del perfil."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Report limit reached. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llegaste al límite de reportes. Inténtalo más tarde."
+          }
+        }
+      }
+    },
+    "Session not found.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró la sesión."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Sign in again to add a photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a iniciar sesión para agregar una foto."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Sign in again to continue.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a iniciar sesión para continuar."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Station not found.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró la estación."
+          }
+        }
+      }
+    },
+    "Station unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La estación no está disponible."
+          }
+        }
+      }
+    },
+    "The password is incorrect. Check it and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña es incorrecta. Revísala e inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The photo could not be uploaded. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo subir la foto. Inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The request could not be completed. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo completar la solicitud. Inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The sign-in provider is unavailable.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El proveedor de inicio de sesión no está disponible."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The upload is not a valid image of the declared type.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo no es una imagen válida. Elige otra foto."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "This photo is too large. Choose a smaller photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto es demasiado grande. Elige una más pequeña."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Too many attempts. Wait a few minutes and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Too many requests. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiadas solicitudes. Inténtalo más tarde."
+          }
+        }
+      }
+    },
+    "Two-factor authentication is already enabled.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La autenticación de dos factores ya está activada."
+          }
+        }
+      }
+    },
+    "Two-factor authentication is already in the requested state.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La configuración de autenticación de dos factores ya coincide con tu solicitud."
+          }
+        }
+      }
+    },
+    "Unable to register this vehicle.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo registrar este vehículo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Unauthorized": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión para continuar."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Unknown connector type.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se reconoce el tipo de conector."
+          }
+        }
+      }
+    },
+    "Upload the photo before completing it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se terminó de subir la foto. Inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Uploaded size does not match the declared size.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se terminó de subir la foto. Inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Use 8–128 characters with uppercase, lowercase, a number and a symbol.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa de 8 a 128 caracteres, incluyendo mayúsculas, minúsculas, un número y un símbolo."
+          }
+        }
+      }
+    },
+    "Use a respectful plain-text charging message without links.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe un mensaje respetuoso sobre la recarga en texto sin formato y sin enlaces."
+          }
+        }
+      }
+    },
+    "Use one vehicle identifier.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa un solo identificador del vehículo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You reached the photo limit for today. Try again later.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcanzaste el límite de fotos de hoy. Inténtalo más tarde."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your account is already being deleted. Try again in a moment.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cuenta ya se está eliminando. Inténtalo de nuevo en un momento."
+          }
+        }
+      },
+      "extractionState": "manual"
+    }
+  },
+  "version": "1.0"
+}

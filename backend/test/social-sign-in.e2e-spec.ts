@@ -40,6 +40,8 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '001_first_party_auth',
         '009_provider_auth',
         '009_social_identities',
+        '002_charging_stations',
+        '012_charger_photos',
       ])
         await pool.query(
           await readFile(
@@ -89,7 +91,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
 
     beforeEach(async () => {
       await pool.query(
-        'TRUNCATE auth_challenges, auth_sessions, auth_users, auth_rate_limits, auth_social_identities, auth_provider_identities',
+        'TRUNCATE auth_challenges, auth_sessions, auth_users, auth_rate_limits, auth_social_identities, auth_provider_identities CASCADE',
       );
       googleClaims.clear();
     });
@@ -112,8 +114,15 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
     const apple = async (
       status: number,
       claims: Record<string, unknown> = {},
-    ) =>
-      post('auth/providers/apple')
+    ) => {
+      // Apple's token endpoint returns an ID token for the same subject and a refresh token.
+      provider.tokenResponse.mockReturnValue(
+        Response.json({
+          id_token: await provider.token('apple', { nonce: digest(nonce) }),
+          refresh_token: 'apple-refresh-token',
+        }),
+      );
+      return post('auth/providers/apple')
         .send({
           identityToken: await provider.token('apple', {
             nonce: digest(nonce),
@@ -123,6 +132,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
           nonce,
         })
         .expect(status);
+    };
 
     it('registers a verified Google account once and returns tokens for the same subject', async () => {
       const created = await google().expect(200);
@@ -164,6 +174,26 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         'SELECT email FROM auth_users',
       );
       expect(rows).toEqual([{ email: 'user@privaterelay.appleid.com' }]);
+      // The exchanged refresh token is stored sealed for revocation on account deletion.
+      const grants = await pool.query<{ sealed: string }>(
+        'SELECT apple_refresh_token_sealed AS sealed FROM auth_social_identities',
+      );
+      expect(grants.rows[0].sealed).toMatch(/^[\w+/=]+\.[\w+/=]+\.[\w+/=]+$/);
+      expect(grants.rows[0].sealed).not.toContain('apple-refresh-token');
+    });
+
+    it('rejects an Apple sign-in whose authorization code Apple refuses, without creating an account', async () => {
+      const identityToken = await provider.token('apple', { nonce: digest(nonce) });
+      provider.tokenResponse.mockReturnValue(
+        Response.json({ error: 'invalid_grant' }, { status: 400 }),
+      );
+      await post('auth/providers/apple')
+        .send({ identityToken, authorizationCode: 'used-code', nonce })
+        .expect(401);
+      await post('auth/providers/apple')
+        .send({ identityToken, nonce })
+        .expect(400);
+      expect((await pool.query('SELECT 1 FROM auth_users')).rowCount).toBe(0);
     });
 
     it('refuses to link a new provider subject to an existing account email', async () => {

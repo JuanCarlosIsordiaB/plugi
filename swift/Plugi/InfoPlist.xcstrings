@@ -1,0 +1,38 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugi uses the camera when you choose Add photo to show what a charger looks like."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugi usa la cámara cuando eliges Agregar foto para mostrar cómo es un cargador."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugi uses your location when you tap Use my location to show nearby charging stations."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugi usa tu ubicación cuando tocas Usar mi ubicación para mostrarte estaciones de recarga cercanas."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

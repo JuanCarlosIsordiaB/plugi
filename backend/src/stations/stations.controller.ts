@@ -12,6 +12,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { MexicoStationStatistics } from './mexico-station-statistics.service.js';
 import { StationProposals } from './station-proposals.service.js';
 import {
   reportInput,
@@ -29,6 +30,8 @@ export class StationsController {
   constructor(
     @Inject(Stations) private readonly stations: Stations,
     @Inject(StationProposals) private readonly proposals: StationProposals,
+    @Inject(MexicoStationStatistics)
+    private readonly statistics: MexicoStationStatistics,
   ) {}
 
   @Get('connector-types')
@@ -41,6 +44,11 @@ export class StationsController {
     return this.stations.list(stationFilter(query));
   }
 
+  @Get('stations/statistics/mexico')
+  mexicoStatistics() {
+    return this.statistics.get();
+  }
+
   @Get('stations/favorites')
   @Header('Cache-Control', 'no-store')
   favorites(@Headers('authorization') header?: string) {
@@ -48,8 +56,12 @@ export class StationsController {
   }
 
   @Get('stations/:id')
-  detail(@Param('id', uuid) id: string) {
-    return this.stations.detail(id);
+  @Header('Cache-Control', 'no-store')
+  detail(
+    @Param('id', uuid) id: string,
+    @Headers('authorization') header?: string,
+  ) {
+    return this.stations.detailForViewer(header, id);
   }
 
   @Post('stations/:id/favorite')

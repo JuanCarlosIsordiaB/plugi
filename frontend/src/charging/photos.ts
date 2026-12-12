@@ -1,4 +1,5 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { type Message, localizedError } from '../i18n/language';
 import { ApiError, authenticated, jsonRequest, request } from './api';
 
 // Contract: docs/api/charger-photos.md
@@ -17,7 +18,7 @@ export interface Photo {
   mine: boolean;
 }
 export type PhotoReportReason = 'abuse' | 'spam' | 'inappropriate' | 'privacy' | 'other';
-export const photoReportReasons: { value: PhotoReportReason; label: string }[] = [
+export const photoReportReasons: { value: PhotoReportReason; label: Message }[] = [
   { value: 'inappropriate', label: 'Inappropriate content' },
   { value: 'privacy', label: 'Shows private information' },
   { value: 'abuse', label: 'Harassment or abuse' },
@@ -56,9 +57,9 @@ export async function prepareImage(uri: string, width: number, height: number): 
 export async function uploadChargerPhoto(stationId: string, chargerId: string, image: PreparedImage): Promise<Photo> {
   let blob: Blob;
   try { blob = await (await fetch(image.uri)).blob(); }
-  catch { throw new Error('The photo could not be read. Take it again.'); }
-  if (blob.size < 1) throw new Error('The photo could not be read. Take it again.');
-  if (blob.size > maxPhotoBytes) throw new Error('The photo is larger than 10 MB.');
+  catch { throw localizedError('The photo could not be read. Take it again.'); }
+  if (blob.size < 1) throw localizedError('The photo could not be read. Take it again.');
+  if (blob.size > maxPhotoBytes) throw localizedError('The photo is larger than 10 MB.');
   const path = chargerPath(stationId, chargerId);
   const upload = await authenticated<{ photoId: string; uploadUrl: string; uploadHeaders: Record<string, string>; expiresAt: string }>(
     path + '/uploads', jsonRequest('POST', { contentType: 'image/jpeg', bytes: blob.size }),
@@ -67,9 +68,9 @@ export async function uploadChargerPhoto(stationId: string, chargerId: string, i
   try {
     response = await fetch(upload.uploadUrl, { method: 'PUT', headers: upload.uploadHeaders, body: blob, credentials: 'omit' });
   } catch {
-    throw new Error('The photo upload failed. Check your connection and try again.');
+    throw localizedError('The photo upload failed. Check your connection and try again.');
   }
-  if (!response.ok) throw new Error('The photo upload failed. Try again.');
+  if (!response.ok) throw localizedError('The photo upload failed. Try again.');
   return authenticated<Photo>(path + '/' + encodeURIComponent(upload.photoId) + '/complete', { method: 'POST' });
 }
 
@@ -93,12 +94,15 @@ export function listBlockedUsers(signal?: AbortSignal) {
 export function unblockUser(blockId: string) {
   return authenticated<void>('/account/blocked-users/' + encodeURIComponent(blockId), { method: 'DELETE' });
 }
-export function deleteAccount(password: string) {
+export function usesTwoFactor(signal?: AbortSignal) {
+  return authenticated<{ twoFactorEnabled: boolean }>('/account/profile', { signal }).then(profile => profile.twoFactorEnabled);
+}
+export function deleteAccount(password: string, code: string) {
   // Password accounts send the password; provider-only accounts rely on a sign-in within the last 10 minutes.
-  return authenticated<void>('/account/delete', jsonRequest('POST', password ? { password } : {}));
+  return authenticated<void>('/account/delete', jsonRequest('POST', { password: password || undefined, code: code || undefined }));
 }
 
-export function photoStatusNote(status: PhotoStatus) {
+export function photoStatusNote(status: PhotoStatus): Message | null {
   if (status === 'processing') return 'Processing';
   if (status === 'held') return 'Under review · only you can see this';
   if (status === 'blocked') return 'Not published · it did not pass the content filter';
@@ -106,12 +110,13 @@ export function photoStatusNote(status: PhotoStatus) {
   return null;
 }
 
-export function photoErrorMessage(cause: unknown) {
+/** Replaces photo-specific API failures with clearer copy; show the result with errorMessage. */
+export function photoError(cause: unknown): unknown {
   if (cause instanceof ApiError) {
-    if (cause.status === 403) return 'Photo uploads are not available for your account.';
-    if (cause.status === 413) return 'The photo is larger than 10 MB.';
-    if (cause.status === 429) return 'You have reached the photo limit for today. Try again tomorrow.';
-    if (cause.status === 503) return 'Photo storage is unavailable right now. Try again later.';
+    if (cause.status === 403) return localizedError('Photo uploads are not available for your account.');
+    if (cause.status === 413) return localizedError('The photo is larger than 10 MB.');
+    if (cause.status === 429) return localizedError('You have reached the photo limit for today. Try again tomorrow.');
+    if (cause.status === 503) return localizedError('Photo storage is unavailable right now. Try again later.');
   }
-  return cause instanceof Error ? cause.message : 'Something went wrong. Try again.';
+  return cause;
 }

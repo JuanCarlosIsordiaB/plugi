@@ -103,7 +103,7 @@ export class ProviderSignIn {
     const user = await client.query<UserRow>(
       `INSERT INTO auth_users(id, name, email) VALUES($1,$2,$3)
        ON CONFLICT(email) DO NOTHING RETURNING *`,
-      [randomUUID(), identity.name || 'buscaPila user', email],
+      [randomUUID(), identity.name || 'Plugi user', email],
     );
     if (!user.rows[0]) emailCollision();
     await client.query(

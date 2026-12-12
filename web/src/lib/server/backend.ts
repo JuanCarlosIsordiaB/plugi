@@ -98,7 +98,7 @@ function refreshUnavailable(result: { status: number; retryAfter: string | null 
   if (result.retryAfter && /^\d{1,6}$/.test(result.retryAfter)) headers["Retry-After"] = result.retryAfter;
   const message = result.status === 429
     ? "Too many attempts. Wait a moment and try again."
-    : "The buscaPila server is unavailable. Try again shortly.";
+    : "The Plugi server is unavailable. Try again shortly.";
   return Response.json({ message }, { status: result.status, headers });
 }
 
@@ -119,7 +119,16 @@ async function sessionStillValid(request: Request, token: string): Promise<boole
  * Refreshes are de-duplicated in this process only. With several server instances, route a browser's
  * requests to one instance (sticky sessions) or concurrent refreshes may rotate the token twice and end the session.
  */
-export async function callWithSession(request: Request, path: string, init: BackendInit = {}): Promise<Response> {
+export async function callWithSession(
+  request: Request,
+  path: string,
+  init: BackendInit = {},
+  options: { publicRead?: boolean } = {},
+): Promise<Response> {
+  // Public reads still answer when the session cannot be refreshed right now: they fall back to an anonymous
+  // request (cookies kept) instead of failing with 429/503.
+  const refreshFailed = (result: { status: number; retryAfter: string | null }) =>
+    options.publicRead ? callBackend(request, path, init) : Promise.resolve(refreshUnavailable(result));
   const { access, refresh, store } = await readTokens();
   const credentialRoute = CREDENTIAL_ROUTES.test(path);
   let token = access;
@@ -127,7 +136,7 @@ export async function callWithSession(request: Request, path: string, init: Back
 
   if (!token && refresh) {
     const result = await refreshTokens(request, refresh);
-    if (result.kind === "unavailable") return refreshUnavailable(result);
+    if (result.kind === "unavailable") return refreshFailed(result);
     if (result.kind === "ok") {
       storeTokens(store, result.tokens);
       token = result.tokens.accessToken;
@@ -149,7 +158,7 @@ export async function callWithSession(request: Request, path: string, init: Back
   }
 
   const result = await refreshTokens(request, refresh);
-  if (result.kind === "unavailable") return refreshUnavailable(result);
+  if (result.kind === "unavailable") return refreshFailed(result);
   if (result.kind === "invalid") {
     clearTokens(store);
     return response;
@@ -176,7 +185,7 @@ export function jsonResponse(body: unknown, status = 200): Response {
 }
 
 export function unavailable(): Response {
-  return jsonResponse({ message: "Cannot reach buscaPila. Check your connection and try again." }, 502);
+  return jsonResponse({ message: "Cannot reach Plugi. Check your connection and try again." }, 502);
 }
 
 /** Reads a JSON response body for server-side branching, returning undefined on invalid JSON. */
