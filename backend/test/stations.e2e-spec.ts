@@ -140,6 +140,61 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       await pool.query('TRUNCATE station_proposals, charging_stations CASCADE');
     });
 
+    it('counts the full published Mexican catalog by station location, including states with no chargers', async () => {
+      const path = 'stations/statistics/mexico';
+      const empty = (await get(path).expect(200)).body;
+      expect(empty).toMatchObject({ chargerCount: 0, stationCount: 0 });
+      expect(empty.states).toHaveLength(32);
+      const names = empty.states.map(
+        (state: { name: string }) => state.name,
+      ) as string[];
+      expect(names).toEqual(names.toSorted(new Intl.Collator('es-MX').compare));
+
+      await post('stations')
+        .auth(moderator, { type: 'bearer' })
+        .send(draft)
+        .expect(201);
+      // Station in Texas, one of its chargers in Mexico City.
+      await post('stations')
+        .auth(moderator, { type: 'bearer' })
+        .send({ ...draft, longitude: -106.485, latitude: 31.7619 })
+        .expect(201);
+      await post('station-proposals')
+        .auth(member, { type: 'bearer' })
+        .send(draft)
+        .expect(201);
+      // Multiple stations at the same point exceed the public map's viewport limit.
+      await pool.query(`
+        WITH sites AS (
+          INSERT INTO charging_stations (id, name, address, longitude, latitude)
+          SELECT gen_random_uuid(), 'Fixture', 'Guadalajara', -103.3496, 20.6767
+          FROM generate_series(1, 201) RETURNING id
+        )
+        INSERT INTO station_chargers (id, station_id, position, label)
+        SELECT gen_random_uuid(), id, 0, 'Bay' FROM sites
+      `);
+      const statistics = (await get(path).expect(200)).body;
+      expect(statistics).toMatchObject({
+        chargerCount: 203,
+        stationCount: 202,
+      });
+      expect(statistics.states).toHaveLength(32);
+      expect(statistics.states.slice(0, 2)).toEqual([
+        { code: '14', name: 'Jalisco', chargerCount: 201, stationCount: 201 },
+        {
+          code: '09',
+          name: 'Ciudad de México',
+          chargerCount: 2,
+          stationCount: 1,
+        },
+      ]);
+      expect(statistics.states.slice(2)).toEqual(
+        empty.states.filter(
+          (state: { code: string }) => !['09', '14'].includes(state.code),
+        ),
+      );
+    });
+
     it('validates stations against the catalog and returns capped public viewport results, including across the dateline', async () => {
       const types = await get('connector-types').expect(200);
       expect(types.body).toContainEqual({ id: 'ccs1', label: 'CCS Combo 1' });

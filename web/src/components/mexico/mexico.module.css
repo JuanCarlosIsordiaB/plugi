@@ -1,0 +1,231 @@
+.page {
+  min-height: 100%;
+  background: var(--paper);
+  --page-width: 1080px;
+  --page-gutter: clamp(16px, 4vw, 36px);
+  --gutter-left: max(var(--page-gutter), env(safe-area-inset-left));
+  --gutter-right: max(var(--page-gutter), env(safe-area-inset-right));
+}
+
+.header {
+  padding-top: var(--safe-top);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.container,
+.main {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-left: var(--gutter-left);
+  padding-right: var(--gutter-right);
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-height: 64px;
+  padding-block: 6px;
+}
+
+.brand,
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand {
+  color: var(--ink);
+  font: var(--title2);
+  letter-spacing: -0.04em;
+}
+
+.brand img {
+  object-fit: contain;
+}
+
+.back {
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--green);
+  font: 600 0.875rem/1.3 var(--font);
+}
+
+.back:hover {
+  background: var(--wash);
+}
+
+.back svg,
+.summaryMetric dt svg {
+  flex: none;
+}
+
+.main {
+  padding-top: clamp(30px, 6vw, 68px);
+  padding-bottom: calc(48px + var(--safe-bottom));
+}
+
+.intro {
+  margin-bottom: clamp(20px, 4vw, 32px);
+}
+
+.intro h1 {
+  max-width: 26ch;
+  font-size: clamp(1.875rem, 5vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.intro p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.summary {
+  padding: clamp(16px, 4vw, 32px);
+  border-radius: var(--radius-card);
+  background: var(--green);
+  color: var(--surface);
+}
+
+.summary h2 {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 600;
+}
+
+.summaryCounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: clamp(14px, 3vw, 24px) 0 0;
+}
+
+.summaryMetric {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+
+.summaryMetric + .summaryMetric {
+  padding-inline-start: clamp(12px, 4vw, 32px);
+  border-inline-start: 1px solid rgb(var(--surface-rgb) / 0.30);
+}
+
+.summaryMetric dt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.875rem, 2vw, 1rem);
+}
+
+.summaryMetric dd {
+  margin: 0;
+  color: var(--lime);
+  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.states {
+  margin-top: clamp(28px, 5vw, 46px);
+}
+
+.states h2 {
+  margin-bottom: 14px;
+  font: var(--title2);
+  letter-spacing: -0.025em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.6vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stateCard {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(12px, 2.3vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+
+.stateCard h3 {
+  font-size: clamp(0.9375rem, 2vw, 1.125rem);
+  line-height: 1.25;
+}
+
+.stateChargers {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1px 7px;
+  color: var(--green);
+}
+
+.stateChargers strong {
+  font-size: clamp(1.6875rem, 4vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+}
+
+.stateChargers span {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-transform: lowercase;
+}
+
+.stateStations {
+  padding-top: 8px;
+  border-top: 1px solid var(--wash);
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.source {
+  margin-top: 18px;
+  font: var(--footnote);
+  color: var(--muted);
+}
+
+.source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 12px;
+}

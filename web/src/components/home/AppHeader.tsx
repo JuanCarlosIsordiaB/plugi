@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { ChevronLeft, CircleUser, MessageCircle } from "lucide-react";
+import { ChevronLeft, CircleUser, MessageCircle, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Ref } from "react";
@@ -13,6 +13,17 @@ interface AppHeaderProps {
   ref?: Ref<HTMLElement>;
   /** Which header destination is active. */
   active?: "messages";
+}
+
+export function MexicoStatisticsLink() {
+  const { t } = useLanguage();
+  return (
+    <Link href="/mexico" className={styles.headerMexico} aria-label={t("Mexico charging stats")}>
+      <Zap size={16} strokeWidth={2.3} aria-hidden />
+      <span className={styles.headerMexicoFull}>{t("Mexico charging stats")}</span>
+      <span className={styles.headerMexicoShort}>{t("Mexico")}</span>
+    </Link>
+  );
 }
 
 /** Floating glass header from PlugiHome.header. */
@@ -28,6 +39,7 @@ export function AppHeader({ ref, active }: AppHeaderProps) {
           <Image className={styles.brandMark} src="/mascot/mascot.png" alt="" width={34} height={34} unoptimized />
           <span className={styles.brandName}>Plugi</span>
         </Link>
+        {!messagesOpen && <MexicoStatisticsLink />}
         {status === "signedIn" && (
           <nav className={styles.headerNav} aria-label={t("Main")}>
             <Link

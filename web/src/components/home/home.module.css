@@ -111,6 +111,50 @@
   white-space: nowrap;
 }
 
+.headerMexico {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 12px;
+  color: var(--green);
+  font: 600 14px/20px var(--font);
+  white-space: nowrap;
+}
+
+.headerMexico:hover {
+  background: var(--hover-fill);
+}
+
+.headerMexicoShort {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .headerMexicoFull {
+    display: none;
+  }
+
+  .headerMexicoShort {
+    display: inline;
+  }
+}
+
+@media (max-width: 360px) {
+  .headerMexico {
+    padding-inline: 7px;
+  }
+
+  .headerMexico > svg {
+    display: none;
+  }
+
+  .headerMexico ~ .headerSignIn {
+    padding-inline: 8px;
+  }
+}
+
 /* Map */
 
 .mapLayer {

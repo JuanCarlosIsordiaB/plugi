@@ -12,9 +12,13 @@ PostgreSQL 18 is configured locally with Docker Compose and connected to NestJS 
 
 Timed occupancy reports store their duration and report time in PostgreSQL. Station reads derive availability from the latest report and the database clock. Expo web displays the countdown and refreshes station results at the next expiration while retaining the map view.
 
-At lower zoom levels, the web map groups nearby stations and labels each group with its charger total. At high zoom, the same viewport request can include charger details so the map can place individual chargers with known coordinates. The station pin represents chargers with no mapped position, and overlapping points share a marker that opens the corresponding station results.
+At lower zoom levels, the web map groups nearby stations and labels each group with its charger total. At high zoom, the same viewport request can include charger details so the map can place individual chargers with known coordinates. The station pin represents chargers with no mapped position, and selecting a web marker for a single station opens its detail. When several stations still overlap at street level, the shared marker opens the corresponding station results.
 
 New iPhone accounts can skip vehicle setup or save a private make and model with an optional plate or VIN. The backend serves a local EV catalog snapshot and stores the profile separately from driver contact registration. Saved identifiers never participate in the driver-contact lookup. See the [vehicle catalog and profile contract](api/vehicle-catalog.md).
+
+### Mexico dashboard
+
+The public Next.js page `/mexico` requests [catalog totals for Mexico](api/charging.md#mexico-dashboard) through the BFF. The stations module counts chargers per station in PostgreSQL and assigns each station to a state using its coordinates and a local index of INEGI polygons. It reuses classifications for unchanged coordinates. The browser receives only aggregate counts and state labels. Boundary updates use the offline packaging script and require an API rebuild.
 
 ### Interface language
 
@@ -29,11 +33,11 @@ flowchart LR
     Scripts[Root npm scripts] --> Mobile[frontend: React Native + Expo]
     Scripts --> API[backend: NestJS]
     Scripts --> Web[web: Next.js]
-    Web --> WebPages[App Router pages: map, drawer, detail, auth, account, messages, vehicles, contact, proposals]
+    Web --> WebPages[App Router pages: map, Mexico dashboard, drawer, detail, auth, account, messages, vehicles, contact, proposals]
     WebPages --> WebLanguage[EN/ES preference: localStorage]
     WebPages -->|Same-origin /api/*| BFF[BFF route handlers: session + allowlisted proxy]
     BFF --> Cookies[httpOnly session cookies]
-    BFF -->|Viewport, details, reports, favorites| Stations
+    BFF -->|Viewport, details, reports, favorites, Mexico totals| Stations
     BFF -->|Sign-in, sign-up, 2FA, profile, sessions| Auth
     BFF -->|Vehicles, lookup and private conversations| Contact
     BFF -->|EV catalog and private profile| VehicleProfile
@@ -74,6 +78,9 @@ flowchart LR
     AuthScreen -->|Sign-in, sign-up, verify| Auth
     AccountScreen --> Auth
     Module --> Stations[StationsModule]
+    Stations --> MexicoStats[Mexico station statistics]
+    MexicoStats --> Pool
+    MexicoStats --> StateIndex[Local INEGI state boundary index]
     StationImport[San Luis Potosí import CLI] -->|Administrator POST| Stations
     Module --> Contact[VehicleContactModule]
     Module --> VehicleProfile
