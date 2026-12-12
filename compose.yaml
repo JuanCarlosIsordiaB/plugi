@@ -43,7 +43,7 @@ services:
       start_period: 5s
 
   # One-shot steps: create the photo bucket, allow anonymous reads of the photos/
-  # prefix only (production must likewise expose only photos/ publicly), and expire
+  # prefix only (production uses a separate private bucket for everything else), and expire
   # abandoned originals under uploads/ after one day. Production R2 needs the same
   # lifecycle rule configured in Cloudflare. `mc ilm rule add` has no stable ID, so
   # the expiry is applied as add -> remove all -> add to stay idempotent on re-runs.

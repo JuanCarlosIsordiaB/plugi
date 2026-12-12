@@ -1,0 +1,183 @@
+.layout {
+  display: grid;
+  gap: 24px;
+}
+
+.map {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.mapFrame {
+  position: relative;
+  --max-height: 300px;
+  width: min(100%, var(--max-height) * var(--ratio));
+  aspect-ratio: var(--ratio);
+}
+
+.mapFrame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mapFrame a {
+  outline: none;
+}
+
+.outline {
+  fill: color-mix(in oklab, var(--line) 70%, var(--paper));
+  fill-rule: evenodd;
+}
+
+.dot text {
+  fill: var(--surface);
+  font: 600 12px/1 var(--font);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.dotTarget {
+  fill: transparent;
+}
+
+.dotMark {
+  fill: var(--green);
+  stroke: var(--paper);
+  stroke-width: 2px;
+  transition: fill 0.15s var(--ease);
+}
+
+.dotActive .dotMark {
+  fill: var(--lime);
+  stroke: var(--green);
+}
+
+.dotActive text {
+  fill: var(--green);
+}
+
+.stations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-left: 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.search:focus-within {
+  border-color: var(--green);
+  box-shadow: var(--focus-ring);
+}
+
+.search svg {
+  flex: none;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px 0 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--green);
+}
+
+.search input:focus-visible {
+  box-shadow: none;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+.search button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  color: var(--green);
+}
+
+.matches {
+  padding-inline: 4px;
+  color: var(--muted);
+  font: var(--footnote);
+}
+
+.list {
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+ul.list > li + li::before {
+  left: 12px;
+  right: 12px;
+}
+
+.row {
+  padding-inline: 12px;
+  border-radius: 14px;
+}
+
+.row:hover,
+.rowActive {
+  background: var(--hover-fill);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.error button {
+  width: auto;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
+    gap: 28px 56px;
+  }
+
+  .intro,
+  .map {
+    grid-column: 1;
+  }
+
+  .stations {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .map {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+
+  .mapFrame {
+    --max-height: min(440px, 100dvh - 48px);
+  }
+}

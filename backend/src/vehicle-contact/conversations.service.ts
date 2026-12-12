@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { PoolClient } from 'pg';
+import { clientAddress } from '../auth/client-address.js';
 import { AuthSecrets } from '../auth/credentials.js';
 import { Sessions } from '../auth/session.service.js';
 import { bodyFields } from '../auth/input.js';
@@ -133,7 +134,7 @@ export class Conversations {
       async (client, user) => {
         if (!(await consumeBudget(client, 'lookup-account', user.id, 10)))
           return false;
-        return consumeBudget(client, 'lookup-ip', ip, 40);
+        return consumeBudget(client, 'lookup-ip', clientAddress(ip), 40);
       },
     );
     if (!allowed) limited();

@@ -6,13 +6,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plugi uses the camera when you choose Add photo to show what a charger looks like."
+            "value": "Plugi uses the camera when you choose Add photo to show what a station or charger looks like."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plugi usa la cámara cuando eliges Agregar foto para mostrar cómo es un cargador."
+            "value": "Plugi usa la cámara cuando eliges Agregar foto para mostrar cómo es una estación o un cargador."
           }
         }
       }

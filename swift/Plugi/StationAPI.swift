@@ -52,6 +52,9 @@ struct StationDetail: Decodable, Sendable {
     let counts: ChargerCounts
     let nextStatusChangeAt: Date?
     let chargers: [Charger]
+    // Photos of the station itself, not of its chargers; absent from older servers.
+    var photoCount: Int? = nil
+    var latestPhotoThumbnailUrl: URL? = nil
 }
 
 struct Charger: Decodable, Identifiable, Sendable {

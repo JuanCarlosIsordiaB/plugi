@@ -41,6 +41,9 @@ export interface Station {
 
 export interface StationDetail extends Station {
   chargers: Charger[];
+  /** Published photos of the station itself; charger photos are counted on each charger. */
+  photoCount?: number;
+  latestPhotoThumbnailUrl?: string | null;
 }
 
 export interface Viewport {
@@ -328,6 +331,16 @@ export function groupPins(pins: readonly MapPin[], width: number, region: MapReg
 /** Matches the iOS rule: chargers appear once the visible longitude span reaches street level. */
 export function showsChargers(longitudeDelta: number, width: number): boolean {
   return longitudeDelta <= (360 * width) / (256 * 32_768);
+}
+
+function normalizeText(value: string): string {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("en-US");
+}
+
+/** Accent- and case-insensitive match over a station's name and address; a blank search matches everything. */
+export function searchStations<T extends Pick<Station, "name" | "address">>(stations: readonly T[], search: string): T[] {
+  const term = normalizeText(search.trim());
+  return stations.filter((station) => !term || normalizeText(`${station.name} ${station.address}`).includes(term));
 }
 
 export function distanceMeters(from: { latitude: number; longitude: number }, to: { latitude: number; longitude: number }): number {

@@ -1,74 +1,87 @@
 "use client";
 
-import { ArrowLeft, MapPin, Zap } from "lucide-react";
-import Image from "next/image";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CapsuleButton, ErrorBox, Progress } from "@/components/ui/controls";
+import { cx } from "@/lib/cx";
 import { PageTitle, useLanguage } from "@/lib/i18n/LanguageProvider";
+import { stateName } from "@/lib/mexico-states";
 import { fetchMexicoStatistics, type MexicoStatistics, type StateStatistics } from "@/lib/mexico-statistics";
+import { chargerCount } from "@/lib/stations";
+import { MexicoMap } from "./MexicoMap";
+import { MexicoPageShell, Totals } from "./MexicoPageShell";
 import styles from "./mexico.module.css";
 
-const title = "Electric chargers in Mexico";
-const sourceUrl = "https://www.inegi.org.mx/servicios/catalogoUnico.html";
+interface StateListProps {
+  states: StateStatistics[];
+  activeCode: string | null;
+  onActive: (code: string | null) => void;
+}
+
+function RankedStates({ states, activeCode, onActive }: StateListProps) {
+  const { language, locale, t } = useLanguage();
+  const max = Math.max(1, ...states.map((state) => state.chargerCount));
+  return (
+    <section className={styles.section} aria-labelledby="mexico-ranked">
+      <h2 id="mexico-ranked">{t("States with stations")}</h2>
+      <ol className={styles.ranked} role="list">
+        {states.map(({ code, chargerCount: chargers, stationCount }) => (
+          <li key={code}>
+            <Link
+              href={"/mexico/" + code}
+              className={cx(styles.rankedRow, activeCode === code && styles.rankedRowActive)}
+              onPointerEnter={() => onActive(code)}
+              onPointerLeave={() => onActive(null)}
+              onFocus={() => onActive(code)}
+              onBlur={() => onActive(null)}
+            >
+              <span className={styles.rankedName}>{stateName(code, language)}</span>
+              <span className={styles.bar} style={{ "--share": chargers / max } as CSSProperties} aria-hidden />
+              <span className={styles.rankedChargers}>{chargerCount(chargers, language)}</span>
+              <span className={styles.rankedStations}>{t(stationCount === 1 ? "{0} station" : "{0} stations", stationCount.toLocaleString(locale))}</span>
+              <ChevronRight className={styles.chevron} size={18} strokeWidth={2.2} aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function QuietStates({ states, activeCode, onActive }: StateListProps) {
+  const { language, t } = useLanguage();
+  return (
+    <section className={styles.section} aria-labelledby="mexico-empty">
+      <h2 id="mexico-empty">{t("No stations yet")}</h2>
+      <ul className={styles.quiet} role="list">
+        {states.map(({ code }) => (
+          <li key={code}>
+            <Link
+              href={"/mexico/" + code}
+              prefetch={false}
+              className={cx(activeCode === code && styles.quietActive)}
+              onPointerEnter={() => onActive(code)}
+              onPointerLeave={() => onActive(null)}
+              onFocus={() => onActive(code)}
+              onBlur={() => onActive(null)}
+            >
+              {stateName(code, language)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 type LoadState = { kind: "loading" | "error" } | { kind: "ready"; data: MexicoStatistics };
 
-function StateCard({ state }: { state: StateStatistics }) {
-  const { language, locale, t } = useLanguage();
-  const { chargerCount, stationCount } = state;
-  const name = language === "en" && state.code === "09" ? "Mexico City"
-    : language === "en" && state.code === "15" ? "State of Mexico" : state.name;
-
-  return (
-    <li className={styles.stateCard}>
-      <h3>{name}</h3>
-      <p className={styles.stateChargers}>
-        <strong>{chargerCount.toLocaleString(locale)}</strong>
-        <span>{t(chargerCount === 1 ? "Charger" : "Chargers")}</span>
-      </p>
-      <p className={styles.stateStations}>{t(stationCount === 1 ? "{0} station" : "{0} stations", stationCount.toLocaleString(locale))}</p>
-    </li>
-  );
-}
-
-function DashboardContent({ data }: { data: MexicoStatistics }) {
-  const { locale, t } = useLanguage();
-
-  return (
-    <>
-      <section className={styles.summary} aria-labelledby="mexico-total">
-        <h2 id="mexico-total">{t("Total in Mexico")}</h2>
-        <dl className={styles.summaryCounts}>
-          <div className={styles.summaryMetric}>
-            <dt><Zap aria-hidden size={18} />{t("Chargers")}</dt>
-            <dd>{data.chargerCount.toLocaleString(locale)}</dd>
-          </div>
-          <div className={styles.summaryMetric}>
-            <dt><MapPin aria-hidden size={18} />{t("Stations")}</dt>
-            <dd>{data.stationCount.toLocaleString(locale)}</dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className={styles.states} aria-labelledby="mexico-states">
-        <h2 id="mexico-states">{t("By state")}</h2>
-        <ul className={styles.grid} role="list">
-          {data.states.map((state) => <StateCard key={state.code} state={state} />)}
-        </ul>
-      </section>
-
-      <footer className={styles.source}>
-        <a href={sourceUrl}>{t("State boundaries from INEGI, Marco Geoestadístico, December 2025")}</a>
-      </footer>
-    </>
-  );
-}
-
 export function MexicoDashboard() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [result, setResult] = useState<LoadState>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [activeCode, setActiveCode] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -76,9 +89,13 @@ export function MexicoDashboard() {
     fetchMexicoStatistics(controller.signal).then((data) => {
       if (!controller.signal.aborted) setResult({ kind: "ready", data });
     }).catch(() => {
-      if (!controller.signal.aborted) setResult({ kind: "error" });
+      // Coming back to this page refreshes it; a failed refresh keeps the figures already shown.
+      if (!controller.signal.aborted) setResult((previous) => previous.kind === "ready" ? previous : { kind: "error" });
     });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      setActiveCode(null);
+    };
   }, [attempt]);
 
   function retry() {
@@ -87,36 +104,31 @@ export function MexicoDashboard() {
     setAttempt((previous) => previous + 1);
   }
 
-  return (
-    <div className={styles.page}>
-      <PageTitle text={title} />
-      <header className={styles.header}>
-        <div className={styles.container}>
-          <div className={styles.brand}>
-            <Image src="/mascot/mascot.png" alt="" width={34} height={34} unoptimized />
-            <span>Plugi</span>
-          </div>
-          <Link href="/" className={styles.back}>
-            <ArrowLeft aria-hidden size={17} strokeWidth={2.4} />
-            {t("Back to map")}
-          </Link>
-        </div>
-      </header>
+  const data = result.kind === "ready" ? result.data : null;
+  const withStations = data?.states.filter((state) => state.stationCount > 0) ?? [];
+  const without = (data?.states.filter((state) => state.stationCount === 0) ?? [])
+    .sort((a, b) => stateName(a.code, "es").localeCompare(stateName(b.code, "es"), locale));
 
-      <main className={styles.main}>
+  return (
+    <MexicoPageShell back={{ href: "/", label: "Back to map" }} credit>
+      <PageTitle text="Mexico charging stats" />
+      <div className={styles.hero}>
         <div className={styles.intro}>
-          <h1 ref={heading} tabIndex={-1}>{t(title)}</h1>
-          <p>{t("Registered in Plugi")}</p>
+          <h1 ref={heading} tabIndex={-1}>{t("Mexico charging stats")}</h1>
+          <Totals counts={data} />
+          <p>{data ? t("Registered in Plugi, across {0} of {1} states", withStations.length, data.states.length) : t("Registered in Plugi")}</p>
         </div>
-        {result.kind === "loading" && <Progress label="Loading charging statistics…" />}
-        {result.kind === "error" && (
-          <div className={styles.error}>
-            <ErrorBox>Could not load charging statistics. Try again.</ErrorBox>
-            <CapsuleButton tone="tonal" onClick={retry}>{t("Retry")}</CapsuleButton>
-          </div>
-        )}
-        {result.kind === "ready" && <DashboardContent data={result.data} />}
-      </main>
-    </div>
+        <MexicoMap states={data?.states ?? null} activeCode={activeCode} onActive={setActiveCode} />
+      </div>
+      {result.kind === "loading" && <Progress label="Loading charging statistics…" />}
+      {result.kind === "error" && (
+        <div className={styles.error}>
+          <ErrorBox>Could not load charging statistics. Try again.</ErrorBox>
+          <CapsuleButton tone="tonal" onClick={retry}>{t("Retry")}</CapsuleButton>
+        </div>
+      )}
+      {withStations.length > 0 && <RankedStates states={withStations} activeCode={activeCode} onActive={setActiveCode} />}
+      {without.length > 0 && <QuietStates states={without} activeCode={activeCode} onActive={setActiveCode} />}
+    </MexicoPageShell>
   );
 }

@@ -42,6 +42,8 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '009_social_identities',
         '002_charging_stations',
         '012_charger_photos',
+        '014_station_photos',
+        '015_recovery_code',
       ])
         await pool.query(
           await readFile(
@@ -214,6 +216,11 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
       const access = (await google().expect(200)).body.accessToken as string;
       const account = (path: string) =>
         post('account/' + path).auth(access, { type: 'bearer' });
+      await pool.query(
+        "UPDATE auth_sessions SET created_at=now()-interval '11 minutes'",
+      );
+      await account('2fa/enable').expect(403);
+      await pool.query('UPDATE auth_sessions SET created_at=now()');
       const setup = await account('2fa/enable').expect(201);
       const totp = new TOTP({ secret: setup.body.secret as string });
       await account('2fa/verify/' + totp.generate()).expect(201);

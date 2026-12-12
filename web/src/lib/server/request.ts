@@ -22,20 +22,37 @@ export function forbiddenOrigin(): Response {
   return jsonResponse({ message: "This request must come from the Plugi web app." }, 403);
 }
 
+/** Reads the body as text, stopping as soon as it exceeds the limit. Undefined means it is too large. */
+async function readLimitedText(request: Request): Promise<string | undefined> {
+  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) return undefined;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = "";
+  for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+    bytes += chunk.value.byteLength;
+    if (bytes > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return undefined;
+    }
+    text += decoder.decode(chunk.value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
 /**
  * Reads a JSON request body as text. Returns a Response describing the problem when the body is
  * missing a JSON content type, too large, or not valid JSON.
  */
 export async function readJsonBody(request: Request, required: boolean): Promise<{ text?: string; value?: unknown } | Response> {
-  const text = await request.text();
+  const text = await readLimitedText(request);
+  if (text === undefined) return jsonResponse({ message: "The request body is too large." }, 413);
   if (!text) {
     return required ? jsonResponse({ message: "A JSON request body is required." }, 400) : {};
   }
   const type = request.headers.get("content-type") ?? "";
   if (!/^application\/json\b/i.test(type)) return jsonResponse({ message: "Send the request body as JSON." }, 415);
-  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) {
-    return jsonResponse({ message: "The request body is too large." }, 413);
-  }
   try {
     return { text, value: JSON.parse(text) as unknown };
   } catch {

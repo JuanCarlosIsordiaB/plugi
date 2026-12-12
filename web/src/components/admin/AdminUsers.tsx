@@ -107,7 +107,7 @@ const RESTRICTIONS: Restriction[] = [
   },
   {
     scope: "photos",
-    title: "Charger photos",
+    title: "Station and charger photos",
     description: "Suspending stops uploads and hides this account's published photos. Restoring allows uploads again, but hidden photos stay hidden until you review them in Photos.",
     suspendTitle: "Suspend photos for this user?",
     suspendMessage: "They can no longer upload photos, and their published photos are hidden.",

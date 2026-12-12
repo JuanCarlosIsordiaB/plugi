@@ -4,9 +4,15 @@ import { storageUnavailable, type PhotoStorage } from './photo-storage.js';
 export type PhotoStatus =
   'processing' | 'published' | 'held' | 'blocked' | 'hidden';
 
+/** What a photo shows: one charger, or the whole station when chargerId is null. */
+export interface PhotoSubject {
+  stationId: string;
+  chargerId: string | null;
+}
+
 export interface PhotoRow {
   id: string;
-  charger_id: string;
+  charger_id: string | null;
   station_id: string;
   author_id: string;
   status: PhotoStatus;
@@ -17,12 +23,16 @@ export interface PhotoRow {
   created_at: Date;
 }
 
-export const photoColumns = `p.id, p.charger_id, c.station_id, p.author_id, p.status,
+/** The station of photo `p`: its own for station photos, its charger's otherwise. */
+export const photoStation = `coalesce(p.station_id,
+  (SELECT c.station_id FROM station_chargers c WHERE c.id = p.charger_id))`;
+
+export const photoColumns = `p.id, p.charger_id, ${photoStation} AS station_id, p.author_id, p.status,
   p.content_type, p.declared_bytes, p.width, p.height, p.created_at`;
 
 export interface Photo {
   id: string;
-  chargerId: string;
+  chargerId: string | null;
   stationId: string;
   status: PhotoStatus;
   imageUrl: string | null;

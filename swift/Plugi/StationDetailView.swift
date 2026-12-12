@@ -20,8 +20,8 @@ struct StationDetailView: View {
     @State private var refreshAfter: TimeInterval?
     @State private var showAuth = false
     @State private var favoriteError: LocalizedStringKey?
-    @State private var storyCharger: Charger?
-    @State private var photoCharger: Charger?
+    @State private var storySubject: PhotoSubject?
+    @State private var captureSubject: PhotoSubject?
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
@@ -99,15 +99,15 @@ struct StationDetailView: View {
             }
             .tint(MapPalette.green)
         }
-        .fullScreenCover(item: $storyCharger) { charger in
-            ChargerStoryViewer(session: session, stationID: station.id, charger: charger) { changed in
-                storyCharger = nil
+        .fullScreenCover(item: $storySubject) { subject in
+            PhotoStoryViewer(session: session, subject: subject) { changed in
+                storySubject = nil
                 if changed { revision += 1 }
             }
         }
-        .fullScreenCover(item: $photoCharger) { charger in
-            AddChargerPhotoFlow(session: session, stationID: station.id, charger: charger) { changed in
-                photoCharger = nil
+        .fullScreenCover(item: $captureSubject) { subject in
+            AddPhotoFlow(session: session, subject: subject) { changed in
+                captureSubject = nil
                 if changed { revision += 1 }
             }
         }
@@ -129,19 +129,50 @@ struct StationDetailView: View {
 
     private var stationHeading: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(detail?.name ?? station.name)
-                    .font(.title2.bold())
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($titleFocused)
-                Text(detail?.address ?? station.address)
-                    .font(.subheadline)
-                    .foregroundStyle(MapPalette.muted)
+            HStack(alignment: .center, spacing: 12) {
+                if let detail, let count = detail.photoCount, count > 0 {
+                    PhotoRing(thumbnail: detail.latestPhotoThumbnailUrl, count: count, label: detail.name) {
+                        storySubject = stationSubject
+                    }
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(detail?.name ?? station.name)
+                        .font(.title2.bold())
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($titleFocused)
+                    Text(detail?.address ?? station.address)
+                        .font(.subheadline)
+                        .foregroundStyle(MapPalette.muted)
+                }
             }
             if let counts = detail?.counts {
                 availabilitySummary(counts)
+                addPhotoButton(stationSubject)
             }
         }
+    }
+
+    private var stationSubject: PhotoSubject {
+        PhotoSubject(stationID: station.id, chargerID: nil, label: detail?.name ?? station.name)
+    }
+
+    private func photoSubject(_ charger: Charger) -> PhotoSubject {
+        PhotoSubject(stationID: station.id, chargerID: charger.id, label: charger.label)
+    }
+
+    private func addPhotoButton(_ subject: PhotoSubject) -> some View {
+        Button {
+            if session.isSignedIn { captureSubject = subject } else { showAuth = true }
+        } label: {
+            Label("Add photo", systemImage: "camera")
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .font(.caption.weight(.semibold))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(MapPalette.wash, in: Capsule())
+        .accessibilityLabel("Add photo of \(subject.label)")
     }
 
     private func availabilitySummary(_ counts: ChargerCounts) -> some View {
@@ -238,8 +269,8 @@ struct StationDetailView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 8) {
                 if let count = charger.photoCount, count > 0 {
-                    ChargerPhotoRing(thumbnail: charger.latestPhotoThumbnailUrl, count: count) {
-                        storyCharger = charger
+                    PhotoRing(thumbnail: charger.latestPhotoThumbnailUrl, count: count, label: charger.label) {
+                        storySubject = photoSubject(charger)
                     }
                 }
                 if charger.mapCoordinate != nil {
@@ -292,18 +323,7 @@ struct StationDetailView: View {
                         .foregroundStyle(MapPalette.muted)
                 }
                 Spacer(minLength: 0)
-                Button {
-                    if session.isSignedIn { photoCharger = charger } else { showAuth = true }
-                } label: {
-                    Label("Add photo", systemImage: "camera")
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-                .font(.caption.weight(.semibold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(MapPalette.wash, in: Capsule())
-                .accessibilityLabel("Add photo of \(charger.label)")
+                addPhotoButton(photoSubject(charger))
                 if let onReport {
                     Button("Report status") { onReport(station.id, charger) }
                         .font(.caption.weight(.semibold))

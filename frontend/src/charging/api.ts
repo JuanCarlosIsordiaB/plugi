@@ -48,6 +48,9 @@ export interface Charger {
 }
 export interface StationDetail extends Station {
   chargers: Charger[];
+  /** Published photos of the station itself; charger photos are counted on each charger. */
+  photoCount?: number;
+  latestPhotoThumbnailUrl?: string | null;
 }
 interface Tokens { accessToken: string; refreshToken: string }
 interface Challenge { requiresTwoFactor: true; challengeId: string }

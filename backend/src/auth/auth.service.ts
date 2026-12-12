@@ -12,6 +12,7 @@ import { DatabaseService } from '../database/database.service.js';
 import { AuthMail } from './auth-mail.service.js';
 import { Challenges, invalidChallenge } from './challenge.service.js';
 import { hashPassword, matchesPassword } from './credentials.js';
+import { consumeTotpAttempt } from './limits.js';
 import { lockUser, Sessions, type UserRow } from './session.service.js';
 import { TotpService } from './totp.service.js';
 
@@ -40,10 +41,12 @@ export class AuthService {
       'SELECT 1 FROM auth_users WHERE email=$1',
       [email],
     );
-    if (existing.rowCount)
-      throw new ConflictException('Email is already registered.');
+    const registered = !!existing.rowCount;
 
+    // Development only: startup refuses this setting in production.
     if (process.env.SKIP_EMAIL_VERIFICATION === 'true') {
+      if (registered)
+        throw new ConflictException('Email is already registered.');
       const userId = randomUUID();
       return this.db.transaction(async (client) => {
         const result = await client.query(
@@ -53,10 +56,15 @@ export class AuthService {
         );
         if (!result.rowCount)
           throw new ConflictException('Email is already registered.');
-        return { ...(await this.sessions.issue(client, userId, agent)), newAccount: true };
+        return {
+          ...(await this.sessions.issue(client, userId, agent)),
+          newAccount: true,
+        };
       });
     }
 
+    // A registered address gets the same reply and the same work; only its owner learns
+    // about the account, by email. Confirming such a challenge can never create a user.
     const code = randomInt(1_000_000).toString().padStart(6, '0');
     const challengeId = await this.challenges.create(
       this.db,
@@ -69,7 +77,8 @@ export class AuthService {
       },
     );
     try {
-      await this.mail.send(email, 'account_confirmation', code);
+      if (registered) await this.mail.send(email, 'account_exists');
+      else await this.mail.send(email, 'account_confirmation', code);
     } catch (error) {
       await this.db.query('DELETE FROM auth_challenges WHERE id=$1', [
         challengeId,
@@ -204,11 +213,21 @@ export class AuthService {
     return { requiresTwoFactor: true, challengeId };
   }
 
-  secondFactor(id: string | undefined, code: string, agent?: string) {
+  async secondFactor(id: string | undefined, code: string, agent?: string) {
+    await consumeTotpAttempt(this.db, await this.challenges.owner(id, '2fa'));
     return this.db.transaction(async (client) => {
       const { user } = await this.challenges.consume(client, id, '2fa');
       if (!user?.totp_enabled) invalidChallenge();
       await this.totp.accept(client, user, code);
+      return this.sessions.issue(client, user.id, agent);
+    });
+  }
+
+  recoverSecondFactor(id: string | undefined, code: string, agent?: string) {
+    return this.db.transaction(async (client) => {
+      const { user } = await this.challenges.consume(client, id, '2fa');
+      if (!user?.totp_enabled) invalidChallenge();
+      await this.totp.recover(client, user, code);
       return this.sessions.issue(client, user.id, agent);
     });
   }

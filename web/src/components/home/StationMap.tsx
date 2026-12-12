@@ -22,7 +22,7 @@ export interface MapRegionChange {
 export interface StationMapApi {
   /** Zooms toward a coordinate, scaling the visible span by factor (0.3 = closer). */
   zoom: (center: [number, number], factor: number) => void;
-  /** Shows a square span (in degrees) around a coordinate. */
+  /** Shows a square span (in degrees) around a coordinate; waits for the map when it is still loading. */
   show: (center: [number, number], span: number) => void;
 }
 
@@ -41,6 +41,8 @@ interface StationMapProps {
   onSelect: (group: PinGroup) => void;
 }
 
+type Bounds = [[number, number], [number, number]];
+
 const round = (value: number) => Math.round(value * 1e6) / 1e6;
 
 export function StationMap(props: StationMapProps) {
@@ -50,6 +52,7 @@ export function StationMap(props: StationMapProps) {
   const [handle, setHandle] = useState<MapHandle | null>(null);
   useMapLabels(handle?.map);
   const [failed, setFailed] = useState(false);
+  const pendingBounds = useRef<Bounds | null>(null);
   const lastCenter = useRef<[number, number] | null>(null);
   const motion = useRef(reduceMotion);
   useEffect(() => {
@@ -113,6 +116,8 @@ export function StationMap(props: StationMapProps) {
         // Start with the compact attribution collapsed to its info button, like the iOS "Legal" link.
         element.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
         setHandle({ lib, map });
+        if (pendingBounds.current) map.fitBounds(pendingBounds.current, { duration: 0, padding: 0 });
+        pendingBounds.current = null;
         emitRegion(map);
       });
       map.on("moveend", () => {
@@ -126,6 +131,7 @@ export function StationMap(props: StationMapProps) {
     return () => {
       disposed = true;
       created?.remove();
+      setHandle(null);
     };
     // The map is created once; later viewport changes come from the user or the imperative API.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -146,10 +152,14 @@ export function StationMap(props: StationMapProps) {
       map.easeTo({ center, zoom, duration: motion.current ? 0 : 300 });
     },
     show(center, span) {
-      const map = handle?.map;
-      if (!map) return;
       const half = span / 2;
-      map.fitBounds([[center[0] - half, center[1] - half], [center[0] + half, center[1] + half]], {
+      const bounds: Bounds = [[center[0] - half, center[1] - half], [center[0] + half, center[1] + half]];
+      const map = handle?.map;
+      if (!map) {
+        pendingBounds.current = bounds;
+        return;
+      }
+      map.fitBounds(bounds, {
         duration: motion.current ? 0 : 300,
         padding: 0,
       });

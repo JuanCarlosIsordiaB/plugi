@@ -32,7 +32,7 @@ import {
 } from './api';
 import PhotoCapture from './PhotoCapture';
 import { PhotoTermsDeclined, usePhotoTermsGate } from './PhotoTerms';
-import { type PreparedImage, photoError, uploadChargerPhoto } from './photos';
+import { type PreparedImage, photoError, uploadPhoto } from './photos';
 import { P } from '../theme';
 
 const durationPresets = [15, defaultReportDuration, 60, 120];
@@ -113,7 +113,7 @@ function ReportForm({ stationId, stationName, charger, initialStatus }: {
       let photoId = uploadedPhotoId ?? undefined;
       if (photo && !photoId) {
         setPending('photo');
-        const uploaded = await terms.run(() => uploadChargerPhoto(stationId, charger.id, photo));
+        const uploaded = await terms.run(() => uploadPhoto(stationId, charger.id, photo));
         if (uploaded.status === 'blocked') {
           setPhoto(null);
           throw localizedError('This photo did not pass the content filter, so it was not attached. Submit without it or take another photo.');

@@ -48,9 +48,20 @@ export class AuthController {
   @Post('providers/apple')
   @HttpCode(200)
   @Limit('social-sign-in', 5, 60)
-  async providerApple(@Body() input: unknown, @Headers('user-agent') agent?: string) {
-    const data = bodyFields(input, ['identityToken', 'authorizationCode', 'nonce', 'name']);
-    const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : undefined;
+  async providerApple(
+    @Body() input: unknown,
+    @Headers('user-agent') agent?: string,
+  ) {
+    const data = bodyFields(input, [
+      'identityToken',
+      'authorizationCode',
+      'nonce',
+      'name',
+    ]);
+    const name =
+      typeof data.name === 'string' && data.name.trim()
+        ? data.name.trim()
+        : undefined;
     const nonce = stringField(data.nonce, 'nonce', 256);
     const claims = await this.providerAuth.verifyApple(
       stringField(data.identityToken, 'identityToken', 4096),
@@ -60,9 +71,17 @@ export class AuthController {
     // that account deletion revokes. Without them (development) no grant is stored.
     let exchange: (() => Promise<string>) | undefined;
     if (this.credentials.nativeAppleGrantsEnabled()) {
-      const code = stringField(data.authorizationCode, 'authorizationCode', 2048);
+      const code = stringField(
+        data.authorizationCode,
+        'authorizationCode',
+        2048,
+      );
       exchange = () =>
-        this.credentials.exchangeNativeAppleCode(code, claims.subject, digest(nonce));
+        this.credentials.exchangeNativeAppleCode(
+          code,
+          claims.subject,
+          digest(nonce),
+        );
     }
     return this.auth.signInWithProvider(
       'apple',
@@ -77,12 +96,21 @@ export class AuthController {
   @Post('providers/google')
   @HttpCode(200)
   @Limit('social-sign-in', 5, 60)
-  async providerGoogle(@Body() input: unknown, @Headers('user-agent') agent?: string) {
+  async providerGoogle(
+    @Body() input: unknown,
+    @Headers('user-agent') agent?: string,
+  ) {
     const data = bodyFields(input, ['identityToken']);
     const claims = await this.providerAuth.verifyGoogle(
       stringField(data.identityToken, 'identityToken', 4096),
     );
-    return this.auth.signInWithProvider('google', claims.subject, claims.email, claims.name, agent);
+    return this.auth.signInWithProvider(
+      'google',
+      claims.subject,
+      claims.email,
+      claims.name,
+      agent,
+    );
   }
 
   @Post('sign-up')
@@ -138,6 +166,21 @@ export class AuthController {
     @Headers('user-agent') agent?: string,
   ) {
     return this.auth.secondFactor(id, otp(code), agent);
+  }
+
+  @Post('2fa/recover')
+  @HttpCode(200)
+  @Limit('recover-login', 5, 600)
+  recover(
+    @Body() input: unknown,
+    @Headers('x-challenge-id') id?: string,
+    @Headers('user-agent') agent?: string,
+  ) {
+    return this.auth.recoverSecondFactor(
+      id,
+      stringField(bodyFields(input, ['code']).code, 'recovery code', 64),
+      agent,
+    );
   }
 
   @Post('forgot-password')

@@ -18,13 +18,14 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ApiError, type Charger, useSignedIn } from './api';
+import { ApiError, useSignedIn } from './api';
 import {
   type Photo,
   type PhotoReportReason,
+  type PhotoSubject,
   blockPhotoAuthor,
-  deleteChargerPhoto,
-  listChargerPhotos,
+  deletePhoto,
+  listPhotos,
   photoReportReasons,
   photoStatusNote,
   reportPhoto,
@@ -34,17 +35,18 @@ import { P } from '../theme';
 const storyDuration = 5000;
 
 /** Gradient ring with the newest thumbnail and the published photo count. */
-export function StoryRing({ charger, onPress }: { charger: Charger; onPress: () => void }) {
+export function StoryRing({ label, count = 0, thumbnailUrl, onPress }: {
+  label: string; count?: number; thumbnailUrl?: string | null; onPress: () => void;
+}) {
   const { t } = useLanguage();
-  const count = charger.photoCount ?? 0;
   if (count < 1) return null;
   return (
     <TouchableOpacity onPress={onPress} accessibilityRole="button"
-      accessibilityLabel={t(count === 1 ? 'View {count} photo of {charger}' : 'View {count} photos of {charger}', { count, charger: charger.label })}>
+      accessibilityLabel={t(count === 1 ? 'View {count} photo of {name}' : 'View {count} photos of {name}', { count, name: label })}>
       <LinearGradient colors={[P.lime, '#5FBF6A', P.green]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.ring}>
         <View style={styles.ringGap}>
-          {charger.latestPhotoThumbnailUrl
-            ? <Image source={{ uri: charger.latestPhotoThumbnailUrl }} style={styles.ringImage} />
+          {thumbnailUrl
+            ? <Image source={{ uri: thumbnailUrl }} style={styles.ringImage} />
             : <View style={[styles.ringImage, styles.ringPlaceholder]}><Ionicons name="image-outline" size={18} color={P.muted} /></View>}
         </View>
       </LinearGradient>
@@ -53,10 +55,10 @@ export function StoryRing({ charger, onPress }: { charger: Charger; onPress: () 
   );
 }
 
-export function StoryViewer({ visible, stationId, charger, onClose, onChanged, onRequireSignIn }: {
+export function StoryViewer({ visible, stationId, subject, onClose, onChanged, onRequireSignIn }: {
   visible: boolean;
   stationId: string;
-  charger: Charger | null;
+  subject: PhotoSubject | null;
   onClose: () => void;
   onChanged: () => void;
   onRequireSignIn: () => void;
@@ -64,8 +66,8 @@ export function StoryViewer({ visible, stationId, charger, onClose, onChanged, o
   return (
     <Modal visible={visible} transparent animationType="fade" presentationStyle="overFullScreen" onRequestClose={onClose} statusBarTranslucent>
       <SafeAreaProvider>
-        {visible && charger && (
-          <Viewer stationId={stationId} charger={charger} onClose={onClose} onChanged={onChanged} onRequireSignIn={onRequireSignIn} />
+        {visible && subject && (
+          <Viewer stationId={stationId} subject={subject} onClose={onClose} onChanged={onChanged} onRequireSignIn={onRequireSignIn} />
         )}
       </SafeAreaProvider>
     </Modal>
@@ -74,8 +76,8 @@ export function StoryViewer({ visible, stationId, charger, onClose, onChanged, o
 
 type Menu = null | 'actions' | 'reasons';
 
-function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
-  stationId: string; charger: Charger; onClose: () => void; onChanged: () => void; onRequireSignIn: () => void;
+function Viewer({ stationId, subject, onClose, onChanged, onRequireSignIn }: {
+  stationId: string; subject: PhotoSubject; onClose: () => void; onChanged: () => void; onRequireSignIn: () => void;
 }) {
   const { t, locale } = useLanguage();
   const insets = useSafeAreaInsets();
@@ -107,11 +109,11 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
 
   useEffect(() => {
     const controller = new AbortController();
-    listChargerPhotos(stationId, charger.id, signedIn, controller.signal)
+    listPhotos(stationId, subject.chargerId, signedIn, controller.signal)
       .then(list => { setPhotos(list); setLoadError(null); })
       .catch(error => { if (!controller.signal.aborted) setLoadError(error); });
     return () => controller.abort();
-  }, [stationId, charger.id, signedIn, attempt]);
+  }, [stationId, subject.chargerId, signedIn, attempt]);
 
   const current = photos?.[Math.min(index, photos.length - 1)];
   const ready = !!current && (loaded || !current.imageUrl);
@@ -185,7 +187,7 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
         text: t('Delete'), style: 'destructive', onPress: () => {
           setHeld(false);
           void act(async () => {
-            await deleteChargerPhoto(stationId, charger.id, photo.id);
+            await deletePhoto(stationId, subject.chargerId, photo.id);
             onChanged();
             const rest = (photos ?? []).filter(item => item.id !== photo.id);
             if (!rest.length) { onClose(); return; }
@@ -212,7 +214,7 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
           void act(async () => {
             await blockPhotoAuthor(photo.id);
             onChanged();
-            const list = await listChargerPhotos(stationId, charger.id, true);
+            const list = await listPhotos(stationId, subject.chargerId, true);
             if (!list.length) { onClose(); return; }
             setPhotos(list);
             progress.setValue(0);
@@ -291,7 +293,7 @@ function Viewer({ stationId, charger, onClose, onChanged, onRequireSignIn }: {
         )}
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle} numberOfLines={1}>{charger.label}</Text>
+            <Text style={styles.headerTitle} numberOfLines={1}>{subject.label}</Text>
             {current && <Text style={styles.headerMeta}>{relativeTime(current.createdAt, t, locale)}{current.mine ? ' · ' + t('Your photo') : ''}</Text>}
           </View>
           {current && (

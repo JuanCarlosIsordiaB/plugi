@@ -5,7 +5,7 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { Camera, ChevronLeft, Clock, Flag, Heart, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { AddPhotoFlow } from "@/components/photos/AddPhotoFlow";
 import { PhotoRing } from "@/components/photos/PhotoRing";
 import { StoryViewer } from "@/components/photos/StoryViewer";
@@ -14,6 +14,7 @@ import { useNow, useWallClock } from "@/hooks/useNow";
 import { api, errorFeedback, isAbort, type FeedbackMessage } from "@/lib/client";
 import { cx } from "@/lib/cx";
 import { useFavorites } from "@/lib/favorites";
+import type { PhotoSubject } from "@/lib/photos";
 import { useSession } from "@/lib/session";
 import {
   availabilityLabel, chargerCoordinate, connectorShortLabels, markerStatus, totalChargers,
@@ -36,13 +37,14 @@ interface StationDetailProps {
   initial?: StationReference;
   /** Increments when the map's data should refresh (for example after a report). */
   refreshRevision: number;
+  onLoaded: (station: StationReference) => void;
   onBack: () => void;
   onReported: () => void;
 }
 
 
 /** Port of StationDetailView: inline station page with charger map, charger cards and reporting. */
-export function StationDetail({ stationId, initial, refreshRevision, onBack, onReported }: StationDetailProps) {
+export function StationDetail({ stationId, initial, refreshRevision, onLoaded, onBack, onReported }: StationDetailProps) {
   const { t, language, feedback } = useLanguage();
   const router = useRouter();
   const pathname = usePathname();
@@ -56,13 +58,14 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
   const [pinSelection, setPinSelection] = useState<string | null>(null);
   const [favoriteError, setFavoriteError] = useState<string | null>(null);
   const [reporting, setReporting] = useState<Charger | null>(null);
-  const [viewing, setViewing] = useState<Charger | null>(null);
-  const [adding, setAdding] = useState<Charger | null>(null);
+  const [viewing, setViewing] = useState<PhotoSubject | null>(null);
+  const [adding, setAdding] = useState<PhotoSubject | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const cards = useRef(new Map<string, HTMLElement>());
   const hasDetail = detail !== null;
 
   const reload = useCallback(() => setRevision((value) => value + 1), []);
+  const loaded = useEffectEvent(({ id, name, address, latitude, longitude }: Detail) => onLoaded({ id, name, address, latitude, longitude }));
 
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
@@ -74,6 +77,7 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
     api<Detail>("stations/" + stationId, { signal: controller.signal })
       .then((result) => {
         setDetail(result);
+        loaded(result);
         setError(null);
         setReceivedAt(performance.now());
         const deadline = result.nextStatusChangeAt ? Date.parse(result.nextStatusChangeAt) - Date.parse(result.statusAsOf) : NaN;
@@ -109,12 +113,12 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
   const closeViewer = useCallback(() => setViewing(null), []);
   const closeAdding = useCallback(() => setAdding(null), []);
 
-  function addPhoto(charger: Charger) {
+  function addPhoto(subject: PhotoSubject) {
     if (status !== "signedIn") {
       signIn();
       return;
     }
-    setAdding(charger);
+    setAdding(subject);
   }
 
   const isFavorite = favorites.isFavorite(stationId);
@@ -131,6 +135,7 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
     }
   }
 
+  const stationPhotoCount = detail?.photoCount ?? 0;
   const name = detail?.name ?? initial?.name ?? "";
   const address = detail?.address ?? initial?.address ?? "";
   const latitude = detail?.latitude ?? initial?.latitude;
@@ -161,11 +166,33 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
       <div className={styles.detailScroll}>
         <div className={styles.detailContent}>
           <div className={styles.heading}>
-            <div className={styles.headingText}>
-              <h2 ref={title} tabIndex={-1} className={styles.stationName}>{name || t("Station")}</h2>
-              {address && <p className={styles.stationAddress}>{address}</p>}
+            <div className={styles.headingTop}>
+              <div className={styles.headingText}>
+                <h2 ref={title} tabIndex={-1} className={styles.stationName}>{name || t("Station")}</h2>
+                {address && <p className={styles.stationAddress}>{address}</p>}
+              </div>
+              {/* After the focused heading so Tab reaches it; CSS shows it first. */}
+              {detail && stationPhotoCount > 0 && (
+                <PhotoRing
+                  thumbnailUrl={detail.latestPhotoThumbnailUrl ?? null}
+                  count={stationPhotoCount}
+                  label={detail.name}
+                  onOpen={() => setViewing({ chargerId: null, label: detail.name })}
+                />
+              )}
             </div>
             {detail && <Summary counts={detail.counts} />}
+            {detail && (
+              <button
+                type="button"
+                className={cx(styles.photoButton, styles.stationPhotoButton)}
+                onClick={() => addPhoto({ chargerId: null, label: detail.name })}
+                aria-label={t("Add photo of {0}", detail.name)}
+              >
+                <Camera size={14} strokeWidth={2.4} aria-hidden />
+                {t("Add photo")}
+              </button>
+            )}
             {favoriteError && <p className={styles.inlineError} role="alert">{feedback(favoriteError)}</p>}
           </div>
 
@@ -205,8 +232,8 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
                   receivedAt={receivedAt}
                   selected={pinSelection === charger.id}
                   onReport={() => setReporting(charger)}
-                  onViewPhotos={() => setViewing(charger)}
-                  onAddPhoto={() => addPhoto(charger)}
+                  onViewPhotos={() => setViewing({ chargerId: charger.id, label: charger.label })}
+                  onAddPhoto={() => addPhoto({ chargerId: charger.id, label: charger.label })}
                 />
               ))}
             </div>
@@ -235,10 +262,9 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
       />
       {viewing && (
         <StoryViewer
-          key={"story-" + viewing.id}
+          key={"story-" + (viewing.chargerId ?? "station")}
           stationId={stationId}
-          chargerId={viewing.id}
-          chargerLabel={viewing.label}
+          subject={viewing}
           onClose={closeViewer}
           onSignIn={signIn}
           onChanged={reload}
@@ -246,10 +272,9 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
       )}
       {adding && (
         <AddPhotoFlow
-          key={"add-" + adding.id}
+          key={"add-" + (adding.chargerId ?? "station")}
           stationId={stationId}
-          chargerId={adding.id}
-          chargerLabel={adding.label}
+          subject={adding}
           onClose={closeAdding}
           onSignIn={signIn}
           onAdded={reload}
@@ -291,7 +316,7 @@ function ChargerCard({ ref, charger, number, statusAsOf, receivedAt, selected, o
     <article ref={ref} className={cx(styles.chargerCard, styles[`accent-${tone}`], selected && styles.chargerCardSelected)}>
       <div className={styles.chargerTop}>
         {photoCount > 0 && (
-          <PhotoRing thumbnailUrl={charger.latestPhotoThumbnailUrl ?? null} count={photoCount} chargerLabel={charger.label} onOpen={onViewPhotos} />
+          <PhotoRing thumbnailUrl={charger.latestPhotoThumbnailUrl ?? null} count={photoCount} label={charger.label} onOpen={onViewPhotos} />
         )}
         {chargerCoordinate(charger) && <span className={styles.pinNumber} aria-label={t("Map pin {0}", number)}>{number}</span>}
         <h4 className={styles.chargerLabel}>{charger.label}</h4>

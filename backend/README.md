@@ -34,7 +34,16 @@ npm.cmd run admin:role -- grant admin@example.com
 npm.cmd run admin:role -- revoke admin@example.com
 ```
 
-Production clients should connect over HTTPS. Request paths for verification and recovery contain short-lived credentials. Configure gateway access logs to redact those paths, authorization headers and challenge headers. The default Express configuration uses the connection address for per-IP limits. When deploying behind a proxy, configure trust for the specific ingress topology so the API can identify individual clients. Set `TRUST_PROXY` to `loopback`, `linklocal`, `uniquelocal`, a comma-separated list of IP addresses or CIDR ranges, or a hop count from 1 to 10. The API then applies Express `trust proxy` and reads `X-Forwarded-For` only from those hops. Startup fails on invalid values, including `true`. Leave it unset when clients connect directly; a spoofed `X-Forwarded-For` header is then ignored.
+Production clients should connect over HTTPS. Request paths for verification and recovery contain short-lived credentials. Configure gateway access logs to redact those paths, authorization headers and challenge headers. The default Express configuration uses the connection address for per-IP limits. When deploying behind a proxy, configure trust for the specific ingress topology so the API can identify individual clients. Set `TRUST_PROXY` to `loopback`, `linklocal`, `uniquelocal`, a comma-separated list of IP addresses or CIDR ranges, or a hop count from 1 to 10. The API then applies Express `trust proxy` and reads `X-Forwarded-For` only from those hops. Startup fails on invalid values, including `true`. Use `none` when clients connect directly; a spoofed `X-Forwarded-For` header is then ignored.
+
+Set `NODE_ENV=production` when deploying. The API then refuses to start when:
+
+- `SKIP_EMAIL_VERIFICATION` is `true`.
+- `TRUST_PROXY` is not set.
+- `PGHOST` is remote and `PGSSLMODE` is neither `verify-full` nor `disable`. Use `disable` only when PostgreSQL is reachable solely over a private network. Set `NODE_EXTRA_CA_CERTS` in the process environment to trust a private certificate authority.
+- A photo storage setting is missing, or `R2_PRIVATE_BUCKET` matches `R2_BUCKET`. See [photo storage](../docs/api/charger-photos.md#configuration-names).
+
+Without `NODE_ENV=production` these checks are off and undelivered email codes are written to the log. Where possible, keep the API reachable only from the web server and your gateway, since the mobile clients and the BFF are its only callers. Apply migration 015 before starting this version.
 
 ## Build and check PostgreSQL
 

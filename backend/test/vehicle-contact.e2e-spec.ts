@@ -75,6 +75,7 @@ describe.runIf(process.env.AUTH_TEST_POSTGRES === '1')(
         '004_administrator_role',
         '010_account_vehicle',
         '011_optional_contact_vehicle_identifiers',
+        '015_recovery_code',
       ]) {
         await pool.query(
           await readFile(

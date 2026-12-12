@@ -188,6 +188,17 @@
       },
       "extractionState": "manual"
     },
+    "Enter your password to set up two-factor authentication.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa tu contraseña para configurar la autenticación de dos factores."
+          }
+        }
+      }
+    },
     "For your security, sign out, sign in again, and delete your account within 10 minutes.": {
       "localizations": {
         "es": {
@@ -771,6 +782,17 @@
       },
       "extractionState": "manual"
     },
+    "Password is incorrect.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña es incorrecta."
+          }
+        }
+      }
+    },
     "Photo is already completed.": {
       "localizations": {
         "es": {
@@ -913,6 +935,17 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Sign in again, then set up two-factor authentication within 10 minutes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a iniciar sesión y configura la autenticación de dos factores en los siguientes 10 minutos."
+          }
+        }
+      }
     },
     "Station not found.": {
       "extractionState": "manual",

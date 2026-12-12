@@ -64,6 +64,30 @@ describe('auth rate-limit client address', () => {
   });
 });
 
+describe('public read limit', () => {
+  it('limits each client separately and keeps a separate count for expensive routes', async () => {
+    const app = await start('loopback');
+    try {
+      const read = (path: string, ip: string) =>
+        request(app.getHttpServer())
+          .get('/api/v1/' + path)
+          .set('X-Forwarded-For', ip);
+      for (let n = 0; n < 300; n++) await read('vehicle-catalog', spoofed);
+      const limited = await read('vehicle-catalog', spoofed).expect(429);
+      expect(Number(limited.get('Retry-After'))).toBeGreaterThan(0);
+      await read('vehicle-catalog', '203.0.113.10').expect(200);
+
+      const statistics = 'stations/statistics/mexico/99';
+      for (let n = 0; n < 60; n++)
+        expect((await read(statistics, spoofed)).status).not.toBe(429);
+      await read(statistics, spoofed).expect(429);
+      await read('connector-types', spoofed).expect(200);
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 describe('duplicate provider routes', () => {
   afterEach(() => {
     vi.restoreAllMocks();

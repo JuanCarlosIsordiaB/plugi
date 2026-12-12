@@ -6,6 +6,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		100000000000000000000032 /* ChargingGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000032 /* ChargingGuideView.swift */; };
+		100000000000000000000033 /* plug-onboarding-01-estacion-libre-mirada.png in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000033 /* plug-onboarding-01-estacion-libre-mirada.png */; };
+		100000000000000000000034 /* plug-onboarding-02-estado-mirada.png in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000034 /* plug-onboarding-02-estado-mirada.png */; };
+		100000000000000000000035 /* plug-onboarding-03-timer-mirada.png in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000035 /* plug-onboarding-03-timer-mirada.png */; };
+		100000000000000000000036 /* plug-onboarding-04-mensaje-mirada.png in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000036 /* plug-onboarding-04-mensaje-mirada.png */; };
 		100000000000000000000001 /* PlugiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* PlugiApp.swift */; };
 		100000000000000000000002 /* StationAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* StationAPI.swift */; };
 		100000000000000000000003 /* StationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* StationMapView.swift */; };
@@ -34,6 +39,11 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		200000000000000000000032 /* ChargingGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingGuideView.swift; sourceTree = "<group>"; };
+		200000000000000000000033 /* plug-onboarding-01-estacion-libre-mirada.png */ = {isa = PBXFileReference; explicitFileType = file; path = "plug-onboarding-01-estacion-libre-mirada.png"; sourceTree = "<group>"; };
+		200000000000000000000034 /* plug-onboarding-02-estado-mirada.png */ = {isa = PBXFileReference; explicitFileType = file; path = "plug-onboarding-02-estado-mirada.png"; sourceTree = "<group>"; };
+		200000000000000000000035 /* plug-onboarding-03-timer-mirada.png */ = {isa = PBXFileReference; explicitFileType = file; path = "plug-onboarding-03-timer-mirada.png"; sourceTree = "<group>"; };
+		200000000000000000000036 /* plug-onboarding-04-mensaje-mirada.png */ = {isa = PBXFileReference; explicitFileType = file; path = "plug-onboarding-04-mensaje-mirada.png"; sourceTree = "<group>"; };
 		200000000000000000000001 /* PlugiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlugiApp.swift; sourceTree = "<group>"; };
 		200000000000000000000002 /* StationAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationAPI.swift; sourceTree = "<group>"; };
 		200000000000000000000003 /* StationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationMapView.swift; sourceTree = "<group>"; };
@@ -80,6 +90,7 @@
 			isa = PBXGroup;
 			children = (
 				400000000000000000000002 /* Plugi */,
+				400000000000000000000004 /* Charging Guide Artwork */,
 				400000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -88,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				200000000000000000000001 /* PlugiApp.swift */,
+				200000000000000000000032 /* ChargingGuideView.swift */,
 				200000000000000000000002 /* StationAPI.swift */,
 				200000000000000000000003 /* StationMapView.swift */,
 				200000000000000000000004 /* StationDetailView.swift */,
@@ -121,6 +133,18 @@
 			isa = PBXGroup;
 			children = (200000000000000000000007 /* Plugi.app */);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		400000000000000000000004 /* Charging Guide Artwork */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000033 /* plug-onboarding-01-estacion-libre-mirada.png */,
+				200000000000000000000034 /* plug-onboarding-02-estado-mirada.png */,
+				200000000000000000000035 /* plug-onboarding-03-timer-mirada.png */,
+				200000000000000000000036 /* plug-onboarding-04-mensaje-mirada.png */,
+			);
+			name = "Charging Guide Artwork";
+			path = "../docs/plug-onboarding-mirada";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -175,6 +199,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				100000000000000000000024 /* Localizable.xcstrings in Resources */,
+				100000000000000000000033 /* plug-onboarding-01-estacion-libre-mirada.png in Resources */,
+				100000000000000000000034 /* plug-onboarding-02-estado-mirada.png in Resources */,
+				100000000000000000000035 /* plug-onboarding-03-timer-mirada.png in Resources */,
+				100000000000000000000036 /* plug-onboarding-04-mensaje-mirada.png in Resources */,
 				100000000000000000000027 /* APIErrors.xcstrings in Resources */,
 				100000000000000000000026 /* InfoPlist.xcstrings in Resources */,
 				100000000000000000000025 /* PrivacyInfo.xcprivacy in Resources */,
@@ -189,6 +217,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				100000000000000000000001 /* PlugiApp.swift in Sources */,
+				100000000000000000000032 /* ChargingGuideView.swift in Sources */,
 				100000000000000000000002 /* StationAPI.swift in Sources */,
 				100000000000000000000003 /* StationMapView.swift in Sources */,
 				100000000000000000000010 /* APIClient.swift in Sources */,

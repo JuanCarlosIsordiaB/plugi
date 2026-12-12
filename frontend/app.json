@@ -33,7 +33,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Plugi uses the camera when you choose Add photo to show what a charger looks like.",
+          "cameraPermission": "Plugi uses the camera when you choose Add photo to show what a station or charger looks like.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false
@@ -43,10 +43,11 @@
         "expo-image-picker",
         {
           "photosPermission": false,
-          "cameraPermission": "Plugi uses the camera when you choose Add photo to show what a charger looks like.",
+          "cameraPermission": "Plugi uses the camera when you choose Add photo to show what a station or charger looks like.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,

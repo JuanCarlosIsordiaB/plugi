@@ -235,7 +235,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
       <SheetHeader title={t("Delete account")} onClose={onClose} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14 }}>
         <Text style={styles.sheetLead}>
-          {t("Deleting your account removes your profile, charger photos, vehicles, conversations, favorites, and blocks, and signs you out everywhere. Status reports you sent stay as anonymous history.")}
+          {t("Deleting your account removes your profile, station and charger photos, vehicles, conversations, favorites, and blocks, and signs you out everywhere. Status reports you sent stay as anonymous history.")}
         </Text>
         <Text style={styles.inputLabel}>{t("Password")}</Text>
         <TextInput

@@ -12,6 +12,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { bodyFields } from '../auth/input.js';
 import {
@@ -22,12 +23,23 @@ import {
   termsInput,
   uploadInput,
 } from './photo-input.js';
+import { PublicReadLimit } from '../auth/public-read-limit.js';
 import { PhotoModeration } from './photo-moderation.service.js';
 import { Photos } from './photos.service.js';
 
 const uuid = new ParseUUIDPipe({ version: '4' });
 const uuidPattern =
   /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
+
+function beforeCursor(query: unknown): string | undefined {
+  const { before } = bodyFields(query, ['before']);
+  if (
+    before !== undefined &&
+    (typeof before !== 'string' || !uuidPattern.test(before))
+  )
+    throw new BadRequestException('Invalid before cursor.');
+  return before?.toLowerCase();
+}
 
 @Controller('api/v1')
 export class PhotosController {
@@ -36,6 +48,7 @@ export class PhotosController {
     @Inject(PhotoModeration) private readonly moderation: PhotoModeration,
   ) {}
 
+  @UseGuards(PublicReadLimit)
   @Get('stations/:id/chargers/:chargerId/photos')
   @Header('Cache-Control', 'no-store')
   list(
@@ -44,17 +57,10 @@ export class PhotosController {
     @Query() query: unknown,
     @Headers('authorization') header?: string,
   ) {
-    const { before } = bodyFields(query, ['before']);
-    if (
-      before !== undefined &&
-      (typeof before !== 'string' || !uuidPattern.test(before))
-    )
-      throw new BadRequestException('Invalid before cursor.');
     return this.photos.list(
       header,
-      stationId,
-      chargerId,
-      before?.toLowerCase(),
+      { stationId, chargerId },
+      beforeCursor(query),
     );
   }
 
@@ -68,8 +74,7 @@ export class PhotosController {
   ) {
     return this.photos.createUpload(
       header,
-      stationId,
-      chargerId,
+      { stationId, chargerId },
       uploadInput(body),
     );
   }
@@ -83,7 +88,7 @@ export class PhotosController {
     @Param('photoId', uuid) photoId: string,
     @Headers('authorization') header?: string,
   ) {
-    return this.photos.complete(header, stationId, chargerId, photoId);
+    return this.photos.complete(header, { stationId, chargerId }, photoId);
   }
 
   @Delete('stations/:id/chargers/:chargerId/photos/:photoId')
@@ -94,7 +99,62 @@ export class PhotosController {
     @Param('photoId', uuid) photoId: string,
     @Headers('authorization') header?: string,
   ) {
-    return this.photos.remove(header, stationId, chargerId, photoId);
+    return this.photos.remove(header, { stationId, chargerId }, photoId);
+  }
+
+  // Station photos show the site as a whole; they follow the charger photo rules.
+  @UseGuards(PublicReadLimit)
+  @Get('stations/:id/photos')
+  @Header('Cache-Control', 'no-store')
+  listForStation(
+    @Param('id', uuid) stationId: string,
+    @Query() query: unknown,
+    @Headers('authorization') header?: string,
+  ) {
+    return this.photos.list(
+      header,
+      { stationId, chargerId: null },
+      beforeCursor(query),
+    );
+  }
+
+  @Post('stations/:id/photos/uploads')
+  @Header('Cache-Control', 'no-store')
+  uploadForStation(
+    @Param('id', uuid) stationId: string,
+    @Body() body: unknown,
+    @Headers('authorization') header?: string,
+  ) {
+    return this.photos.createUpload(
+      header,
+      { stationId, chargerId: null },
+      uploadInput(body),
+    );
+  }
+
+  @Post('stations/:id/photos/:photoId/complete')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  completeForStation(
+    @Param('id', uuid) stationId: string,
+    @Param('photoId', uuid) photoId: string,
+    @Headers('authorization') header?: string,
+  ) {
+    return this.photos.complete(
+      header,
+      { stationId, chargerId: null },
+      photoId,
+    );
+  }
+
+  @Delete('stations/:id/photos/:photoId')
+  @HttpCode(204)
+  removeForStation(
+    @Param('id', uuid) stationId: string,
+    @Param('photoId', uuid) photoId: string,
+    @Headers('authorization') header?: string,
+  ) {
+    return this.photos.remove(header, { stationId, chargerId: null }, photoId);
   }
 
   @Post('photos/:photoId/reports')

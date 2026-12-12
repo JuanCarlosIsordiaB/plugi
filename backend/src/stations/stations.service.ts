@@ -36,6 +36,8 @@ export interface StationSummary extends Omit<StationInput, 'chargers'> {
   counts: Record<ReportStatus | 'unreported', number>;
 }
 export interface StationDetail extends StationSummary {
+  photoCount: number;
+  latestPhotoThumbnailUrl: string | null;
   chargers: (StationInput['chargers'][number] & {
     id: string;
     status: ReportStatus | 'unreported';
@@ -93,6 +95,7 @@ export class Stations {
     return rows;
   }
 
+  /** A null limit returns every match; HTTP callers are always capped. */
   async list({
     south,
     west,
@@ -100,7 +103,7 @@ export class Stations {
     east,
     limit,
     includeChargers,
-  }: StationFilter) {
+  }: Omit<StationFilter, 'limit'> & { limit: number | null }) {
     const columns = includeChargers
       ? detailedAvailabilityColumns
       : availabilityColumns;
@@ -140,14 +143,14 @@ export class Stations {
       : await this.db.query<StationDetail>(sql, [id]);
     if (!rows[0]) throw new NotFoundException('Station unavailable.');
     const station = rows[0];
-    const photos = await this.photos.chargerSummaries(
-      station.chargers.map((charger) => charger.id),
+    const photos = await this.photos.summaries(
+      [station.id, ...station.chargers.map((charger) => charger.id)],
       viewerId,
     );
-    for (const charger of station.chargers)
+    for (const subject of [station, ...station.chargers])
       Object.assign(
-        charger,
-        photos.get(charger.id) ?? {
+        subject,
+        photos.get(subject.id) ?? {
           photoCount: 0,
           latestPhotoThumbnailUrl: null,
         },

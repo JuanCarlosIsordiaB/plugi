@@ -4,6 +4,7 @@ const production = {
   NODE_ENV: 'production',
   R2_ENDPOINT: 'https://account.r2.cloudflarestorage.com',
   R2_BUCKET: 'plugi-photos',
+  R2_PRIVATE_BUCKET: 'plugi-private',
   R2_ACCESS_KEY_ID: 'key',
   R2_SECRET_ACCESS_KEY: 'secret',
   PHOTOS_PUBLIC_BASE_URL: 'https://photos.example.com/',
@@ -17,6 +18,7 @@ describe('readPhotoConfig', () => {
       storage: {
         endpoint: 'http://127.0.0.1:9000',
         bucket: 'plugi-photos',
+        privateBucket: 'plugi-photos',
         accessKeyId: 'plugi-dev',
         secretAccessKey: 'plugi-dev-secret',
         publicBaseUrl: 'http://127.0.0.1:9000/plugi-photos',
@@ -34,6 +36,7 @@ describe('readPhotoConfig', () => {
   it.each([
     'R2_ENDPOINT',
     'R2_BUCKET',
+    'R2_PRIVATE_BUCKET',
     'R2_ACCESS_KEY_ID',
     'R2_SECRET_ACCESS_KEY',
     'PHOTOS_PUBLIC_BASE_URL',
@@ -54,6 +57,12 @@ describe('readPhotoConfig', () => {
     expect(() =>
       readPhotoConfig({ ...production, R2_ENDPOINT: 'http://r2.example.com' }),
     ).toThrow(/R2_ENDPOINT must be an absolute HTTPS URL/);
+  });
+
+  it('refuses to keep private photos in the public bucket in production', () => {
+    expect(() =>
+      readPhotoConfig({ ...production, R2_PRIVATE_BUCKET: 'plugi-photos' }),
+    ).toThrow('R2_PRIVATE_BUCKET must differ from R2_BUCKET.');
   });
 
   it('rejects unknown filters and invalid bucket names', () => {

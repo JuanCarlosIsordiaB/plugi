@@ -7,6 +7,7 @@ The routes below use the `/api/v1` prefix. Write requests and proposal reads req
 | `GET /connector-types` | Public | `200`, array of `{ id, label }` |
 | `GET /stations` | Public. Optional viewport `south`, `west`, `north`, `east`, optional `limit` from 1 to 200, and optional `includeChargers=true` or `false` | `200`, array of station summaries, with `chargers` when requested |
 | `GET /stations/statistics/mexico` | Public, no input | `200`, national and state catalog counts described below. `503` if the state boundaries are unavailable. |
+| `GET /stations/statistics/mexico/:code` | Public. Two-digit INEGI state `code` | `200`, state counts and all of its station summaries, described below. `400` for a malformed code, `404` for an unknown state, `503` if the state boundaries are unavailable. |
 | `GET /stations/favorites` | Signed in | `200`, station summaries favorited by the signed-in user, newest first, `Cache-Control: no-store` |
 | `GET /stations/:id` | Public | `200`, station summary with individual chargers |
 | `POST /stations/:id/favorite` | Signed in. UUID v4 `id`, no body | `201` with `{}`; idempotent |
@@ -18,6 +19,8 @@ The routes below use the `/api/v1` prefix. Write requests and proposal reads req
 | `GET /station-proposals/:id` | Signed in, proposal author | `200`, proposal |
 | `GET /admin/station-proposals` | Administrator | `200`, pending proposals |
 | `POST /admin/station-proposals/:id/review` | Administrator. `{ decision: "approve" }` or `{ decision: "reject" }` | `200`, reviewed proposal |
+
+Public reads, including the photo lists and `GET /vehicle-catalog`, return `429` with `Retry-After` above 300 requests per minute and client address. National statistics allow 30 and state statistics 60. Counts are kept in memory per API process and module.
 
 Favorites are private to the signed-in account. List items use the station summary shape without `chargers`. A malformed `id` returns `400`, a missing or expired access token returns `401`, and favoriting an unknown station returns `404`.
 
@@ -43,6 +46,8 @@ The public Next.js page `/mexico` reads `GET /api/stations/statistics/mexico` th
 
 National totals sum the state counts across the Plugi catalog, independent of map bounds and the map's 200-station limit. Each station's coordinates determine the entity for that station and all its chargers. A point on a shared border belongs to the entity with the lower INEGI code. Each charger counts once regardless of connectors or reports. Access and pricing classifications do not filter the totals. Stations outside the polygons and proposals that have not become stations do not contribute. Zero means no matching records in Plugi.
 
+The page `/mexico/:code` reads `GET /api/stations/statistics/mexico/:code`, which returns `{ code, name, chargerCount, stationCount, stations }`. The counts match the state's entry in the national response. `stations` lists every station in the state as a station summary without `chargers`, ordered by descending charger count, then name in Spanish, then `id`. It has no 200-station limit or pagination. A state without stations returns zero counts and an empty array.
+
 ### Boundary source and refresh
 
 Source: INEGI, Marco Geoestadístico, December 2025, [state GeoJSON service](https://www.inegi.org.mx/servicios/catalogoUnico.html). Plugi retains the geographic coordinates, islands and polygon holes, removes unrelated census attributes, and shortens selected display names. The data is packaged with the API. No runtime request to INEGI is needed.
@@ -55,4 +60,6 @@ python3 scripts/build-mexico-states.py /tmp/plugi-inegi-mgee.json
 npm run build:backend
 ```
 
-The December 2025 source file has SHA-256 `170c3ea5ff472f08ece97970dc90ad4ba8c6f503e33859655f315091c105cc91`. When refreshing the boundary edition, update the dashboard credit and this record and rerun the geography tests.
+The December 2025 source file has SHA-256 `170c3ea5ff472f08ece97970dc90ad4ba8c6f503e33859655f315091c105cc91`. The web map outlines in `web/src/data/mexico-map` are simplified drawings of the same packaged polygons, without remote islands. They never determine a station's state. After refreshing the boundaries, regenerate them with `python3 scripts/build-mexico-map.py` and rebuild the web app.
+
+When refreshing the boundary edition, update the dashboard credit and this record and rerun the geography tests.

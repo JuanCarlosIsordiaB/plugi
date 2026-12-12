@@ -12,6 +12,14 @@ export function loadBackendEnv(): void {
   }
 }
 
+/** Fails startup when production would run with a development shortcut. */
+export function assertProductionEnv(env: NodeJS.ProcessEnv): void {
+  if (env.NODE_ENV === 'production' && env.SKIP_EMAIL_VERIFICATION === 'true')
+    throw new Error(
+      'SKIP_EMAIL_VERIFICATION must not be true in production: anyone could register any email address.',
+    );
+}
+
 export function readLocalWebCors(env: NodeJS.ProcessEnv): CorsOptions | false {
   const origin = env.WEB_ORIGIN;
   if (!origin || env.NODE_ENV === 'production') return false;
@@ -51,13 +59,22 @@ function isProxyAddress(value: string): boolean {
  * Reads TRUST_PROXY for Express `trust proxy`. Unset or empty keeps the default
  * (the socket address is the client IP). Accepts a positive hop count or a
  * comma-separated list of `loopback`, `linklocal`, `uniquelocal`, IPs or CIDRs.
+ * Production must choose explicitly, with `none` for clients that connect directly:
+ * behind an unconfigured proxy every client would share one rate-limit bucket.
  * `true` is rejected because it would trust any client-supplied X-Forwarded-For.
  */
 export function readTrustProxy(
   env: NodeJS.ProcessEnv,
 ): string | number | undefined {
   const value = env.TRUST_PROXY?.trim();
-  if (!value) return undefined;
+  if (value === 'none') return undefined;
+  if (!value) {
+    if (env.NODE_ENV === 'production')
+      throw new Error(
+        'Set TRUST_PROXY in production: the proxies in front of the API, or none if clients connect directly.',
+      );
+    return undefined;
+  }
   if (/^\d+$/.test(value)) {
     const hops = Number(value);
     if (hops >= 1 && hops <= 10) return hops;
@@ -66,6 +83,6 @@ export function readTrustProxy(
     if (entries.every(isProxyAddress)) return entries.join(',');
   }
   throw new Error(
-    'TRUST_PROXY must be loopback, linklocal, uniquelocal, a comma-separated list of IP addresses or CIDR ranges, or a hop count from 1 to 10.',
+    'TRUST_PROXY must be none, loopback, linklocal, uniquelocal, a comma-separated list of IP addresses or CIDR ranges, or a hop count from 1 to 10.',
   );
 }

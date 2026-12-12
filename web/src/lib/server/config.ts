@@ -24,8 +24,17 @@ export const isProduction = process.env.NODE_ENV === "production";
  * client-controlled and ignored, because Next.js only fills them in when the request does not carry them.
  */
 export function trustedProxyHops(): number {
+  return configuredHops() ?? 0;
+}
+
+function configuredHops(): number | undefined {
   const raw = process.env.BFF_TRUSTED_PROXY_HOPS?.trim();
-  if (!raw || !/^\d{1,2}$/.test(raw)) return 0;
-  const hops = Number(raw);
-  return hops <= 10 ? hops : 0;
+  return raw && /^(\d|10)$/.test(raw) ? Number(raw) : undefined;
+}
+
+/** Production must state its proxy count: a silent 0 makes every user share one API rate-limit bucket. */
+export function assertProxyHops(): void {
+  if (configuredHops() === undefined) {
+    throw new Error("Set BFF_TRUSTED_PROXY_HOPS to the number of proxies in front of this server (0 to 10).");
+  }
 }

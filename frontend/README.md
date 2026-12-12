@@ -19,6 +19,7 @@ For the web flow, start the NestJS API and its migrated PostgreSQL database, the
 
 - `src/app/` defines the routes and selects platform-specific screens.
 - `src/charging/` implements the browser screens, map, and API client. The map requests the current viewport and filters returned stations by name or address.
+- `src/charging/Station.tsx`, `PhotoStories.tsx` and `PhotoCapture.tsx` implement station and charger photo stories on native. A photo belongs to the whole station when its `chargerId` is null; see `docs/api/charger-photos.md`.
 - `src/contact/` implements vehicle registration, exact identifier lookup, the inbox, and conversations.
 - `src/proposals/` implements station proposal submission and history.
 - `public/` contains the local Figma icons and DM Sans font used in the browser.

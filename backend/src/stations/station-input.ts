@@ -163,6 +163,11 @@ export function reviewDecision(input: unknown) {
   return invalid('review decision');
 }
 
+export function stateCode(input: string) {
+  if (!/^\d{2}$/.test(input)) invalid('state code (use two digits)');
+  return input;
+}
+
 export function stationFilter(input: unknown) {
   const bounds = ['south', 'west', 'north', 'east'] as const;
   const data = bodyFields(input, [...bounds, 'limit', 'includeChargers']);

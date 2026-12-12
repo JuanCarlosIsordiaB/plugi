@@ -1,18 +1,15 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { matchesPassword } from '../auth/credentials.js';
+import { reauthenticate } from '../auth/reauthenticate.js';
 import { Sessions } from '../auth/session.service.js';
 import { TotpService } from '../auth/totp.service.js';
 import { PhotoCleanup } from '../photos/photo-cleanup.service.js';
 import { AppleRevocations } from './apple-revocations.service.js';
-
-const recentSignInMinutes = 10;
 
 @Injectable()
 export class AccountDeletion {
@@ -33,27 +30,16 @@ export class AccountDeletion {
     header: string | undefined,
     credentials: { password?: string; code?: string },
   ) {
+    if (credentials.code !== undefined) await this.totp.chargeAttempt(header);
     await this.sessions.authenticated(
       header,
       async (client, user, session) => {
-        // 400 rather than 401 for wrong proofs so clients do not treat them as an expired session.
-        if (user.password_hash !== null) {
-          if (credentials.password === undefined)
-            throw new BadRequestException(
-              'Enter your password to delete your account.',
-            );
-          if (
-            !(await matchesPassword(credentials.password, user.password_hash))
-          )
-            throw new BadRequestException('Password is incorrect.');
-        } else if (
-          new Date(session.createdAt).getTime() <
-          Date.now() - recentSignInMinutes * 60_000
-        ) {
-          throw new ForbiddenException(
-            'Sign in again, then delete your account within 10 minutes.',
-          );
-        }
+        await reauthenticate(
+          user,
+          session,
+          credentials.password,
+          'delete your account',
+        );
         if (user.totp_enabled) {
           if (credentials.code === undefined)
             throw new BadRequestException(

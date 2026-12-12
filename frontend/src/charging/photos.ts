@@ -7,7 +7,8 @@ import { ApiError, authenticated, jsonRequest, request } from './api';
 export type PhotoStatus = 'processing' | 'published' | 'held' | 'blocked' | 'hidden';
 export interface Photo {
   id: string;
-  chargerId: string;
+  /** Null for photos of the whole station. */
+  chargerId: string | null;
   stationId: string;
   status: PhotoStatus;
   imageUrl: string | null;
@@ -17,6 +18,8 @@ export interface Photo {
   createdAt: string;
   mine: boolean;
 }
+/** What a photo shows: one charger, or the whole station when chargerId is null. */
+export interface PhotoSubject { chargerId: string | null; label: string }
 export type PhotoReportReason = 'abuse' | 'spam' | 'inappropriate' | 'privacy' | 'other';
 export const photoReportReasons: { value: PhotoReportReason; label: Message }[] = [
   { value: 'inappropriate', label: 'Inappropriate content' },
@@ -28,11 +31,11 @@ export const photoReportReasons: { value: PhotoReportReason; label: Message }[] 
 export const photoTermsVersion = 'photos-2026-12';
 export const maxPhotoBytes = 10 * 1024 * 1024;
 
-const chargerPath = (stationId: string, chargerId: string) =>
-  '/stations/' + encodeURIComponent(stationId) + '/chargers/' + encodeURIComponent(chargerId) + '/photos';
+const photosPath = (stationId: string, chargerId: string | null) =>
+  '/stations/' + encodeURIComponent(stationId) + (chargerId === null ? '' : '/chargers/' + encodeURIComponent(chargerId)) + '/photos';
 
-export function listChargerPhotos(stationId: string, chargerId: string, signedIn: boolean, signal?: AbortSignal) {
-  const path = chargerPath(stationId, chargerId);
+export function listPhotos(stationId: string, chargerId: string | null, signedIn: boolean, signal?: AbortSignal) {
+  const path = photosPath(stationId, chargerId);
   // Signed-in viewers also receive their own non-published photos and exclude blocked authors.
   return (signedIn ? authenticated<{ photos: Photo[] }>(path, { signal }) : request<{ photos: Photo[] }>(path, { signal }))
     .then(body => body.photos);
@@ -54,13 +57,13 @@ export async function prepareImage(uri: string, width: number, height: number): 
  * Uploads a prepared JPEG: request a presigned URL, PUT the bytes (without the bearer token), then complete.
  * Throws ApiError 428 when the photo terms must be accepted first.
  */
-export async function uploadChargerPhoto(stationId: string, chargerId: string, image: PreparedImage): Promise<Photo> {
+export async function uploadPhoto(stationId: string, chargerId: string | null, image: PreparedImage): Promise<Photo> {
   let blob: Blob;
   try { blob = await (await fetch(image.uri)).blob(); }
   catch { throw localizedError('The photo could not be read. Take it again.'); }
   if (blob.size < 1) throw localizedError('The photo could not be read. Take it again.');
   if (blob.size > maxPhotoBytes) throw localizedError('The photo is larger than 10 MB.');
-  const path = chargerPath(stationId, chargerId);
+  const path = photosPath(stationId, chargerId);
   const upload = await authenticated<{ photoId: string; uploadUrl: string; uploadHeaders: Record<string, string>; expiresAt: string }>(
     path + '/uploads', jsonRequest('POST', { contentType: 'image/jpeg', bytes: blob.size }),
   );
@@ -74,8 +77,8 @@ export async function uploadChargerPhoto(stationId: string, chargerId: string, i
   return authenticated<Photo>(path + '/' + encodeURIComponent(upload.photoId) + '/complete', { method: 'POST' });
 }
 
-export function deleteChargerPhoto(stationId: string, chargerId: string, photoId: string) {
-  return authenticated<void>(chargerPath(stationId, chargerId) + '/' + encodeURIComponent(photoId), { method: 'DELETE' });
+export function deletePhoto(stationId: string, chargerId: string | null, photoId: string) {
+  return authenticated<void>(photosPath(stationId, chargerId) + '/' + encodeURIComponent(photoId), { method: 'DELETE' });
 }
 export function reportPhoto(photoId: string, reason: PhotoReportReason) {
   return authenticated<void>('/photos/' + encodeURIComponent(photoId) + '/reports', jsonRequest('POST', { reason }));

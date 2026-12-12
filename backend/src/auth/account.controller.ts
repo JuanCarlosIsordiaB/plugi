@@ -87,8 +87,12 @@ export class AccountController {
 
   @Post('2fa/enable')
   @Limit('setup-totp', 5, 300)
-  setup(@Headers('authorization') header?: string) {
-    return this.totp.setup(header);
+  setup(@Body() input: unknown, @Headers('authorization') header?: string) {
+    const { password } = bodyFields(input ?? {}, ['password']);
+    return this.totp.setup(
+      header,
+      password === undefined ? undefined : stringField(password, 'password'),
+    );
   }
 
   @Post('2fa/verify/:code')

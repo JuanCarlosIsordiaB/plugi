@@ -51,7 +51,6 @@ export class PhotoModeration {
       requireAdmin(user);
       const { rows } = await client.query<AdminRow>(
         `SELECT ${adminColumns} FROM charger_photos p
-         JOIN station_chargers c ON c.id = p.charger_id
          WHERE p.status <> 'processing' AND ($1::text IS NULL OR p.status = $1)
            AND (NOT $2 OR EXISTS (SELECT 1 FROM photo_reports r
                  WHERE r.photo_id = p.id AND r.resolution IS NULL))
@@ -109,7 +108,6 @@ export class PhotoModeration {
       >(
         `SELECT r.id AS report_id, r.reason, r.created_at AS reported_at, ${adminColumns}
          FROM photo_reports r JOIN charger_photos p ON p.id = r.photo_id
-         JOIN station_chargers c ON c.id = p.charger_id
          WHERE r.resolution IS NULL ORDER BY r.created_at, r.id LIMIT 100`,
       );
       return {
@@ -166,7 +164,7 @@ export class PhotoModeration {
   private async lockPhoto(client: PoolClient, photoId: string) {
     const { rows } = await client.query<AdminRow>(
       `SELECT ${adminColumns} FROM charger_photos p
-       JOIN station_chargers c ON c.id = p.charger_id WHERE p.id = $1 FOR UPDATE OF p`,
+       WHERE p.id = $1 FOR UPDATE OF p`,
       [photoId],
     );
     if (!rows[0]) throw new NotFoundException('Photo unavailable.');
@@ -229,7 +227,6 @@ export class PhotoModeration {
     );
     const { rows } = await client.query<PhotoRow>(
       `SELECT ${photoColumns} FROM charger_photos p
-       JOIN station_chargers c ON c.id = p.charger_id
        WHERE p.author_id = $1 AND p.status = 'published' FOR UPDATE OF p`,
       [authorId],
     );

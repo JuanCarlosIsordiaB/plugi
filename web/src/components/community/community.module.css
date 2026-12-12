@@ -73,10 +73,6 @@
   font: var(--headline);
 }
 
-.subheadline {
-  font: var(--subheadline);
-}
-
 .strong {
   font: var(--subheadline);
   font-weight: 600;
@@ -1037,10 +1033,6 @@
   height: 9px;
   border-radius: 50%;
   background: #fff;
-}
-
-.pickerAction {
-  font-weight: 600;
 }
 
 .success {

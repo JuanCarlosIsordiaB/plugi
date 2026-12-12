@@ -89,7 +89,7 @@ struct ChargerReportView: View {
                         .scaledToFill()
                         .frame(width: 72, height: 72)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .accessibilityLabel("Selected charger photo")
+                        .accessibilityLabel("Selected photo")
                     VStack(alignment: .leading, spacing: 6) {
                         Text(uploadedPhotoID == nil ? "Photo ready to share" : "Photo uploaded")
                             .font(.subheadline.weight(.semibold))

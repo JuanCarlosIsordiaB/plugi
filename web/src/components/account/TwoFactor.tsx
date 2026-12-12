@@ -4,7 +4,7 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { ShieldCheck, ShieldOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Group, GroupRow, RowIcon } from "@/components/ui/Group";
-import { CapsuleButton, ErrorBox, FieldInput, PrimaryButton, Progress } from "@/components/ui/controls";
+import { CapsuleButton, ErrorBox, FieldInput, PasswordInput, PrimaryButton, Progress } from "@/components/ui/controls";
 import { api, errorFeedback, type FeedbackMessage } from "@/lib/client";
 import { cx } from "@/lib/cx";
 import { validAuthCode } from "@/lib/passwords";
@@ -22,6 +22,8 @@ export function TwoFactor() {
   const { profile, setProfile, error: loadError, reload } = useProfile();
   const [setup, setSetup] = useState<Setup | null>(null);
   const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<FeedbackMessage | null>(null);
 
@@ -40,6 +42,7 @@ export function TwoFactor() {
   }
 
   const enabled = profile.twoFactorEnabled;
+  const usesPassword = profile.canChangePassword !== false;
 
   async function run(action: () => Promise<void>) {
     setPending(true);
@@ -55,16 +58,23 @@ export function TwoFactor() {
 
   function startSetup() {
     void run(async () => {
-      const result = await api<Setup>("account/2fa/enable", { method: "POST" });
+      const result = await api<Setup>("account/2fa/enable", { method: "POST", body: usesPassword ? { password } : {} });
       setSetup(result);
+      setPassword("");
     });
   }
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!validAuthCode(code) || pending || !profile) return;
+    if (pending || !profile) return;
+    if (!enabled && !setup) {
+      if (!usesPassword || password) startSetup();
+      return;
+    }
+    if (!validAuthCode(code)) return;
     void run(async () => {
-      await api(`account/2fa/${enabled ? "disable" : "verify"}/${code}`, { method: "POST" });
+      const reply = await api<{ recoveryCode?: string }>(`account/2fa/${enabled ? "disable" : "verify"}/${code}`, { method: "POST" });
+      setRecoveryCode(reply.recoveryCode ?? null);
       setProfile({ ...profile, twoFactorEnabled: !enabled });
       setSetup(null);
       setCode("");
@@ -82,6 +92,16 @@ export function TwoFactor() {
           <span className={cx(styles.statusPill, enabled ? styles.statusOn : styles.statusOff)}>{enabled ? t("Enabled") : t("Disabled")}</span>
         </GroupRow>
       </Group>
+
+      {recoveryCode && (
+        <Group header={t("Save your recovery code")}>
+          <div className={styles.setup} role="status">
+            <p className={styles.setupHint}>{t("If you lose your authenticator, this code signs you in once and turns off two-factor authentication. Store it somewhere safe: it won't be shown again.")}</p>
+            <span className={styles.secret}>{recoveryCode}</span>
+            <CapsuleButton tone="tonal" onClick={() => setRecoveryCode(null)}>{t("I saved it")}</CapsuleButton>
+          </div>
+        </Group>
+      )}
 
       {setup && (
         <Group header={t("Add Plugi to your authenticator")}>
@@ -125,10 +145,23 @@ export function TwoFactor() {
             )}
           </>
         ) : (
-          <PrimaryButton onClick={startSetup} pending={pending}>
-            <ShieldCheck size={18} strokeWidth={2.2} aria-hidden />
-            {t("Set up authenticator")}
-          </PrimaryButton>
+          <>
+            {usesPassword && (
+              <PasswordInput
+                label={t("Password")}
+                name="password"
+                autoComplete="current-password"
+                placeholder={t("Enter your password to confirm it's you.")}
+                value={password}
+                disabled={pending}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            )}
+            <PrimaryButton type="submit" disabled={usesPassword && !password} pending={pending}>
+              <ShieldCheck size={18} strokeWidth={2.2} aria-hidden />
+              {t("Set up authenticator")}
+            </PrimaryButton>
+          </>
         )}
         {error && <ErrorBox>{error}</ErrorBox>}
       </div>

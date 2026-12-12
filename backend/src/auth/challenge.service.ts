@@ -84,6 +84,17 @@ export class Challenges {
     return { challengeId: uuid, type: 'password_reset' };
   }
 
+  /** The account a live challenge belongs to. */
+  async owner(id: string | undefined, kind: ChallengeKind) {
+    const { rows } = await this.db.query<{ user_id: string | null }>(
+      `SELECT user_id FROM auth_challenges
+      WHERE id=$1 AND kind=$2 AND expires_at>clock_timestamp()`,
+      [challengeId(id), kind],
+    );
+    if (!rows[0]?.user_id) invalidChallenge();
+    return rows[0].user_id;
+  }
+
   async consume(
     client: PoolClient,
     id: string | undefined,

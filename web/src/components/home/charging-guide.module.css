@@ -1,0 +1,156 @@
+.dialog {
+  width: min(456px, calc(100% - 28px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 20px 64px rgb(var(--ink-rgb) / 0.25);
+}
+
+.dialog::backdrop {
+  background: rgb(var(--ink-rgb) / 0.44);
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 28px);
+}
+
+.bar,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+}
+
+.bar {
+  justify-content: space-between;
+}
+
+.bar h2 {
+  font: var(--headline);
+  color: var(--green);
+}
+
+.close,
+.back,
+.next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 14px;
+  font: var(--headline);
+}
+
+.close {
+  flex: 0 0 44px;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--green);
+}
+
+.body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 10px;
+}
+
+.illustration {
+  display: block;
+  aspect-ratio: 3 / 2;
+  max-height: 40dvh;
+}
+
+.illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: 16px 0;
+}
+
+.progress span {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.progress span[data-complete="true"] {
+  background: var(--green);
+}
+
+.copy {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.copy .step {
+  color: var(--green);
+  font: 700 13px/18px var(--font);
+}
+
+.copy h3 {
+  font: var(--title2);
+  letter-spacing: -0.02em;
+}
+
+.copy p {
+  color: var(--muted);
+  font: var(--subheadline);
+}
+
+.actions {
+  justify-content: space-between;
+  padding-block: 10px 16px;
+}
+
+.back,
+.next {
+  padding: 0 14px;
+}
+
+.back {
+  color: var(--green);
+}
+
+.back:not(:disabled):hover,
+.close:hover {
+  background: var(--press-fill);
+}
+
+.back:disabled {
+  opacity: 0.45;
+}
+
+.next {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.next:hover {
+  background: var(--available);
+}
+
+@media (max-width: 360px) {
+  .bar,
+  .body,
+  .actions {
+    padding-inline: 14px;
+  }
+}

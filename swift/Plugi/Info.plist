@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Plugi uses the camera when you choose Add photo to show what a charger looks like.</string>
+	<string>Plugi uses the camera when you choose Add photo to show what a station or charger looks like.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Plugi uses your location when you tap Use my location to show nearby charging stations.</string>
 	<key>GIDClientID</key>

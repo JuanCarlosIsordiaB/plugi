@@ -35,6 +35,7 @@ private struct PlugiHome: View {
     @ObservedObject var session: AuthSession
     @Binding var language: AppLanguage
     @State private var messagesOpen = false
+    @State private var guideOpen = false
     @State private var settingsOpen = false
     @State private var destination: HomeDestination?
     @State private var mapRevision = 0
@@ -72,6 +73,9 @@ private struct PlugiHome: View {
         .foregroundStyle(MapPalette.ink)
         .background(MapPalette.paper)
         .tint(MapPalette.green)
+        .sheet(isPresented: $guideOpen) {
+            ChargingGuideView()
+        }
         .sheet(item: $destination, onDismiss: { session.finishVehicleSetup() }) { route in
             NavigationStack {
                 destinationView(route)
@@ -121,6 +125,10 @@ private struct PlugiHome: View {
                 icon: messagesOpen ? "bubble.left.fill" : "bubble.left",
                 selected: messagesOpen
             ) { messagesOpen = true }
+            navigationButton("Charging guide", icon: "questionmark", selected: false) {
+                guideOpen = true
+            }
+            .accessibilityIdentifier("charging-guide.open")
             navigationButton(
                 session.isSignedIn ? "Account" : "Sign in",
                 icon: "person.crop.circle",

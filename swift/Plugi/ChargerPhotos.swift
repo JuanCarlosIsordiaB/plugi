@@ -6,9 +6,19 @@ import UniformTypeIdentifiers
 
 // MARK: - Contract models (docs/api/charger-photos.md)
 
+/// What a photo shows: one charger, or the station as a whole when `chargerID` is nil.
+struct PhotoSubject: Identifiable, Equatable, Sendable {
+    let stationID: UUID
+    let chargerID: UUID?
+    let label: String
+
+    var id: UUID { chargerID ?? stationID }
+}
+
 struct ChargerPhoto: Decodable, Identifiable, Equatable, Sendable {
     let id: UUID
-    let chargerId: UUID
+    /// Nil for station photos.
+    let chargerId: UUID?
     let stationId: UUID
     let status: String
     let imageUrl: URL?
@@ -62,14 +72,16 @@ enum ChargerPhotoAPI {
     static let pageSize = 30
     static let termsVersion = "photos-2026-12"
 
-    static func photosPath(station: UUID, charger: UUID) -> String {
-        "stations/\(station.uuidString.lowercased())/chargers/\(charger.uuidString.lowercased())/photos"
+    static func photosPath(station: UUID, charger: UUID?) -> String {
+        let base = "stations/\(station.uuidString.lowercased())"
+        guard let charger else { return base + "/photos" }
+        return base + "/chargers/\(charger.uuidString.lowercased())/photos"
     }
 
     /// Signed-in viewers also receive their own non-published photos and exclude authors they blocked.
     @MainActor
-    static func page(session: AuthSession, station: UUID, charger: UUID, before: UUID?) async throws -> [ChargerPhoto] {
-        let path = photosPath(station: station, charger: charger)
+    static func page(session: AuthSession, subject: PhotoSubject, before: UUID?) async throws -> [ChargerPhoto] {
+        let path = photosPath(station: subject.stationID, charger: subject.chargerID)
         let query = before.map { [URLQueryItem(name: "before", value: $0.uuidString.lowercased())] } ?? []
         let page: ChargerPhotoPage
         if session.isSignedIn {
@@ -108,7 +120,7 @@ enum ChargerPhotoAPI {
         _ jpeg: Data,
         session: AuthSession,
         station: UUID,
-        charger: UUID,
+        charger: UUID?,
         progress: @escaping @MainActor (Double) -> Void
     ) async throws -> ChargerPhoto {
         let base = photosPath(station: station, charger: charger)
@@ -199,7 +211,7 @@ private final class UploadProgressDelegate: NSObject, URLSessionTaskDelegate, @u
 /// Outcome copy shown after `complete`.
 func photoOutcomeMessage(_ photo: ChargerPhoto) -> (text: LocalizedStringKey, isError: Bool) {
     switch photo.status {
-    case "published": ("Photo added. Thanks for showing other drivers this charger.", false)
+    case "published": ("Photo added. Thanks for helping other drivers.", false)
     case "held": ("Your photo is waiting for review. It appears for others after it is approved.", false)
     case "blocked": ("This photo did not pass our content check, so it will not be shown.", true)
     default: ("Your photo is still processing.", false)
@@ -287,10 +299,10 @@ struct PhotoTermsSheet: View {
                     Text("Photo guidelines")
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
-                    Text("Photos show other drivers what a charger looks like. Before you share, agree to these guidelines.")
+                    Text("Photos show other drivers what a station or charger looks like. Before you share, agree to these guidelines.")
                         .foregroundStyle(MapPalette.muted)
                     VStack(alignment: .leading, spacing: 12) {
-                        guideline("bolt.car", "Photograph the charger, its connectors, or its signage.")
+                        guideline("bolt.car", "Photograph the station or charger, its connectors, or its signage.")
                         guideline("person.crop.circle.badge.xmark", "Do not include people, faces, license plates, or other private information.")
                         guideline("hand.raised", "No offensive, sexual, violent, or misleading content. There is no tolerance for objectionable content or abusive users.")
                         guideline("flag", "Anyone can report a photo or block its author. We review reports and remove content and accounts that break these rules.")
@@ -344,13 +356,12 @@ struct PhotoTermsSheet: View {
     }
 }
 
-// MARK: - Standalone add-photo flow (charger card)
+// MARK: - Standalone add-photo flow (station heading and charger cards)
 
 /// Camera first, then upload with progress and the moderation outcome.
-struct AddChargerPhotoFlow: View {
+struct AddPhotoFlow: View {
     @ObservedObject var session: AuthSession
-    let stationID: UUID
-    let charger: Charger
+    let subject: PhotoSubject
     let onFinish: (_ changed: Bool) -> Void
 
     @State private var prepared: PreparedPhoto?
@@ -390,9 +401,9 @@ struct AddChargerPhotoFlow: View {
                         .scaledToFit()
                         .frame(maxWidth: .infinity, maxHeight: 420)
                         .clipShape(RoundedRectangle(cornerRadius: 18))
-                        .accessibilityLabel("Selected charger photo")
+                        .accessibilityLabel("Selected photo")
 
-                    Text(charger.label).font(.headline)
+                    Text(verbatim: subject.label).font(.headline)
 
                     if uploading {
                         VStack(alignment: .leading, spacing: 6) {
@@ -451,8 +462,8 @@ struct AddChargerPhotoFlow: View {
         uploadTask = Task {
             defer { uploading = false }
             do {
-                result = try await ChargerPhotoAPI.upload(photo.jpeg, session: session, station: stationID,
-                                                          charger: charger.id) { progress = $0 }
+                result = try await ChargerPhotoAPI.upload(photo.jpeg, session: session, station: subject.stationID,
+                                                          charger: subject.chargerID) { progress = $0 }
             } catch let error as PhotoUploadError where error.termsRequired {
                 failure = authMessage(error)
                 showTerms = true
