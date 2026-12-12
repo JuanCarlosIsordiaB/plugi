@@ -71,6 +71,27 @@ private struct SignedInAccount: View {
                         settingsLabel("Active sessions", icon: "iphone")
                     }
                     .plugiRowStyle()
+                    NavigationLink {
+                        BlockedUsersView(session: session)
+                    } label: {
+                        settingsLabel("Blocked users", icon: "hand.raised")
+                    }
+                    .plugiRowStyle()
+                }
+                Section {
+                    NavigationLink {
+                        DeleteAccountView(session: session, usesPassword: profile.canChangePassword ?? true,
+                                          needsCode: profile.twoFactorEnabled)
+                    } label: {
+                        Label {
+                            Text("Delete account").foregroundStyle(MapPalette.failureText)
+                        } icon: {
+                            Image(systemName: "trash").foregroundStyle(MapPalette.failureText)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .plugiRowStyle()
                 }
             } else if loading {
                 ProgressView("Loading profile…").plugiRowStyle()

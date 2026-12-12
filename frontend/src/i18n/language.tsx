@@ -69,6 +69,11 @@ export function useLanguage() {
   return useContext(LanguageContext);
 }
 
+/** An error whose message is a translatable key, shown through errorMessage. */
+export function localizedError(message: Message) {
+  return new Error(message);
+}
+
 export function errorMessage(t: Translate, error: unknown) {
   const status = error instanceof ApiError ? error.status : undefined;
   const message = error instanceof Error ? error.message : '';

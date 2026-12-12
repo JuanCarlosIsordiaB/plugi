@@ -310,6 +310,14 @@ private struct AccountHomeView: View {
                 .padding(.top, 8)
 
                 AccountSettingsButton(action: onOpenSettings)
+                HStack(spacing: 20) {
+                    Link("Help and support", destination: PlugiLinks.support)
+                    Link("Privacy policy", destination: PlugiLinks.privacy)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(MapPalette.green)
+                .frame(minHeight: 44)
+                .padding(.top, 8)
             }
             .frame(maxWidth: 500)
             .padding(.horizontal, 20)

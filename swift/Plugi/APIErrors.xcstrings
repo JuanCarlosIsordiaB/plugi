@@ -12,6 +12,17 @@
         }
       }
     },
+    "Accept the photo guidelines to continue.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acepta las reglas para fotos para continuar."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Account unavailable.": {
       "localizations": {
         "es": {
@@ -45,12 +56,34 @@
       },
       "extractionState": "manual"
     },
+    "Authors cannot do this with their own photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedes hacer esto con tu propia foto."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Bad Request": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "La solicitud es inválida."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Block not found.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este bloqueo ya no existe."
           }
         }
       },
@@ -66,6 +99,17 @@
           }
         }
       }
+    },
+    "Check your password and authenticator code, then try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa tu contraseña y tu código de autenticación e inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "Conversation is unavailable.": {
       "localizations": {
@@ -139,6 +183,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ingresa la clave de recuperación que recibiste por correo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "For your security, sign out, sign in again, and delete your account within 10 minutes.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por tu seguridad, cierra sesión, vuelve a iniciarla y elimina tu cuenta en los siguientes 10 minutos."
           }
         }
       },
@@ -716,6 +771,50 @@
       },
       "extractionState": "manual"
     },
+    "Photo is already completed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto ya se había subido."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Photo storage is unavailable right now. Try again later.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El almacenamiento de fotos no está disponible en este momento. Inténtalo más tarde."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Photo unavailable.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto ya no está disponible."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Photo uploads are not available for this account.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carga de fotos no está disponible para esta cuenta."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Proposal already reviewed.": {
       "localizations": {
         "es": {
@@ -793,6 +892,17 @@
       },
       "extractionState": "manual"
     },
+    "Sign in again to add a photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a iniciar sesión para agregar una foto."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Sign in again to continue.": {
       "localizations": {
         "es": {
@@ -826,6 +936,28 @@
         }
       }
     },
+    "The password is incorrect. Check it and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La contraseña es incorrecta. Revísala e inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The photo could not be uploaded. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo subir la foto. Inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "The request could not be completed. Try again.": {
       "localizations": {
         "es": {
@@ -843,6 +975,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "El proveedor de inicio de sesión no está disponible."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "The upload is not a valid image of the declared type.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo no es una imagen válida. Elige otra foto."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "This photo is too large. Choose a smaller photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto es demasiado grande. Elige una más pequeña."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Too many attempts. Wait a few minutes and try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."
           }
         }
       },
@@ -914,6 +1079,28 @@
         }
       }
     },
+    "Upload the photo before completing it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se terminó de subir la foto. Inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Uploaded size does not match the declared size.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se terminó de subir la foto. Inténtalo de nuevo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Use 8–128 characters with uppercase, lowercase, a number and a symbol.": {
       "extractionState": "manual",
       "localizations": {
@@ -942,6 +1129,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usa un solo identificador del vehículo."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "You reached the photo limit for today. Try again later.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcanzaste el límite de fotos de hoy. Inténtalo más tarde."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Your account is already being deleted. Try again in a moment.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cuenta ya se está eliminando. Inténtalo de nuevo en un momento."
           }
         }
       },

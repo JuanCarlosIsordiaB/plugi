@@ -342,6 +342,16 @@
         }
       }
     },
+    "Abuse or harassment": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acoso o abuso"
+          }
+        }
+      }
+    },
     "Account": {
       "localizations": {
         "es": {
@@ -392,6 +402,26 @@
         }
       }
     },
+    "Add photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar foto"
+          }
+        }
+      }
+    },
+    "Add photo of %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar foto de %@"
+          }
+        }
+      }
+    },
     "Add vehicle": {
       "localizations": {
         "es": {
@@ -412,6 +442,16 @@
         }
       }
     },
+    "Agree and continue": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar y continuar"
+          }
+        }
+      }
+    },
     "All devices, including this one, will need to sign in again.": {
       "localizations": {
         "es": {
@@ -422,12 +462,32 @@
         }
       }
     },
+    "Allow camera access in Settings to take a photo, or choose one from your library.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite el acceso a la cámara en Configuración para tomar una foto, o elige una de tu galería."
+          }
+        }
+      }
+    },
     "Allow contact": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Permitir contacto"
+          }
+        }
+      }
+    },
+    "Anyone can report a photo or block its author. We review reports and remove content and accounts that break these rules.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cualquier persona puede reportar una foto o bloquear a su autor. Revisamos los reportes y eliminamos el contenido y las cuentas que incumplen estas reglas."
           }
         }
       }
@@ -458,6 +518,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Código QR para configurar la app de autenticación"
+          }
+        }
+      }
+    },
+    "Author blocked. Their photos are hidden.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor bloqueado. Ya no verás sus fotos."
           }
         }
       }
@@ -542,6 +612,16 @@
         }
       }
     },
+    "Block author": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear al autor"
+          }
+        }
+      }
+    },
     "Block driver": {
       "localizations": {
         "es": {
@@ -558,6 +638,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Bloquear a este conductor?"
+          }
+        }
+      }
+    },
+    "Block this photo's author?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Bloquear al autor de esta foto?"
+          }
+        }
+      }
+    },
+    "Blocked %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado el %@"
+          }
+        }
+      }
+    },
+    "Blocked users": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuarios bloqueados"
           }
         }
       }
@@ -616,6 +726,36 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Camera access is off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acceso a la cámara está desactivado"
+          }
+        }
+      }
+    },
+    "Camera preview": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de la cámara"
+          }
+        }
+      }
+    },
+    "Camera unavailable": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara no disponible"
+          }
+        }
+      }
     },
     "Cancel": {
       "localizations": {
@@ -757,6 +897,16 @@
         }
       }
     },
+    "Checking photo…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisando la foto…"
+          }
+        }
+      }
+    },
     "Choose": {
       "localizations": {
         "es": {
@@ -787,12 +937,32 @@
         }
       }
     },
+    "Choose another photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir otra foto"
+          }
+        }
+      }
+    },
     "Choose another vehicle": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Elegir otro vehículo"
+          }
+        }
+      }
+    },
+    "Choose from library": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir de la galería"
           }
         }
       }
@@ -843,6 +1013,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cerrar"
+          }
+        }
+      }
+    },
+    "Close camera": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar cámara"
+          }
+        }
+      }
+    },
+    "Close photos": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar fotos"
           }
         }
       }
@@ -1028,6 +1218,66 @@
         }
       }
     },
+    "Delete account": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar cuenta"
+          }
+        }
+      }
+    },
+    "Delete photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar foto"
+          }
+        }
+      }
+    },
+    "Delete this photo?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar esta foto?"
+          }
+        }
+      }
+    },
+    "Delete your account?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar tu cuenta?"
+          }
+        }
+      }
+    },
+    "Deleting account…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminando cuenta…"
+          }
+        }
+      }
+    },
+    "Deleting your account permanently removes your profile, sign-in methods, favorites, vehicles, conversations, photos, reports you filed about photos, and blocks. Charger status reports stay without your name. Every session is signed out.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al eliminar tu cuenta se borran de forma permanente tu perfil, métodos de inicio de sesión, favoritos, vehículos, conversaciones, fotos, reportes de fotos y bloqueos. Los reportes de estado de cargadores se conservan sin tu nombre. Se cerrarán todas tus sesiones."
+          }
+        }
+      }
+    },
     "Disable two-factor authentication": {
       "localizations": {
         "es": {
@@ -1048,6 +1298,16 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Do not include people, faces, license plates, or other private information.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No incluyas personas, rostros, placas ni otra información privada."
+          }
+        }
+      }
     },
     "Don't have an account?": {
       "localizations": {
@@ -1250,6 +1510,16 @@
         }
       }
     },
+    "Enter your password to confirm.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa tu contraseña para confirmar."
+          }
+        }
+      }
+    },
     "Estimate ended": {
       "localizations": {
         "es": {
@@ -1306,6 +1576,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buscar un vehículo"
+          }
+        }
+      }
+    },
+    "Flash off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flash desactivado"
+          }
+        }
+      }
+    },
+    "Flash on": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flash activado"
+          }
+        }
+      }
+    },
+    "For your security, you must have signed in within the last 10 minutes. If deletion fails, sign out, sign in again, and return here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por tu seguridad, debes haber iniciado sesión en los últimos 10 minutos. Si no se puede eliminar la cuenta, cierra sesión, vuelve a iniciarla y regresa aquí."
           }
         }
       }
@@ -1372,6 +1672,16 @@
         }
       }
     },
+    "Help and support": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda y soporte"
+          }
+        }
+      }
+    },
     "Hide station list": {
       "localizations": {
         "es": {
@@ -1419,6 +1729,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Si tu correo está registrado, recibirás una clave de recuperación en breve."
+          }
+        }
+      }
+    },
+    "In review": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En revisión"
+          }
+        }
+      }
+    },
+    "Inappropriate content": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenido inapropiado"
           }
         }
       }
@@ -1580,6 +1910,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cargando mensajes…"
+          }
+        }
+      }
+    },
+    "Loading photos…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando fotos…"
           }
         }
       }
@@ -1997,6 +2337,16 @@
         }
       }
     },
+    "Next photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto siguiente"
+          }
+        }
+      }
+    },
     "No active sessions.": {
       "localizations": {
         "es": {
@@ -2067,6 +2417,26 @@
         }
       }
     },
+    "No offensive, sexual, violent, or misleading content. There is no tolerance for objectionable content or abusive users.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se permite contenido ofensivo, sexual, violento o engañoso. No toleramos contenido inaceptable ni usuarios abusivos."
+          }
+        }
+      }
+    },
+    "No photos of %@ yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay fotos de %@."
+          }
+        }
+      }
+    },
     "No reports": {
       "localizations": {
         "es": {
@@ -2113,6 +2483,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No encontramos un vehículo con esa placa que acepte mensajes. Revisa la placa o prueba con el VIN."
+          }
+        }
+      }
+    },
+    "Not shown": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No publicada"
           }
         }
       }
@@ -2258,6 +2638,136 @@
         }
       }
     },
+    "Photo %lld of %lld of %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto %1$lld de %2$lld de %3$@"
+          }
+        }
+      }
+    },
+    "Photo (optional)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto (opcional)"
+          }
+        }
+      }
+    },
+    "Photo actions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones de la foto"
+          }
+        }
+      }
+    },
+    "Photo added. Thanks for showing other drivers this charger.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto agregada. Gracias por ayudar a otros conductores."
+          }
+        }
+      }
+    },
+    "Photo author": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor de la foto"
+          }
+        }
+      }
+    },
+    "Photo deleted.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto eliminada."
+          }
+        }
+      }
+    },
+    "Photo guidelines": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reglas para fotos"
+          }
+        }
+      }
+    },
+    "Photo preview": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa de la foto"
+          }
+        }
+      }
+    },
+    "Photo ready to share": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto lista para compartir"
+          }
+        }
+      }
+    },
+    "Photo uploaded": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto subida"
+          }
+        }
+      }
+    },
+    "Photograph the charger, its connectors, or its signage.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotografía el cargador, sus conectores o su señalización."
+          }
+        }
+      }
+    },
+    "Photos from blocked authors are hidden from you.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No verás las fotos de los autores que bloqueaste."
+          }
+        }
+      }
+    },
+    "Photos show other drivers what a charger looks like. Before you share, agree to these guidelines.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fotos muestran a otros conductores cómo es un cargador. Antes de compartir una, acepta estas reglas."
+          }
+        }
+      }
+    },
     "Plain text, without links.": {
       "localizations": {
         "es": {
@@ -2348,12 +2858,62 @@
         }
       }
     },
+    "Plugi removes location and camera details from your photo before it is uploaded.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugi elimina la ubicación y los datos de la cámara de tu foto antes de subirla."
+          }
+        }
+      }
+    },
+    "Preparing photo…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando la foto…"
+          }
+        }
+      }
+    },
+    "Previous photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto anterior"
+          }
+        }
+      }
+    },
+    "Privacy policy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        }
+      }
+    },
     "Private EV profile": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Perfil privado del vehículo eléctrico"
+          }
+        }
+      }
+    },
+    "Processing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesando"
           }
         }
       }
@@ -2498,6 +3058,16 @@
         }
       }
     },
+    "Remove": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
+          }
+        }
+      }
+    },
     "Remove charger": {
       "localizations": {
         "es": {
@@ -2568,6 +3138,16 @@
         }
       }
     },
+    "Removed": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminada"
+          }
+        }
+      }
+    },
     "Reply": {
       "localizations": {
         "es": {
@@ -2598,6 +3178,16 @@
         }
       }
     },
+    "Report photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar foto"
+          }
+        }
+      }
+    },
     "Report status": {
       "localizations": {
         "es": {
@@ -2618,12 +3208,32 @@
         }
       }
     },
+    "Report submitted. Your photo is waiting for review and appears for others after it is approved.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reporte enviado. Tu foto está en revisión y los demás la verán cuando se apruebe."
+          }
+        }
+      }
+    },
     "Report this message": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Reportar este mensaje"
+          }
+        }
+      }
+    },
+    "Report this photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar esta foto"
           }
         }
       }
@@ -2674,6 +3284,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restablecer contraseña"
+          }
+        }
+      }
+    },
+    "Retake": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomar otra"
           }
         }
       }
@@ -2868,6 +3488,26 @@
         }
       }
     },
+    "Select a reason. Our team reviews every report.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un motivo. Nuestro equipo revisa cada reporte."
+          }
+        }
+      }
+    },
+    "Selected charger photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto seleccionada del cargador"
+          }
+        }
+      }
+    },
     "Selected stations": {
       "localizations": {
         "es": {
@@ -2948,6 +3588,16 @@
         }
       }
     },
+    "Show other drivers what this charger looks like.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra a otros conductores cómo es este cargador."
+          }
+        }
+      }
+    },
     "Show station list": {
       "localizations": {
         "es": {
@@ -2968,6 +3618,16 @@
         }
       }
     },
+    "Shows private information": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra información privada"
+          }
+        }
+      }
+    },
     "Shows stations in the list": {
       "localizations": {
         "es": {
@@ -2984,6 +3644,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar sesión"
+          }
+        }
+      }
+    },
+    "Sign in to report or block": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión para reportar o bloquear"
           }
         }
       }
@@ -3084,6 +3754,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Omitir la configuración del vehículo"
+          }
+        }
+      }
+    },
+    "Something else": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro motivo"
           }
         }
       }
@@ -3218,12 +3898,42 @@
         }
       }
     },
+    "Switch camera": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar de cámara"
+          }
+        }
+      }
+    },
+    "Take photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomar foto"
+          }
+        }
+      }
+    },
     "Tap the map to choose a location.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Toca el mapa para elegir una ubicación."
+          }
+        }
+      }
+    },
+    "Thanks. We will review this photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gracias. Revisaremos esta foto."
           }
         }
       }
@@ -3268,6 +3978,16 @@
         }
       }
     },
+    "The photo could not be taken. Try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo tomar la foto. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "The request could not be completed. Please try again.": {
       "localizations": {
         "es": {
@@ -3288,6 +4008,16 @@
         }
       }
     },
+    "Their photos will be visible to you again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volverás a ver sus fotos."
+          }
+        }
+      }
+    },
     "There are no visible messages in this conversation.": {
       "localizations": {
         "es": {
@@ -3304,6 +4034,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estos datos se guardan de forma privada en tu cuenta. Para recibir mensajes de otros conductores sobre este vehículo, regístralo por separado."
+          }
+        }
+      }
+    },
+    "This cannot be undone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta acción no se puede deshacer"
+          }
+        }
+      }
+    },
+    "This device has no camera available. Choose a photo from your library instead.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no tiene una cámara disponible. Elige una foto de tu galería."
+          }
+        }
+      }
+    },
+    "This permanently removes your photo from this charger.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto se eliminará de este cargador de forma permanente."
+          }
+        }
+      }
+    },
+    "This photo could not be loaded.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar esta foto."
+          }
+        }
+      }
+    },
+    "This photo could not be read. Choose another photo.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer esta foto. Elige otra."
+          }
+        }
+      }
+    },
+    "This photo did not pass our content check, so it will not be shown.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto no pasó nuestra revisión de contenido, así que no se publicará."
+          }
+        }
+      }
+    },
+    "This photo did not pass our content check, so it will not be shown. Submit again to send your report without it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta foto no pasó nuestra revisión de contenido, así que no se publicará. Envía de nuevo para mandar tu reporte sin ella."
           }
         }
       }
@@ -3358,6 +4158,16 @@
         }
       }
     },
+    "Try again": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intentar de nuevo"
+          }
+        }
+      }
+    },
     "Two-factor authentication": {
       "localizations": {
         "es": {
@@ -3401,6 +4211,26 @@
       },
       "extractionState": "manual"
     },
+    "Unblock": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
+          }
+        }
+      }
+    },
+    "Unblock this author?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desbloquear a este autor?"
+          }
+        }
+      }
+    },
     "Unreported": {
       "localizations": {
         "es": {
@@ -3417,6 +4247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actualizando contraseña…"
+          }
+        }
+      }
+    },
+    "Uploading photo… %lld%%": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subiendo la foto… %lld%%"
           }
         }
       }
@@ -3457,6 +4297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usar mi ubicación"
+          }
+        }
+      }
+    },
+    "Use photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar foto"
           }
         }
       }
@@ -3601,6 +4451,26 @@
         }
       }
     },
+    "View %lld charger photos": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver %lld fotos del cargador"
+          }
+        }
+      }
+    },
+    "View 1 charger photo": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver 1 foto del cargador"
+          }
+        }
+      }
+    },
     "View messages": {
       "localizations": {
         "es": {
@@ -3691,6 +4561,16 @@
         }
       }
     },
+    "You have not blocked anyone.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No has bloqueado a nadie."
+          }
+        }
+      }
+    },
     "You haven't saved any stations yet.": {
       "localizations": {
         "es": {
@@ -3707,6 +4587,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aún no has registrado ningún vehículo."
+          }
+        }
+      }
+    },
+    "You will no longer see photos from this author. You can unblock them in Account → Profile and security → Blocked users.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no verás las fotos de este autor. Puedes desbloquearlo en Cuenta → Perfil y seguridad → Usuarios bloqueados."
+          }
+        }
+      }
+    },
+    "Your account and its data will be permanently deleted.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cuenta y sus datos se eliminarán de forma permanente."
           }
         }
       }
@@ -3757,6 +4657,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu contraseña se actualizó. Inicia sesión con tu nueva contraseña."
+          }
+        }
+      }
+    },
+    "Your photo is still processing.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto todavía se está procesando."
+          }
+        }
+      }
+    },
+    "Your photo is waiting for review. It appears for others after it is approved.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto está en revisión. Los demás la verán cuando se apruebe."
+          }
+        }
+      }
+    },
+    "Your photo · %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu foto · %@"
           }
         }
       }

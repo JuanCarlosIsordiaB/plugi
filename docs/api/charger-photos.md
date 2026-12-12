@@ -1,6 +1,6 @@
 # Charger photos, photo moderation, and account deletion
 
-Status: IMPLEMENTED on `feature/charger-photos` (backend verified against PostgreSQL and MinIO; client integration in progress).
+Status: IMPLEMENTED in the API, Next.js, SwiftUI, and Expo native clients. The backend is verified against PostgreSQL and MinIO. Expo native runtime and physical cameras remain unverified.
 
 Charger photos show what a charger looks like. They belong to a charger (not to the station gallery), stay until the author deletes them or moderation removes them, and are presented newest first in a story-style viewer. Photos publish immediately after an automatic content filter. Users can report photos and block authors; administrators can hide photos and suspend uploads.
 
