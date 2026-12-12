@@ -1,6 +1,6 @@
 // Backend routes the browser may reach through /api/*. Anything else, including token-issuing auth routes
-// (handled by /api/session/*) and every admin route except the photo moderation routes below, is rejected
-// before it reaches the API. Administrator access is enforced by the API (non-administrators get 403).
+// (handled by /api/session/*) and every admin route not listed below, is rejected before it reaches the API.
+// Administrator access is enforced by the API on each request (non-administrators get 403).
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 
@@ -55,7 +55,19 @@ const rules: ProxyRule[] = [
   { pattern: new RegExp(`^vehicle-contact/conversations/${uuid}$`), methods: ["GET"], session: true },
   { pattern: new RegExp(`^vehicle-contact/conversations/${uuid}/(replies|block)$`), methods: ["POST"], session: true },
   { pattern: new RegExp(`^vehicle-contact/messages/${uuid}/report$`), methods: ["POST"], session: true },
-  // Photo moderation only; no other admin route is proxied.
+  { pattern: /^complaints$/, methods: ["POST"], session: true },
+  // Administration panel. List exact routes only; other admin routes stay unreachable.
+  { pattern: /^admin\/overview$/, methods: ["GET"], session: true },
+  { pattern: /^admin\/users$/, methods: ["GET"], session: true },
+  { pattern: new RegExp(`^admin/users/${uuid}$`), methods: ["GET"], session: true },
+  { pattern: new RegExp(`^admin/users/${uuid}/suspensions$`), methods: ["POST"], session: true },
+  { pattern: /^admin\/stations$/, methods: ["GET"], session: true },
+  { pattern: /^admin\/complaints$/, methods: ["GET"], session: true },
+  { pattern: new RegExp(`^admin/complaints/${uuid}/resolve$`), methods: ["POST"], session: true },
+  { pattern: /^admin\/station-proposals$/, methods: ["GET"], session: true },
+  { pattern: new RegExp(`^admin/station-proposals/${uuid}/review$`), methods: ["POST"], session: true },
+  { pattern: /^admin\/vehicle-contact\/reports$/, methods: ["GET"], session: true },
+  { pattern: new RegExp(`^admin/vehicle-contact/reports/${uuid}/resolve$`), methods: ["POST"], session: true },
   { pattern: /^admin\/photos$/, methods: ["GET"], session: true },
   { pattern: new RegExp(`^admin/photos/${uuid}/review$`), methods: ["POST"], session: true },
   { pattern: /^admin\/photo-reports$/, methods: ["GET"], session: true },

@@ -35,6 +35,6 @@ import { Photos } from './photos.service.js';
     PhotoModeration,
     PhotoCleanup,
   ],
-  exports: [Photos, PhotoCleanup],
+  exports: [Photos, PhotoCleanup, PhotoModeration],
 })
 export class PhotosModule {}

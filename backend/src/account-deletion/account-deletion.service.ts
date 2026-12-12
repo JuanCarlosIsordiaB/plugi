@@ -25,7 +25,7 @@ export class AccountDeletion {
 
   /**
    * Deletes the account and its data in one transaction. Cascades remove sessions,
-   * identities, favorites, vehicles, conversations, photos, photo reports, blocks
+   * identities, favorites, vehicles, conversations, photos, photo reports, complaints, blocks
    * and terms; the photo delete trigger queues stored objects; Apple grants are
    * queued for revocation. Charger status reports keep history with reporter_id NULL.
    */

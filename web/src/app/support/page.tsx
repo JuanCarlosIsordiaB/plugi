@@ -1,4 +1,7 @@
+import { Suspense } from "react";
 import styles from "@/components/account/account.module.css";
+import { ComplaintForm } from "@/components/support/ComplaintForm";
+import { Progress } from "@/components/ui/controls";
 import { SheetPage } from "@/components/ui/SheetPage";
 import { Copy, PageTitle } from "@/lib/i18n/LanguageProvider";
 
@@ -18,6 +21,9 @@ export default function Page() {
             <h2><Copy text="Delete your account" /></h2>
             <p><Copy text="Go to Account, Profile and security, then Delete account." /></p>
           </div>
+          <Suspense fallback={<Progress label="Loading…" />}>
+            <ComplaintForm />
+          </Suspense>
         </div>
       </SheetPage>
     </>

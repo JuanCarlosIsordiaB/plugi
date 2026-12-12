@@ -23,6 +23,16 @@ export function stringField(value: unknown, field: string, max = 128): string {
     invalid(field);
   return value;
 }
+export function uuidField(value: unknown, field: string): string {
+  if (
+    typeof value !== 'string' ||
+    !/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(
+      value,
+    )
+  )
+    invalid(field);
+  return value.toLowerCase();
+}
 export function emailField(value: unknown): string {
   const email = stringField(value, 'email', 254).trim().toLowerCase();
   const [local, domain, ...extra] = email.split('@');

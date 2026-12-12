@@ -8,6 +8,8 @@ import { VehicleContactModule } from './vehicle-contact/vehicle-contact.module.j
 import { AccountVehicleModule } from './account-vehicle/account-vehicle.module.js';
 import { AccountDeletionModule } from './account-deletion/account-deletion.module.js';
 import { PhotosModule } from './photos/photos.module.js';
+import { AdminModule } from './admin/admin.module.js';
+import { ComplaintsModule } from './complaints/complaints.module.js';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { PhotosModule } from './photos/photos.module.js';
     AccountVehicleModule,
     PhotosModule,
     AccountDeletionModule,
+    ComplaintsModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

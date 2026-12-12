@@ -33,6 +33,7 @@ export function profile(user: UserRow) {
     emailConfirm: true,
     canChangePassword: user.password_hash != null,
     twoFactorEnabled: user.totp_enabled,
+    isAdmin: user.is_admin,
     createdAt: user.created_at,
     updatedAt: user.updated_at,
   };

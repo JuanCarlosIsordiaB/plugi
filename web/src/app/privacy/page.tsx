@@ -15,6 +15,9 @@ export default function Page() {
             <p><Copy text="Photos are re-encoded on your device before upload, which removes location and camera metadata. Published photos are public and never show your name." /></p>
             <h2><Copy text="Camera" /></h2>
             <p><Copy text="The camera is used only while the photo screen is open, and only after you allow access." /></p>
+            <h2><Copy text="Complaints" /></h2>
+            <p><Copy text="When you send a complaint, Plugi stores its text, category, and the station, if you include one, linked to your account." /></p>
+            <p><Copy text="Plugi administrators can see your name, email, and account activity to run the service and handle complaints. Complaints are deleted with your account." /></p>
             <h2><Copy text="Account deletion" /></h2>
             <p><Copy text="You can delete your account at any time from Profile and security. Charger status reports stay on the map without your name." /></p>
             <p><Copy text="Contact: support@plugi.example — replace before release" /></p>

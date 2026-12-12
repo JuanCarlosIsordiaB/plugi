@@ -7,7 +7,8 @@ The Expo React Native app provides a full-screen native map (react-native-maps /
 
 The SwiftUI iPhone app uses MapKit with a draggable results drawer, station and charger pins, and inline station details. It starts in San Luis Potosi. Foreground location is requested on demand. Charger photos use an AVFoundation camera with a PhotosPicker alternative, on-device JPEG re-encoding, direct presigned uploads, and a story viewer with reporting and blocking. Account deletion is available in the app. The app connects to the existing authentication, charging, charger photo, proposals, and vehicle contact endpoints. Native tokens use Keychain, and private HTTP requests use an ephemeral session without a URL cache.
 
-The Next.js web app (web/, port 3100) mirrors the SwiftUI design in the browser. Its pages call only same-origin `/api/*` route handlers, a backend-for-frontend (BFF) layer. Session route handlers exchange credentials with the API and store the opaque access and refresh tokens in httpOnly cookies, so browser JavaScript never receives them. An allowlisted proxy forwards other calls server-to-server with `Authorization: Bearer`, refreshes when the access cookie is missing or once on `401`, and checks same-origin headers on writes. The BFF forwards a client address in `X-Forwarded-For` only when `BFF_TRUSTED_PROXY_HOPS` identifies a trusted proxy in front of it, and the API uses it only when `TRUST_PROXY` names the BFF hop; otherwise rate limits see the BFF address. Refresh de-duplication assumes a single BFF instance or sticky sessions. The map uses MapLibre GL with OpenFreeMap vector tiles recolored to the MapPalette. Google sign-in uses Google Identity Services when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple sign-in remains native-only. Messages, vehicles, driver contact and station proposals use the same proxy; administrator routes are not proxied.
+The Next.js web app (web/, port 3100) mirrors the SwiftUI design in the browser. Its pages call only same-origin `/api/*` route handlers, a backend-for-frontend (BFF) layer. Session route handlers exchange credentials with the API and store the opaque access and refresh tokens in httpOnly cookies, so browser JavaScript never receives them. An allowlisted proxy forwards other calls server-to-server with `Authorization: Bearer`, refreshes when the access cookie is missing or once on `401`, and checks same-origin headers on writes. The BFF forwards a client address in `X-Forwarded-For` only when `BFF_TRUSTED_PROXY_HOPS` identifies a trusted proxy in front of it, and the API uses it only when `TRUST_PROXY` names the BFF hop; otherwise rate limits see the BFF address. Refresh de-duplication assumes a single BFF instance or sticky sessions. The map uses MapLibre GL with OpenFreeMap vector tiles recolored to the MapPalette. Google sign-in uses Google Identity Services when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple sign-in remains native-only. Messages, vehicles, driver contact and station proposals use the same proxy. Administrator routes are proxied only when listed in the BFF allowlist, and the API checks the administrator role on every request.
+
 PostgreSQL 18 is configured locally with Docker Compose and connected to NestJS through a node-postgres pool. Startup performs SELECT 1, and db:check verifies a real connection. The backend provides first-party authentication, community charging status, station proposal review, vehicle registration, authenticated exact-match vehicle lookup, and private charging messages. The auth module also validates credentials for configured Google and Apple sign-in, issues the same app sessions, and stores identities by provider and subject. Provider enrollment and production deployment are pending.
 
 Timed occupancy reports store their duration and report time in PostgreSQL. Station reads derive availability from the latest report and the database clock. Expo web displays the countdown and refreshes station results at the next expiration while retaining the map view.
@@ -15,6 +16,10 @@ Timed occupancy reports store their duration and report time in PostgreSQL. Stat
 At lower zoom levels, the web map groups nearby stations and labels each group with its charger total. At high zoom, the same viewport request can include charger details so the map can place individual chargers with known coordinates. The station pin represents chargers with no mapped position, and selecting a web marker for a single station opens its detail. When several stations still overlap at street level, the shared marker opens the corresponding station results.
 
 New iPhone accounts can skip vehicle setup or save a private make and model with an optional plate or VIN. The backend serves a local EV catalog snapshot and stores the profile separately from driver contact registration. Saved identifiers never participate in the driver-contact lookup. See the [vehicle catalog and profile contract](api/vehicle-catalog.md).
+
+### Administration
+
+The web panel under `/admin` gives accounts with the database administrator role an overview, users, stations, station proposals, complaints, message reports, and photo moderation. `AdminModule` serves the overview, users, contact and photo suspensions, and stations. `ComplaintsModule` stores complaints submitted from the web Support page and serves the administrator queue. Account links to the panel depend on `isAdmin` in the session profile, which is only a display hint. See the [administration contract](api/admin.md). The panel and complaint form are web-only.
 
 ### Mexico dashboard
 
@@ -33,7 +38,7 @@ flowchart LR
     Scripts[Root npm scripts] --> Mobile[frontend: React Native + Expo]
     Scripts --> API[backend: NestJS]
     Scripts --> Web[web: Next.js]
-    Web --> WebPages[App Router pages: map, Mexico dashboard, drawer, detail, auth, account, messages, vehicles, contact, proposals]
+    Web --> WebPages[App Router pages: map, Mexico dashboard, administration, support, drawer, detail, auth, account, messages, vehicles, contact, proposals]
     WebPages --> WebLanguage[EN/ES preference: localStorage]
     WebPages -->|Same-origin /api/*| BFF[BFF route handlers: session + allowlisted proxy]
     BFF --> Cookies[httpOnly session cookies]
@@ -43,6 +48,8 @@ flowchart LR
     BFF -->|EV catalog and private profile| VehicleProfile
     BFF -->|Station proposals| Stations
     BFF -->|Charger photos, reports, blocks, terms, account deletion, photo moderation| Photos
+    BFF -->|Overview, users, suspensions, station list| Admin
+    BFF -->|Complaint submission and review| Complaints
     WebPages -->|Presigned PUT of re-encoded JPEG| ObjectStore
     WebPages --> OpenFreeMap[OpenFreeMap vector tiles via MapLibre GL]
     WebPages -. Pending live verification .-> GIS[Google Identity Services]
@@ -107,6 +114,11 @@ flowchart LR
     AccountDeletion --> Pool
     AccountDeletion -. Revocation when Apple keys are configured .-> Apple
     Contact --> Pool
+    Module --> Admin[AdminModule]
+    Admin --> Auth
+    Admin --> Photos
+    Module --> Complaints[ComplaintsModule]
+    Complaints --> Auth
     Stations --> Auth
     Contact --> Auth
     Explore -->|Viewport, search, favorites| Stations

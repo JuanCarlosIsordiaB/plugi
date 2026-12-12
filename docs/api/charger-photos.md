@@ -82,7 +82,7 @@ General:
 
 ## Account deletion
 
-`POST /account/delete` deletes the user and associated data in one transaction: sessions, auth challenges, provider identities, station proposals, favorites, private vehicle, contact vehicles and conversations they own, photos, photo reports they filed, blocks in both directions, and terms acceptances. Charger status reports keep their history with `reporter_id = NULL` (existing `ON DELETE SET NULL`). Object deletions are queued in `storage_deletions` and retried until R2 confirms; the API responds after the database commit. For Sign in with Apple accounts the backend revokes the stored Apple refresh token through the Sign in with Apple REST API; this requires exchanging `authorizationCode` at sign-in and storing the encrypted refresh token.
+`POST /account/delete` deletes the user and associated data in one transaction: sessions, auth challenges, provider identities, station proposals, favorites, private vehicle, contact vehicles and conversations they own, photos, photo reports and complaints they filed, blocks in both directions, and terms acceptances. Charger status reports keep their history with `reporter_id = NULL` (existing `ON DELETE SET NULL`). Object deletions are queued in `storage_deletions` and retried until R2 confirms; the API responds after the database commit. For Sign in with Apple accounts the backend revokes the stored Apple refresh token through the Sign in with Apple REST API; this requires exchanging `authorizationCode` at sign-in and storing the encrypted refresh token.
 
 ## Configuration names
 
