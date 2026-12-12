@@ -29,7 +29,7 @@ code, identifiers, filenames, comments, documentation, and new UI text. Preserve
   reach client JavaScript, responses, logs, or `NEXT_PUBLIC_*`. Put server-only code in `src/lib/server/` and never
   import it from client components.
 - Add a backend route to `src/lib/server/allowlist.ts` only after confirming it in a controller. Never proxy admin
-  routes. Keep the same-origin check on mutating requests. Do not log paths that carry codes or tokens.
+  routes, except the photo-moderation routes listed in `allowlist.ts`; the API enforces administrator access. Keep the same-origin check on mutating requests. Do not log paths that carry codes or tokens.
 - Refresh de-duplication is per process: deploy one instance or sticky sessions. Clear cookies only when the API
   rejects the refresh token. Trust `X-Forwarded-*` only through `BFF_TRUSTED_PROXY_HOPS`. Validate every `next=`
   with `safeReturnPath`.

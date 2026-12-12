@@ -2,9 +2,12 @@
 
 import { dateTimeLabel } from "@/lib/i18n/format";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { ChevronLeft, Clock, Heart, RefreshCw } from "lucide-react";
+import { Camera, ChevronLeft, Clock, Heart, RefreshCw } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AddPhotoFlow } from "@/components/photos/AddPhotoFlow";
+import { PhotoRing } from "@/components/photos/PhotoRing";
+import { StoryViewer } from "@/components/photos/StoryViewer";
 import { MapError, Pill, Progress, StatusChip, statusTone } from "@/components/ui/controls";
 import { useNow, useWallClock } from "@/hooks/useNow";
 import { api, errorFeedback, isAbort, type FeedbackMessage } from "@/lib/client";
@@ -52,6 +55,8 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
   const [pinSelection, setPinSelection] = useState<string | null>(null);
   const [favoriteError, setFavoriteError] = useState<string | null>(null);
   const [reporting, setReporting] = useState<Charger | null>(null);
+  const [viewing, setViewing] = useState<Charger | null>(null);
+  const [adding, setAdding] = useState<Charger | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const cards = useRef(new Map<string, HTMLElement>());
   const hasDetail = detail !== null;
@@ -99,7 +104,17 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
   }, [pinSelection]);
 
   const returnPath = pathname + (searchParams.size ? "?" + searchParams.toString() : "");
-  const signIn = () => router.push("/login?next=" + encodeURIComponent(returnPath));
+  const signIn = useCallback(() => router.push("/login?next=" + encodeURIComponent(returnPath)), [router, returnPath]);
+  const closeViewer = useCallback(() => setViewing(null), []);
+  const closeAdding = useCallback(() => setAdding(null), []);
+
+  function addPhoto(charger: Charger) {
+    if (status !== "signedIn") {
+      signIn();
+      return;
+    }
+    setAdding(charger);
+  }
 
   const isFavorite = favorites.isFavorite(stationId);
   async function toggleFavorite() {
@@ -189,6 +204,8 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
                   receivedAt={receivedAt}
                   selected={pinSelection === charger.id}
                   onReport={() => setReporting(charger)}
+                  onViewPhotos={() => setViewing(charger)}
+                  onAddPhoto={() => addPhoto(charger)}
                 />
               ))}
             </div>
@@ -209,6 +226,28 @@ export function StationDetail({ stationId, initial, refreshRevision, onBack, onR
           onReported();
         }}
       />
+      {viewing && (
+        <StoryViewer
+          key={"story-" + viewing.id}
+          stationId={stationId}
+          chargerId={viewing.id}
+          chargerLabel={viewing.label}
+          onClose={closeViewer}
+          onSignIn={signIn}
+          onChanged={reload}
+        />
+      )}
+      {adding && (
+        <AddPhotoFlow
+          key={"add-" + adding.id}
+          stationId={stationId}
+          chargerId={adding.id}
+          chargerLabel={adding.label}
+          onClose={closeAdding}
+          onSignIn={signIn}
+          onAdded={reload}
+        />
+      )}
     </div>
   );
 }
@@ -233,14 +272,20 @@ interface ChargerCardProps {
   receivedAt: number;
   selected: boolean;
   onReport: () => void;
+  onViewPhotos: () => void;
+  onAddPhoto: () => void;
 }
 
-function ChargerCard({ ref, charger, number, statusAsOf, receivedAt, selected, onReport }: ChargerCardProps) {
+function ChargerCard({ ref, charger, number, statusAsOf, receivedAt, selected, onReport, onViewPhotos, onAddPhoto }: ChargerCardProps) {
   const { t, language } = useLanguage();
   const tone = statusTone(charger.status);
+  const photoCount = charger.photoCount ?? 0;
   return (
     <article ref={ref} className={cx(styles.chargerCard, styles[`accent-${tone}`], selected && styles.chargerCardSelected)}>
       <div className={styles.chargerTop}>
+        {photoCount > 0 && (
+          <PhotoRing thumbnailUrl={charger.latestPhotoThumbnailUrl ?? null} count={photoCount} chargerLabel={charger.label} onOpen={onViewPhotos} />
+        )}
         {chargerCoordinate(charger) && <span className={styles.pinNumber} aria-label={t("Map pin {0}", number)}>{number}</span>}
         <h4 className={styles.chargerLabel}>{charger.label}</h4>
         <span className={styles.spacer} />
@@ -257,9 +302,15 @@ function ChargerCard({ ref, charger, number, statusAsOf, receivedAt, selected, o
       <div className={styles.chargerFooter}>
         {charger.latestReportAt && <ReportedAgo at={charger.latestReportAt} />}
         <span className={styles.spacer} />
-        <button type="button" className={styles.reportButton} onClick={onReport} aria-label={t("Report status for {0}", charger.label)}>
-          {t("Report status")}
-        </button>
+        <span className={styles.chargerActions}>
+          <button type="button" className={styles.photoButton} onClick={onAddPhoto} aria-label={t("Add photo of {0}", charger.label)}>
+            <Camera size={14} strokeWidth={2.4} aria-hidden />
+            {t("Add photo")}
+          </button>
+          <button type="button" className={styles.reportButton} onClick={onReport} aria-label={t("Report status for {0}", charger.label)}>
+            {t("Report status")}
+          </button>
+        </span>
       </div>
     </article>
   );

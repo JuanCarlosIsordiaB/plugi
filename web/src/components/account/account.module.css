@@ -256,4 +256,44 @@ a.summary:active {
   display: flex;
   flex-direction: column;
   gap: 10px;
+
+/* Account deletion */
+
+.dangerButton {
+  background: #d70015;
+  color: #fff;
+}
+
+.rowAction {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--green);
+  font: var(--footnote);
+  font-weight: 600;
+}
+
+.rowAction:disabled {
+  opacity: 0.5;
+}
+
+.placeholderNote {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--occupied);
+  color: var(--occupied-text);
+  font: var(--footnote);
+}
+
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font: var(--body);
+}
+
+.prose h2 {
+  font: var(--headline);
+  margin-top: 8px;
 }

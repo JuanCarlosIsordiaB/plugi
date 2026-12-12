@@ -21,6 +21,9 @@ export interface Charger {
   latitude: number | null;
   longitude: number | null;
   availableByTimer: boolean;
+  /** Published photos (station detail only; absent from older API responses). */
+  photoCount?: number;
+  latestPhotoThumbnailUrl?: string | null;
 }
 
 export interface Station {

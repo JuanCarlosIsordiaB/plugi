@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { KeyRound, LogOut, ShieldCheck, Smartphone, User } from "lucide-react";
+import { CircleHelp, KeyRound, Lock, LogOut, ShieldCheck, Smartphone, Trash2, User, UserX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Group, GroupLink } from "@/components/ui/Group";
@@ -59,6 +59,14 @@ export function ProfileSecurity() {
               {t("Two-factor authentication")}
             </GroupLink>
             <GroupLink href="/account/sessions" icon={<Smartphone size={18} strokeWidth={2.2} />} description={t("Devices signed in to your account")}>{t("Active sessions")}</GroupLink>
+            <GroupLink href="/account/blocked-users" icon={<UserX size={18} strokeWidth={2.2} />} description={t("Photo authors you blocked")}>{t("Blocked users")}</GroupLink>
+          </Group>
+          <Group header={t("Help and privacy")}>
+            <GroupLink href="/support" icon={<CircleHelp size={18} strokeWidth={2.2} />}>{t("Support")}</GroupLink>
+            <GroupLink href="/privacy" icon={<Lock size={18} strokeWidth={2.2} />}>{t("Privacy")}</GroupLink>
+          </Group>
+          <Group footer={t("Permanently deletes your account and its data.")}>
+            <GroupLink href="/account/delete" icon={<Trash2 size={18} strokeWidth={2.2} />}>{t("Delete account")}</GroupLink>
           </Group>
         </>
       ) : error ? (

@@ -38,6 +38,8 @@ flowchart LR
     BFF -->|Vehicles, lookup and private conversations| Contact
     BFF -->|EV catalog and private profile| VehicleProfile
     BFF -->|Station proposals| Stations
+    BFF -->|Charger photos, reports, blocks, terms, account deletion, photo moderation| Photos
+    WebPages -->|Presigned PUT of re-encoded JPEG| ObjectStore
     WebPages --> OpenFreeMap[OpenFreeMap vector tiles via MapLibre GL]
     WebPages -. Pending live verification .-> GIS[Google Identity Services]
     Swift[swift: SwiftUI iPhone app] --> MapKit[Apple MapKit]
@@ -79,6 +81,18 @@ flowchart LR
     VehicleProfile --> Pool
     VehicleProfile --> Auth
     Stations --> Pool
+    Module --> Photos[PhotosModule]
+    Module --> AccountDeletion[AccountDeletionModule]
+    Stations --> Photos
+    Photos --> Pool
+    Photos --> Auth
+    Photos -->|Presigned uploads, WebP derivatives, deletion queue worker| ObjectStore[(MinIO local object storage)]
+    Photos -. Production content filter .-> Vision[Google Cloud Vision SafeSearch]
+    ObjectStore -. Production .-> R2[(Cloudflare R2 + CDN)]
+    AccountDeletion --> Auth
+    AccountDeletion --> Photos
+    AccountDeletion --> Pool
+    AccountDeletion -. Revocation when Apple keys are configured .-> Apple
     Contact --> Pool
     Stations --> Auth
     Contact --> Auth

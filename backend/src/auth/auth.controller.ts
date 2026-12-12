@@ -21,7 +21,9 @@ import {
 } from './input.js';
 import { AuthLimit, Limit } from './limits.js';
 import { googleAudiences, ProviderAuth } from './provider-auth.service.js';
+import { ProviderCredentials } from './provider-credentials.service.js';
 import { Sessions } from './session.service.js';
+import { digest } from './credentials.js';
 
 @Controller('api/v1/auth')
 @UseGuards(AuthLimit)
@@ -31,6 +33,8 @@ export class AuthController {
     @Inject(Sessions) private readonly sessions: Sessions,
     @Inject(Challenges) private readonly challenges: Challenges,
     @Inject(ProviderAuth) private readonly providerAuth: ProviderAuth,
+    @Inject(ProviderCredentials)
+    private readonly credentials: ProviderCredentials,
   ) {}
 
   @Get('providers')
@@ -47,11 +51,27 @@ export class AuthController {
   async providerApple(@Body() input: unknown, @Headers('user-agent') agent?: string) {
     const data = bodyFields(input, ['identityToken', 'authorizationCode', 'nonce', 'name']);
     const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim() : undefined;
+    const nonce = stringField(data.nonce, 'nonce', 256);
     const claims = await this.providerAuth.verifyApple(
       stringField(data.identityToken, 'identityToken', 4096),
-      stringField(data.nonce, 'nonce', 256),
+      nonce,
     );
-    return this.auth.signInWithProvider('apple', claims.subject, claims.email, name ?? claims.name, agent);
+    // With Apple keys configured, the one-use code is exchanged for a refresh token
+    // that account deletion revokes. Without them (development) no grant is stored.
+    let exchange: (() => Promise<string>) | undefined;
+    if (this.credentials.nativeAppleGrantsEnabled()) {
+      const code = stringField(data.authorizationCode, 'authorizationCode', 2048);
+      exchange = () =>
+        this.credentials.exchangeNativeAppleCode(code, claims.subject, digest(nonce));
+    }
+    return this.auth.signInWithProvider(
+      'apple',
+      claims.subject,
+      claims.email,
+      name ?? claims.name,
+      agent,
+      exchange,
+    );
   }
 
   @Post('providers/google')

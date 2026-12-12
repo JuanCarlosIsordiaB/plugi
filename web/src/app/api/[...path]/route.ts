@@ -37,7 +37,7 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
   if (search.length > 1024) return jsonResponse({ message: "The request query is too long." }, 414);
   const init = { method, body, headers, search };
   try {
-    const response = rule.session ? await callWithSession(request, path, init) : await callBackend(request, path, init);
+    const response = rule.session ? await callWithSession(request, path, init, { publicRead: rule.publicRead }) : await callBackend(request, path, init);
     if (response.ok && rule.endsSession) {
       const { store } = await readTokens();
       clearTokens(store);

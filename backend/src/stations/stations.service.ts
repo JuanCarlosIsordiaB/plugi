@@ -12,6 +12,7 @@ import {
 import type { PoolClient } from 'pg';
 import { Sessions, type UserRow } from '../auth/session.service.js';
 import { DatabaseService } from '../database/database.service.js';
+import { Photos } from '../photos/photos.service.js';
 import type {
   ReportInput,
   ReportStatus,
@@ -41,6 +42,8 @@ export interface StationDetail extends StationSummary {
     latestReportAt: string | null;
     occupiedUntil: string | null;
     availableByTimer: boolean;
+    photoCount: number;
+    latestPhotoThumbnailUrl: string | null;
   })[];
 }
 
@@ -80,6 +83,7 @@ export class Stations {
   constructor(
     @Inject(DatabaseService) private readonly db: DatabaseService,
     @Inject(Sessions) private readonly sessions: Sessions,
+    @Inject(Photos) private readonly photos: Photos,
   ) {}
 
   async connectorTypes() {
@@ -121,7 +125,12 @@ export class Stations {
     return rows;
   }
 
-  async detail(id: string, client?: PoolClient) {
+  /** Public station detail; a valid bearer token excludes photo authors the viewer blocked. */
+  async detailForViewer(header: string | undefined, id: string) {
+    return this.detail(id, undefined, await this.sessions.viewer(header));
+  }
+
+  async detail(id: string, client?: PoolClient, viewerId?: string) {
     const sql = `SELECT ${stationColumns}, a.* FROM charging_stations station CROSS JOIN LATERAL (
         SELECT ${detailedAvailabilityColumns}
         FROM charger_availability c WHERE c.station_id=station.id
@@ -130,7 +139,20 @@ export class Stations {
       ? await client.query<StationDetail>(sql, [id])
       : await this.db.query<StationDetail>(sql, [id]);
     if (!rows[0]) throw new NotFoundException('Station unavailable.');
-    return rows[0];
+    const station = rows[0];
+    const photos = await this.photos.chargerSummaries(
+      station.chargers.map((charger) => charger.id),
+      viewerId,
+    );
+    for (const charger of station.chargers)
+      Object.assign(
+        charger,
+        photos.get(charger.id) ?? {
+          photoCount: 0,
+          latestPhotoThumbnailUrl: null,
+        },
+      );
+    return station;
   }
 
   async validateConnectors(client: PoolClient, station: StationInput) {
@@ -216,7 +238,7 @@ export class Stations {
     header: string | undefined,
     stationId: string,
     chargerId: string,
-    { status, durationMinutes }: ReportInput,
+    { status, durationMinutes, photoId }: ReportInput,
   ) {
     return this.sessions.authenticated(header, async (client, user) => {
       const charger = await client.query(
@@ -237,18 +259,48 @@ export class Stations {
           'Report limit reached. Try again later.',
           HttpStatus.TOO_MANY_REQUESTS,
         );
-      const result = await client.query<{
-        id: string;
-        chargerId: string;
-        status: ReportStatus;
-        reportedAt: Date;
-        occupiedUntil: Date | null;
-      }>(
-        `INSERT INTO charger_reports (charger_id,reporter_id,status,duration_minutes) VALUES ($1,$2,$3,$4)
+      if (photoId) {
+        // Only a completed photo by the same author for this charger, attached once.
+        const photo = await client.query(
+          `SELECT 1 FROM charger_photos p WHERE p.id=$1 AND p.author_id=$2 AND p.charger_id=$3
+             AND p.status IN ('published','held','blocked')
+             AND NOT EXISTS (SELECT 1 FROM charger_reports r WHERE r.photo_id=p.id)
+           FOR UPDATE`,
+          [photoId, user.id, chargerId],
+        );
+        if (!photo.rowCount)
+          throw new BadRequestException(
+            'Photo cannot be attached to this report.',
+          );
+      }
+      const result = await client
+        .query<{
+          id: string;
+          chargerId: string;
+          status: ReportStatus;
+          reportedAt: Date;
+          occupiedUntil: Date | null;
+          photoId: string | null;
+        }>(
+          `INSERT INTO charger_reports (charger_id,reporter_id,status,duration_minutes,photo_id) VALUES ($1,$2,$3,$4,$5)
          RETURNING id, charger_id AS "chargerId", status, reported_at AS "reportedAt",
-           reported_at + duration_minutes * interval '1 minute' AS "occupiedUntil"`,
-        [chargerId, user.id, status, durationMinutes ?? null],
-      );
+           reported_at + duration_minutes * interval '1 minute' AS "occupiedUntil", photo_id AS "photoId"`,
+          [
+            chargerId,
+            user.id,
+            status,
+            durationMinutes ?? null,
+            photoId ?? null,
+          ],
+        )
+        .catch((error: unknown) => {
+          // A concurrent request attached the same photo first.
+          if ((error as { code?: string }).code === '23505')
+            throw new BadRequestException(
+              'Photo cannot be attached to this report.',
+            );
+          throw error;
+        });
       return result.rows[0];
     });
   }

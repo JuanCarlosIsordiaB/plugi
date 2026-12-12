@@ -1,8 +1,13 @@
 "use client";
 
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { useState } from "react";
+import { Camera } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CameraSheet } from "@/components/photos/CameraSheet";
+import { PhotoTermsSheet } from "@/components/photos/PhotoTermsSheet";
+import { UploadStatus } from "@/components/photos/UploadStatus";
 import { Sheet } from "@/components/ui/Sheet";
+import { usePhotoUpload } from "@/hooks/usePhotoUpload";
 import { ErrorBox, Spinner, StatusChip, StatusIcon } from "@/components/ui/controls";
 import { api, ApiError, errorFeedback, type FeedbackMessage } from "@/lib/client";
 import { cx } from "@/lib/cx";
@@ -38,6 +43,23 @@ function ReportForm({ stationId, charger, onSignIn, onSaved }: { stationId: stri
   const [duration, setDuration] = useState("30");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
+  const [camera, setCamera] = useState(false);
+  const upload = usePhotoUpload(stationId, charger.id);
+  const { state: photo } = upload;
+  const photoBusy = photo.phase === "uploading" || photo.phase === "terms" || photo.phase === "removing";
+  const unauthorized = photo.phase === "error" && photo.unauthorized;
+
+  useEffect(() => {
+    if (unauthorized) onSignIn();
+  }, [unauthorized, onSignIn]);
+
+  function addPhoto() {
+    if (sessionStatus !== "signedIn") {
+      onSignIn();
+      return;
+    }
+    setCamera(true);
+  }
 
   async function submit() {
     const minutes = status === "occupied" ? Number(duration) : undefined;
@@ -49,12 +71,15 @@ function ReportForm({ stationId, charger, onSignIn, onSaved }: { stationId: stri
       onSignIn();
       return;
     }
+    if (photoBusy) return;
+    // A blocked photo can't be published, so it is not attached to the report.
+    const photoId = photo.phase === "done" && photo.photo.status !== "blocked" ? photo.photo.id : undefined;
     setBusy(true);
     setFeedback(null);
     try {
       await api(`stations/${stationId}/chargers/${charger.id}/reports`, {
         method: "POST",
-        body: minutes === undefined ? { status } : { status, durationMinutes: minutes },
+        body: { status, ...(minutes === undefined ? {} : { durationMinutes: minutes }), ...(photoId ? { photoId } : {}) },
       });
       onSaved();
     } catch (error) {
@@ -135,12 +160,45 @@ function ReportForm({ stationId, charger, onSignIn, onSaved }: { stationId: stri
         </fieldset>
       )}
 
+      <section className={styles.reportSection} aria-labelledby="report-photo-heading">
+        <h4 id="report-photo-heading" className={styles.reportHeading}>
+          {t("Photo")} <span className={styles.optional}>{t("Optional")}</span>
+        </h4>
+        {photo.phase === "idle" ? (
+          <button type="button" className={styles.addPhoto} onClick={addPhoto}>
+            <Camera size={20} strokeWidth={2.2} aria-hidden />
+            <span>
+              <strong>{t("Add photo")}</strong>
+              <span className={styles.addPhotoHint}>{t("Show other drivers what this charger looks like.")}</span>
+            </span>
+          </button>
+        ) : (
+          <UploadStatus state={photo} preview={upload.preview} onRetry={upload.retry} onRemove={upload.discard} />
+        )}
+      </section>
+
       {feedback && <ErrorBox>{feedback}</ErrorBox>}
 
-      <button type="submit" className={styles.submitReport} disabled={busy} aria-busy={busy}>
+      <button type="submit" className={styles.submitReport} disabled={busy || photoBusy} aria-busy={busy}>
         {busy && <Spinner />}
-        {busy ? t("Submitting…") : t("Submit report")}
+        {busy ? t("Submitting…") : photoBusy ? t("Waiting for photo…") : t("Submit report")}
       </button>
+
+      <CameraSheet
+        open={camera}
+        onClose={() => setCamera(false)}
+        onUse={(jpeg) => {
+          setCamera(false);
+          upload.start(jpeg);
+        }}
+      />
+      <PhotoTermsSheet
+        open={photo.phase === "terms"}
+        accepting={photo.phase === "terms" && photo.accepting}
+        error={photo.phase === "terms" ? photo.error : null}
+        onAgree={() => void upload.acceptTerms()}
+        onCancel={upload.declineTerms}
+      />
     </form>
   );
 }
